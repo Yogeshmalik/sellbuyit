@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { LanguageProvider } from "./locales/Language.jsx";
 import App from "./App.jsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import "./styles.css";
@@ -10,7 +11,9 @@ if (!rootElement) {
 }
 
 createRoot(rootElement).render(
-  <AppErrorBoundary>
-    <App />
-  </AppErrorBoundary>,
+  <LanguageProvider>
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
+  </LanguageProvider>,
 );

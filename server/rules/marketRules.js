@@ -145,12 +145,12 @@ export function taxReference(date) {
       };
 }
 export const GST_SOURCE = {
-  name: "CBIC — stock-broking GST guidance",
+  name: "CBIC - stock-broking GST guidance",
   url: "https://cbic-gst.gov.in/sectoral-faq.html",
   lastVerified: "2026-11-26",
 };
 export const TICK_SOURCE = {
-  name: "NSE — security tick sizes (check current scrip master)",
+  name: "NSE - security tick sizes (check current scrip master)",
   url: "https://nsearchives.nseindia.com/content/circulars/CMTR67133.pdf",
   lastVerified: "2026-11-26",
 };

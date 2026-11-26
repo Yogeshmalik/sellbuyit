@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { useLanguage } from "../locales/Language.jsx";
 
 export default class AppErrorBoundary extends Component {
   state = { failed: false };
@@ -17,20 +18,25 @@ export default class AppErrorBoundary extends Component {
 
   render() {
     if (!this.state.failed) return this.props.children;
-    return (
-      <main className="app-recovery">
-        <section className="panel" aria-labelledby="app-recovery-title">
-          <header className="page-title">
-            <p>SELLBUYIT</p>
-            <h1 id="app-recovery-title">Something went wrong.</h1>
-            <p>Reload the page to get back to your calculation.</p>
-          </header>
-          <button type="button" onClick={() => globalThis.location.reload()}>
-            Reload page
-          </button>
-          <a href="/">Go to Stock Sale Calculator</a>
-        </section>
-      </main>
-    );
+    return <Recovery />;
   }
+}
+
+function Recovery() {
+  const { t } = useLanguage();
+  return (
+    <main className="app-recovery">
+      <section className="panel" aria-labelledby="app-recovery-title">
+        <header className="page-title">
+          <p>SELLBUYIT</p>
+          <h1 id="app-recovery-title">{t("Something went wrong.")}</h1>
+          <p>{t("Reload the page to get back to your calculation.")}</p>
+        </header>
+        <button type="button" onClick={() => globalThis.location.reload()}>
+          {t("Reload page")}
+        </button>
+        <a href="/">{t("Go to Stock Sale Calculator")}</a>
+      </section>
+    </main>
+  );
 }

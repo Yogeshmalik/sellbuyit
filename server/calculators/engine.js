@@ -277,12 +277,12 @@ export function calculateSale(input) {
         taxReference(input.transactionDate),
         TICK_SOURCE,
         {
-          name: "Income Tax Department — capital loss eligibility",
+          name: "Income Tax Department - capital loss eligibility",
           url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses",
           lastVerified: "2026-11-26",
         },
         {
-          name: "Income Tax Department — basic exemption limits",
+          name: "Income Tax Department - basic exemption limits",
           url: "https://www.incometaxindia.gov.in/w/is-there-any-limit-of-income-below-which-i-need-not-pay-tax-",
           lastVerified: "2026-11-26",
         },

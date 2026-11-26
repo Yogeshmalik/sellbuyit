@@ -290,3 +290,48 @@ test("both API environments use the shared request handler", () => {
   for (const file of ["server/index.js", "api/calculations/[calculation].js"])
     assert.match(read(file), /handleCalculation/);
 });
+
+test("Stage 2 local language choices preserve unknown authoritative text", async () => {
+  const { translate, readLanguage, saveLanguage } =
+    await import("../../src/locales/translate.js");
+  const { messages } = await import("../../src/locales/messages.js");
+  for (const [english, pair] of Object.entries(messages)) {
+    assert.equal(translate("en", english), english);
+    assert.ok(
+      pair.every((value) => typeof value === "string" && value.length > 0),
+    );
+    assert.equal(translate("hi", english), pair[0]);
+    assert.equal(translate("hinglish", english), pair[1]);
+  }
+  assert.equal(
+    translate("hi", "unknown authoritative server message"),
+    "unknown authoritative server message",
+  );
+  withStorage((store) => {
+    assert.equal(readLanguage(), "en");
+    assert.equal(saveLanguage("hi"), true);
+    assert.equal(readLanguage(), "hi");
+    assert.equal(saveLanguage("invalid"), false);
+    assert.equal(store.size, 1);
+    assert.equal(store.get("sellbuyit.language.v1"), "hi");
+  });
+  withStorage(() => {
+    assert.equal(readLanguage(), "en");
+    assert.equal(saveLanguage("hi"), false);
+  }, true);
+});
+
+test("Stage 2 native date fields, zoom guard and opt-in storage remain intact", () => {
+  const source = read("src/components/TradeInputs.jsx");
+  assert.match(source, /input\("transactionDate", "date"\)/);
+  assert.match(source, /input\("purchaseDate", "date"\)/);
+  assert.match(read("src/styles/responsive-layout.css"), /font-size:\s*18px/);
+  assert.match(
+    read("src/pages/CalculatorPage.jsx"),
+    /rememberInputs\) setStorageError\(saveInputs/,
+  );
+  assert.doesNotMatch(
+    read("src/utils/quickMath.js"),
+    /\beval\s*\(|\bfetch\s*\(/,
+  );
+});

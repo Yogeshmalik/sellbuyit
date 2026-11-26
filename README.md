@@ -102,3 +102,13 @@ Read [AGENTS.md](AGENTS.md) before modifying the repository. Preserve calculatio
 ## Disclaimer
 
 SellBuyIt is an educational decision-support tool, not a broker, investment adviser or tax-filing service. Actual charges and tax may vary with contract-note aggregation, rounding, applicable rules and individual circumstances. Verify final amounts with your broker and applicable tax rules. This application does not provide buy/sell recommendations or guarantee returns.
+
+### Stage 2 - languages and everyday controls
+
+- Choose English, हिन्दी or Hinglish in the header. Only the language preference is automatically saved. Original source names, rule IDs and unrecognised server error messages remain in English to preserve their exact meaning.
+- Advanced estimation inputs are collapsed initially. Expanding them reveals optional historical expenses, tax context and tick-size inputs. Collapsing does **not** discard or ignore previously entered values.
+- **Reset inputs** clears trade prices, quantities and target; **Load example** restores the sample trade; **Undo reset / example** restores the previous draft for the current page. The existing opt-in saved-input rules still apply. Dates, tax details, target and results are not stored persistently.
+- **Explain my result** walks through the API's amounts, including broker proceeds and the separate tax reserve. The normal Quick Calculator is independent of the financial engine; `%` divides by 100, arithmetic is sequential, and it makes no network requests.
+- Native purchase/sale date controls and explicit iOS font sizing preserve manual pinch zoom. Verify focus on physical iOS Safari before release.
+
+Run from project root: `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. Stage 2 UI tests: `npm exec -- vitest run tests/unit/stage2-ui.test.jsx`. Run tests on a clean dependency install before deploying.

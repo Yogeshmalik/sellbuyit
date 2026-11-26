@@ -1,4 +1,4 @@
-# Tax and statutory rules — Stage 1
+# Tax and statutory rules - Stage 1
 
 See [Financial source register](docs/FINANCIAL_SOURCES.md) for individual sources, dates, and outstanding verification items. `server/rules/marketRules.js` supplies the sale-date tariff starting 2026-03-01; tax references switch independently on 2026-04-01. Qualifying Indian listed company equity delivery for resident individuals only, not ETFs, business income, derivatives, or NRIs.
 

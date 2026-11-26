@@ -1,4 +1,4 @@
-# Financial source register — Stage 1 review (2026-11-26)
+# Financial source register - Stage 1 review (2026-11-26)
 
 This is an independent source review, not regulatory approval. The rule date is the earliest configured date, not necessarily the date a broker introduced its tariff. Current pricing pages do not prove every historical tariff or promotional plan. Record the effective date, source, scope and last verified date individually. No automatic rate scraping or changes.
 
@@ -16,7 +16,7 @@ This is an independent source review, not regulatory approval. The rule date is 
 | Upstox standard delivery                   | ₹20 per order subject to applicable cap, ₹20 per scrip/day DP                                                           | [Tariff](https://upstox.com/brokerage-charges/)                                                                                                                                                                                                                                                | 2026-11-26                                                                                                                                                                                     |
 | Angel One standard delivery                | 0.1% capped ₹20, min ₹5 subject to applicable cap; ₹20 DP per scrip/transaction                                         | [Brokerage](https://www.angelone.in/support/charges-and-cashbacks/brokerage-charges), [DP](https://www.angelone.in/support/charges-and-cashbacks/dp-depository-participant-charges)                                                                                                            | 2026-11-26                                                                                                                                                                                     |
 
-## Change record — stage1-2026-11-26
+## Change record - stage1-2026-11-26
 
 - No confirmed statutory or standard broker rate changed. Separate date/tariff selection, optional actual purchase expenses, BSE explicit category selection, per-side GST/IPFT and cash/profit separation.
 - Tax labels switch from 111A/112A to 196/198 for sale dates from 2026-04-01. Optional user-entered loss and basic-exemption allocations; no full annual return, rebate or marginal relief computation.

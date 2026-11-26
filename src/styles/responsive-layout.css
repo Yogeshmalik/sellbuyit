@@ -87,3 +87,25 @@
     font-size: 17px;
   }
 }
+
+/* Explicit iOS focus sizing; do not disable manual zoom. Native date controls
+   must fit inside the grid, including Safari's intrinsic minimum size. */
+@supports (-webkit-touch-callout: none) {
+  #root input:not([type="checkbox"]):not([type="radio"]),
+  #root select,
+  #root textarea {
+    font-size: 18px;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  #root input[type="date"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  #root input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.2em;
+  }
+}

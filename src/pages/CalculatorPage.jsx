@@ -1,3 +1,4 @@
+import { useLanguage } from "../locales/Language.jsx";
 import { useEffect, useRef, useState } from "react";
 import { initial } from "../utils/initialValues.js";
 import {
@@ -8,6 +9,7 @@ import {
 import { Field } from "../components/FormField.jsx";
 import Inputs from "../components/TradeInputs.jsx";
 import Results from "../components/Results.jsx";
+import QuickCalculator from "../components/QuickCalculator.jsx";
 import PageGuide from "../components/PageGuide.jsx";
 import {
   toFieldErrors,
@@ -16,6 +18,7 @@ import {
 } from "../utils/calculatorHelpers.js";
 
 function Calculator({ kind = "sale" }) {
+  const { t } = useLanguage();
   const [savedDraft] = useState(readSavedInputs);
   const [values, setValues] = useState(() => ({ ...initial, ...savedDraft }));
   const [rememberInputs, setRememberInputs] = useState(savedDraft !== null);
@@ -27,6 +30,8 @@ function Calculator({ kind = "sale" }) {
   const [targetType, setTargetType] = useState("percentage");
   const [targetValue, setTargetValue] = useState("5");
   const pending = useRef(null);
+  const [advanced, setAdvanced] = useState(false);
+  const [undo, setUndo] = useState(null);
   const invalidate = () => {
     pending.current?.abort();
     pending.current = null;
@@ -43,16 +48,22 @@ function Calculator({ kind = "sale" }) {
 
   const titles = {
     sale: [
-      "Stock Sale Calculator",
-      "See your estimated charges, tax and final net result before you sell.",
+      t("Stock Sale Calculator"),
+      t(
+        "See your estimated charges, tax and final net result before you sell.",
+      ),
     ],
     target: [
-      "Target Profit Calculator",
-      "Find an estimated selling price needed to reach the net profit you want.",
+      t("Target Profit Calculator"),
+      t(
+        "Find an estimated selling price needed to reach the net profit you want.",
+      ),
     ],
     maximum: [
-      "Maximum Buy Price",
-      "Find an estimated upper buying price that can meet your required net return.",
+      t("Maximum Buy Price"),
+      t(
+        "Find an estimated upper buying price that can meet your required net return.",
+      ),
     ],
   };
 
@@ -66,6 +77,48 @@ function Calculator({ kind = "sale" }) {
     setFieldErrors((current) => ({ ...current, [key]: "" }));
     setError("");
     setData(null);
+  };
+
+  const replaceDraft = (example) => {
+    setUndo({ values, targetType, targetValue, advanced });
+    invalidate();
+    setError("");
+    setFieldErrors({});
+    const next = {
+      ...initial,
+      ...(example
+        ? {}
+        : {
+            quantity: "",
+            shortQuantity: "",
+            longQuantity: "",
+            buyPrice: "",
+            sellPrice: "",
+          }),
+    };
+    setValues(next);
+    setTargetType("percentage");
+    setTargetValue(example ? "5" : "");
+    setAdvanced(false);
+    if (rememberInputs)
+      setStorageError(
+        saveInputs(next) ? "" : "Could not save changes on this device.",
+      );
+  };
+  const undoDraft = () => {
+    if (!undo) return;
+    invalidate();
+    setError("");
+    setFieldErrors({});
+    setValues(undo.values);
+    setTargetType(undo.targetType);
+    setTargetValue(undo.targetValue);
+    setAdvanced(undo.advanced);
+    setUndo(null);
+    if (rememberInputs)
+      setStorageError(
+        saveInputs(undo.values) ? "" : "Could not save changes on this device.",
+      );
   };
 
   const toggleRememberInputs = (event) => {
@@ -187,26 +240,53 @@ function Calculator({ kind = "sale" }) {
   return (
     <main>
       <header className="page-title">
-        <p>INDIAN EQUITY - DELIVERY</p>
+        <p>{t("INDIAN EQUITY - DELIVERY")}</p>
         <h1>{titles[kind][0]}</h1>
         <p>{titles[kind][1]}</p>
       </header>
       <div className="workspace">
         <form className="panel" onSubmit={submit} noValidate>
-          <h2>{kind === "sale" ? "Trade details" : "Required inputs"}</h2>
+          <h2>{kind === "sale" ? t("Trade details") : t("Required inputs")}</h2>
           <p>
             <small>
-              Review prefilled values (examples or saved inputs) before
-              calculating. For an older purchase, enter actual expenses in
-              Advanced estimation inputs.
+              {t(
+                "Review prefilled values (examples or saved inputs) before calculating. For an older purchase, enter actual expenses in Advanced estimation inputs.",
+              )}
             </small>
           </p>
 
+          <div className="draft-actions">
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={() => replaceDraft(false)}
+            >
+              {t("Reset inputs")}
+            </button>
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={() => replaceDraft(true)}
+            >
+              {t("Load example")}
+            </button>
+            {undo && (
+              <button
+                type="button"
+                className="secondary-action"
+                onClick={undoDraft}
+              >
+                {t("Undo reset / example")}
+              </button>
+            )}
+          </div>
           {kind === "target" && (
             <div className="target-settings">
               <Field
-                label="Target profit type"
-                tip="Choose Percentage when you want a return relative to your investment. Choose Rupee amount when you have a specific net profit figure in mind. In both cases, the target is treated as profit after estimated charges and tax."
+                label={t("Target profit type")}
+                tip={t(
+                  "Choose Percentage when you want a return relative to your investment. Choose Rupee amount when you have a specific net profit figure in mind. In both cases, the target is treated as profit after estimated charges and tax.",
+                )}
                 error={fieldErrors.targetType}
               >
                 <select
@@ -223,20 +303,24 @@ function Calculator({ kind = "sale" }) {
                     setError("");
                   }}
                 >
-                  <option value="percentage">Percentage</option>
-                  <option value="amount">Rupee amount</option>
+                  <option value="percentage">{t("Percentage")}</option>
+                  <option value="amount">{t("Rupee amount")}</option>
                 </select>
               </Field>
               <Field
                 label={
                   targetType === "percentage"
-                    ? "Target net profit %"
-                    : "Target net profit amount"
+                    ? t("Target net profit %")
+                    : t("Target net profit amount")
                 }
                 tip={
                   targetType === "percentage"
-                    ? "Enter the net profit you want as a percentage of your total purchase cost including fees. The result accounts for estimated charges and tax, so it is not the same as a simple price change percentage."
-                    : "Enter the rupee amount of net profit you want to keep after estimated charges and tax."
+                    ? t(
+                        "Enter the net profit you want as a percentage of your total purchase cost including fees. The result accounts for estimated charges and tax, so it is not the same as a simple price change percentage.",
+                      )
+                    : t(
+                        "Enter the rupee amount of net profit you want to keep after estimated charges and tax.",
+                      )
                 }
                 error={fieldErrors.targetValue}
               >
@@ -261,8 +345,10 @@ function Calculator({ kind = "sale" }) {
 
           {kind === "maximum" && (
             <Field
-              label="Required net profit %"
-              tip="Enter the minimum net return you require as a percentage of your total purchase cost including fees. The result includes estimated charges and tax, so it is not simply the difference between buy and sell prices."
+              label={t("Required net profit %")}
+              tip={t(
+                "Enter the minimum net return you require as a percentage of your total purchase cost including fees. The result includes estimated charges and tax, so it is not simply the difference between buy and sell prices.",
+              )}
               error={fieldErrors.targetValue}
             >
               <input
@@ -288,6 +374,8 @@ function Calculator({ kind = "sale" }) {
             onChange={updateValue}
             targetMode={kind}
             fieldErrors={fieldErrors}
+            advanced={advanced}
+            setAdvanced={setAdvanced}
           />
 
           <div className="remember-inputs">
@@ -298,34 +386,29 @@ function Calculator({ kind = "sale" }) {
                 onChange={toggleRememberInputs}
                 aria-describedby="remember-inputs-note"
               />
-              Remember trade inputs on this device
+              {t("Remember trade inputs on this device")}
             </label>
             <small id="remember-inputs-note">
-              Saves broker, trade prices, quantities and order counts on this
-              browser only. Use on a private device. Dates, tax details, targets
-              and results are not saved. Review your entries before calculating.
-              Uncheck to delete saved inputs.
+              {t(
+                "Saves broker, trade prices, quantities and order counts on this browser only. Use on a private device. Dates, tax details, targets and results are not saved. Review your entries before calculating. Uncheck to delete saved inputs.",
+              )}
             </small>
-            {storageError && <small role="status">{storageError}</small>}
+            {storageError && <small role="status">{t(storageError)}</small>}
           </div>
 
           {error && (
             <p className="error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
           <button type="submit" disabled={loading}>
-            {loading ? "Calculating..." : "Calculate"}{" "}
-            {kind === "target"
-              ? "target price"
-              : kind === "maximum"
-                ? "maximum buy price"
-                : "sale outcome"}
+            {loading ? t("Calculating...") : t("Calculate")}
           </button>
         </form>
         <Results data={data} kind={kind} />
       </div>
       <PageGuide kind={kind} />
+      <QuickCalculator />
     </main>
   );
 }

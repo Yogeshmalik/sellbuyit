@@ -1,3 +1,5 @@
+import { useLanguage } from "../locales/Language.jsx";
+import { translate } from "../locales/translate.js";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -32,12 +34,22 @@ function setMeta(attribute, name, content) {
 
 export default function PageMetadata() {
   const { pathname } = useLocation();
+  const { language } = useLanguage();
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "").toLowerCase() || "/";
     const page = Object.hasOwn(pages, path) ? pages[path] : null;
-    const title = page?.title ?? "Page not found | SellBuyIt";
-    const description =
-      page?.description ?? "Find the right SellBuyIt calculator.";
+    const title =
+      translate(
+        language,
+        (page?.title ?? "Page not found | SellBuyIt").replace(
+          " | SellBuyIt",
+          "",
+        ),
+      ) + " | SellBuyIt";
+    const description = translate(
+      language,
+      page?.description ?? "Find the right SellBuyIt calculator.",
+    );
     document.title = title;
     setMeta("name", "description", description);
     setMeta("name", "robots", page ? "index, follow" : "noindex, follow");
@@ -59,6 +71,6 @@ export default function PageMetadata() {
       link.href = origin + page.path;
       if (!canonical) document.head.appendChild(link);
     }
-  }, [pathname]);
+  }, [pathname, language]);
   return null;
 }

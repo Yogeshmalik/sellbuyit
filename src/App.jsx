@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/Language.jsx";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { Suspense, lazy, useState } from "react";
 import Brand from "./components/Brand.jsx";
@@ -30,6 +31,7 @@ function MenuIcon({ open }) {
 }
 
 function App() {
+  const { t, language, setLanguage } = useLanguage();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const closeMobileNav = () => setMobileNavOpen(false);
@@ -40,11 +42,23 @@ function App() {
       <header className="topbar">
         <div className="topbar__inner">
           <Brand />
+          <select
+            className="language-switch"
+            aria-label="Language / भाषा"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+          >
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="hinglish">Hinglish</option>
+          </select>
           <button
             className="mobile-nav-toggle"
             type="button"
             aria-label={
-              mobileNavOpen ? "Close navigation menu" : "Open navigation menu"
+              mobileNavOpen
+                ? t("Close navigation menu")
+                : t("Open navigation menu")
             }
             aria-controls="primary-navigation"
             aria-expanded={mobileNavOpen}
@@ -55,19 +69,19 @@ function App() {
           <nav
             id="primary-navigation"
             className={`topbar__nav${mobileNavOpen ? " is-open" : ""}`}
-            aria-label="Main navigation"
+            aria-label={t("Main navigation")}
           >
             <NavLink to="/calculator" onClick={closeMobileNav}>
-              Stock Sale
+              {t("Stock Sale")}
             </NavLink>
             <NavLink to="/target-profit" onClick={closeMobileNav}>
-              Target Profit
+              {t("Target Profit")}
             </NavLink>
             <NavLink to="/maximum-buy-price" onClick={closeMobileNav}>
-              Maximum Buy
+              {t("Maximum Buy")}
             </NavLink>
             <a href="#about" onClick={closeMobileNav}>
-              About
+              {t("About")}
             </a>
           </nav>
         </div>
@@ -99,11 +113,13 @@ function App() {
               href="https://instagram.com/thesixftperspective"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Made by Yogesh SM on Instagram (opens in a new tab)"
+              aria-label={t(
+                "Made by Yogesh SM on Instagram (opens in a new tab)",
+              )}
             >
               <InstagramIcon />
               <span>
-                Made by <strong>Yogesh SM</strong>
+                {t("Made by")} <strong>Yogesh SM</strong>
               </span>
             </a>
           </div>
@@ -111,14 +127,14 @@ function App() {
           {/* Bottom Row: Disclaimer & Copyright */}
           <div className="site-footer__bottom">
             <p className="site-footer__disclaimer">
-              Estimates use configured broker charges and Indian market/tax
-              rules. Verify final amounts against your contract note and
-              applicable tax rules.
+              {t(
+                "Estimates use configured broker charges and Indian market/tax rules. Verify final amounts against your contract note and applicable tax rules.",
+              )}
             </p>
             <p className="site-footer__copyright">
               © {new Date().getFullYear()} SellBuyIt{" "}
-              <span aria-hidden="true">·</span> Trade smarter. Calculate
-              clearer.
+              <span aria-hidden="true">·</span>
+              {t("Trade smarter. Calculate clearer.")}
             </p>
           </div>
         </div>
