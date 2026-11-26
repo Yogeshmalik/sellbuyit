@@ -231,3 +231,62 @@ test("all BSE dropdown categories and legacy groups resolve to the configured ra
   assert.equal(bseTransactionRate(market, "not-a-group"), undefined);
   assert.equal(bseTransactionRate(market, "constructor"), undefined);
 });
+
+test("Stage 1 rule boundaries and BSE ambiguity are explicit", async () => {
+  const { taxReference, BSE_GROUP_MAPPINGS } =
+    await import("../../server/rules/marketRules.js");
+  assert.match(taxReference("2026-03-31").name, /111A/);
+  assert.match(taxReference("2026-04-01").name, /196 \/ 198/);
+  const market = ruleForDate("2026-10-08");
+  for (const [group, category] of Object.entries(BSE_GROUP_MAPPINGS)) {
+    if (typeof category === "string")
+      assert.equal(
+        bseTransactionRate(market, group),
+        bseTransactionRate(market, category),
+      );
+    else assert.equal(bseTransactionRate(market, group), undefined);
+  }
+  for (const group of ["P", "ZP", "SS", "ST", "NS", "NT"])
+    assert.equal(bseTransactionRate(market, group), undefined);
+});
+
+test("new financial context is excluded from local storage", () => {
+  withStorage((store) => {
+    const extra = {
+      purchaseDate: "2024-02-01",
+      actualBuyCharges: "40",
+      deductibleBuyCharges: "30",
+      eligibleShortLoss: "100",
+      eligibleLongLoss: "200",
+      basicExemptionShort: "5000",
+      basicExemptionLong: "6000",
+      tickSize: "0.05",
+    };
+    assert.equal(saveInputs({ ...initial, ...extra }), true);
+    const saved = JSON.parse(store.get(storageKey)).values;
+    for (const key of Object.keys(extra))
+      assert.equal(Object.hasOwn(saved, key), false, key);
+  });
+});
+
+test("client rejects historical expense inconsistency and oversized orders", () => {
+  const errors = validateClient(
+    {
+      ...initial,
+      actualBuyCharges: "30",
+      deductibleBuyCharges: "31",
+      buyOrders: "10001",
+      basicExemptionShort: "500001",
+    },
+    "sale",
+    "percentage",
+    "5",
+  );
+  for (const key of ["deductibleBuyCharges", "buyOrders", "basicExemptionLong"])
+    assert.ok(errors[key], key);
+});
+
+test("both API environments use the shared request handler", () => {
+  for (const file of ["server/index.js", "api/calculations/[calculation].js"])
+    assert.match(read(file), /handleCalculation/);
+});

@@ -8,6 +8,14 @@ function Inputs({ values, onChange, targetMode, fieldErrors }) {
     "sellOrders",
     "ltcgUsed",
     "annualTaxableIncome",
+    "purchaseDate",
+    "actualBuyCharges",
+    "deductibleBuyCharges",
+    "eligibleShortLoss",
+    "eligibleLongLoss",
+    "basicExemptionShort",
+    "basicExemptionLong",
+    "tickSize",
   ].some((key) => fieldErrors[key]);
   const input = (key, type = "text") => ({
     id: key,
@@ -61,7 +69,7 @@ function Inputs({ values, onChange, targetMode, fieldErrors }) {
 
       <Field
         label="Holding type"
-        tip="For listed equity, 12 months is the usual long-term threshold. For Section 112A's concessional rate, STT conditions can also apply. Choose the tax category that applies to the shares being sold; the calculator does not verify your purchase date or whether every tax condition is satisfied."
+        tip="For qualifying listed equity, long-term means held for more than 12 months. The optional purchase date checks a single holding, not FIFO or all tax conditions. Mixed holdings use one average buy price."
         error={error("holdingType")}
       >
         <select {...input("holdingType")}>
@@ -129,8 +137,8 @@ function Inputs({ values, onChange, targetMode, fieldErrors }) {
       )}
 
       <Field
-        label="Transaction date"
-        tip="Choose the date of the trade. The calculator applies the charge and tax rule set effective on that date. The current configured rule set starts on 1 March 2026."
+        label="Sale / expected sale date"
+        tip="Choose the sale date. Sale tariffs are configured from 1 March 2026. Earlier purchases can use actual purchase expenses in Advanced estimation inputs. Future rules may change."
         error={error("transactionDate")}
       >
         <input type="date" {...input("transactionDate")} />
@@ -151,6 +159,103 @@ function Inputs({ values, onChange, targetMode, fieldErrors }) {
       <details className="advanced" open={hasAdvancedError ? true : undefined}>
         <summary>Advanced estimation inputs</summary>
         <div className="advanced-grid">
+          {values.holdingType !== "mixed" && (
+            <Field
+              label="Purchase date (optional)"
+              hint={
+                targetMode === "maximum"
+                  ? "For a hypothetical purchase, choose a supported date on or after 1 Mar 2026."
+                  : "Checks single-lot holding period. Earlier than 1 Mar 2026? Enter actual purchase expenses below."
+              }
+              error={error("purchaseDate")}
+            >
+              <input type="date" {...input("purchaseDate")} />
+            </Field>
+          )}
+          {targetMode !== "maximum" && (
+            <>
+              <Field
+                label="Actual purchase expenses (₹)"
+                hint="All purchase charges, including STT. Leave blank to estimate using the selected tariff."
+                error={error("actualBuyCharges")}
+              >
+                <input
+                  inputMode="decimal"
+                  placeholder="Optional"
+                  {...input("actualBuyCharges")}
+                />
+              </Field>
+              <Field
+                label="Deductible purchase expenses (₹)"
+                hint="The eligible part of actual expenses, excluding STT. Enter 0 if none. Check your statement."
+                error={error("deductibleBuyCharges")}
+              >
+                <input
+                  inputMode="decimal"
+                  placeholder="Optional"
+                  {...input("deductibleBuyCharges")}
+                />
+              </Field>
+            </>
+          )}
+          <Field
+            label="Order price tick size"
+            hint="Check the stock's tick size with your broker. Unknown uses a ₹0.01 mathematical grid only."
+            error={error("tickSize")}
+          >
+            <select {...input("tickSize")}>
+              <option value="">Unknown</option>
+              {["0.01", "0.05", "0.1", "0.5", "1", "5"].map((tick) => (
+                <option key={tick} value={tick}>
+                  ₹{tick}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field
+            label="Available short-term capital loss (₹)"
+            hint="Only eligible, unused losses; offsets short-term gains first, then long-term gains."
+            error={error("eligibleShortLoss")}
+          >
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              {...input("eligibleShortLoss")}
+            />
+          </Field>
+          <Field
+            label="Available long-term capital loss (₹)"
+            hint="Only eligible, unused losses; can offset long-term gains only."
+            error={error("eligibleLongLoss")}
+          >
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              {...input("eligibleLongLoss")}
+            />
+          </Field>
+          <Field
+            label="Unused basic exemption allocated to STCG (₹)"
+            hint="Optional: only if eligible. Enter your already-determined unused amount, not the full slab threshold."
+            error={error("basicExemptionShort")}
+          >
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              {...input("basicExemptionShort")}
+            />
+          </Field>
+          <Field
+            label="Unused basic exemption allocated to LTCG (₹)"
+            hint="Do not allocate the same unused amount to both gain types. Ask your tax adviser if unsure."
+            error={error("basicExemptionLong")}
+          >
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              {...input("basicExemptionLong")}
+            />
+          </Field>
           <Field
             label="Separate buy orders"
             tip="Enter how many separate buy orders made up this purchase. Some broker fees are charged per executed order. Because the app does not have each order's individual value, it assumes the total buy value was split equally across these orders."
@@ -167,15 +272,15 @@ function Inputs({ values, onChange, targetMode, fieldErrors }) {
           </Field>
           <Field
             label="LTCG exemption already used"
-            tip="Enter how much of the ₹1,25,000 Section 112A long-term capital-gain allowance has already been used by other eligible gains during the same financial year. Enter ₹0 when none has been used."
+            tip="Enter how much of the ₹1,25,000 annual qualifying LTCG threshold has already been used (Section 112A under the 1961 Act / Section 198 under the 2025 Act). Enter ₹0 when none has been used."
             error={error("ltcgUsed")}
           >
             <input inputMode="decimal" {...input("ltcgUsed")} />
           </Field>
           <Field
             label="Annual taxable income before this sale"
-            hint="Optional: used only for the surcharge estimate."
-            tip="Enter your estimated taxable income for the financial year before adding this sale's gain. It is used only to estimate surcharge and is not a complete yearly income-tax calculation."
+            hint="Optional: used only for the surcharge estimate, not full annual tax."
+            tip="Enter other taxable income for the same tax year, after other adjustments and excluding this sale and losses allocated here. Marginal relief and full annual liability are not calculated."
             error={error("annualTaxableIncome")}
           >
             <input

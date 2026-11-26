@@ -2,7 +2,7 @@
 
 This calculator models standard resident retail **equity-delivery** charges for the four brokers currently supported. Broker rules are stored in `server/brokers/brokerRules.js`; exchange and statutory rules are stored in `server/rules/marketRules.js`.
 
-The figures below are the rules verified for the current V1 rule set. GST is calculated separately at 18% on the applicable service/transaction charges. Where a broker-facing page still shows an older exchange/IPFT figure, the calculator uses the newer exchange rule. The final contract note remains the source of truth for an individual's account.
+The figures below model standard pricing, reviewed 26 November 2026; see [Financial source register](docs/FINANCIAL_SOURCES.md) for verification limitations. GST is calculated separately at 18% on the applicable service/transaction charges. Where a broker-facing page still shows an older exchange/IPFT figure, the calculator uses the newer exchange rule. The final contract note remains the source of truth for an individual's account.
 
 ## Broker charges
 
@@ -34,7 +34,7 @@ For **BSE**, transaction charges vary by the stock's applicable fee category. Th
 | ₹10,000/crore category                  |      ₹10,000/crore |
 | ₹1,00,000/crore category                |    ₹1,00,000/crore |
 
-BSE uses scrip/group and, for some categories, exclusive/non-exclusive distinctions. The calculator therefore asks for the **applicable fee category** rather than pretending it can determine the category from a stock symbol. For example, BSE documentation identifies standard ₹375/crore and ₹275/crore categories, special ₹10,000/crore categories, and ₹1,00,000/crore categories including P/ZP/SS/ST and applicable odd-lot cases. The stock's applicable category should be checked against current BSE/broker information before relying on the estimate.
+BSE uses scrip/group and, for some categories, exclusive/non-exclusive distinctions. The calculator therefore asks for the **applicable fee category** rather than pretending it can determine the category from a stock symbol. For example, BSE documentation identifies standard ₹375/crore and ₹275/crore categories, special ₹10,000/crore categories, and a ₹1,00,000/crore tariff subject to special settlement offsets and exceptions (not automatically inferred from P/ZP/SS/ST or odd-lot group codes). The stock's applicable category should be checked against current BSE/broker information before relying on the estimate.
 
 ## Sources
 
@@ -45,4 +45,4 @@ BSE uses scrip/group and, for some categories, exclusive/non-exclusive distincti
 - Angel One exchange transaction charges: https://www.angelone.in/exchange-transaction-charges
 - NSE cash-market transaction/IPFT circular effective 1 March 2026: https://nsearchives.nseindia.com/content/circulars/FA73061.pdf
 
-Rules are recorded with a last-verified date of 2026-10-08 in the source configuration. Broker promotions, account-specific tariff changes and contract-note adjustments are outside this V1 estimate.
+Standard broker tariff sources were reviewed on 2026-11-26; BSE retains its prior recorded verification date pending full review. Promotional plans, historical broker tariffs, settlement offsets, other account fees and contract-note adjustments are outside the estimate. Actual historical purchase expenses may be supplied by the user. See [financial sources](docs/FINANCIAL_SOURCES.md).

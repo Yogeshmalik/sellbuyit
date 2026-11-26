@@ -1,3 +1,5 @@
+import { MARKET_RULES } from "../../server/rules/marketRules.js";
+const ltcgThreshold = Number(MARKET_RULES.at(-1).tax.ltcgExemption);
 function toFieldErrors(issues = {}) {
   return Object.fromEntries(
     Object.entries(issues).map(([key, messages]) => [key, messages?.[0] || ""]),
@@ -56,7 +58,7 @@ function validateClient(values, kind, targetType, targetValue) {
   const ltcgUsed = Number(values.ltcgUsed);
   if (values.ltcgUsed !== "" && (!Number.isFinite(ltcgUsed) || ltcgUsed < 0)) {
     errors.ltcgUsed = "Enter a non-negative LTCG allowance amount.";
-  } else if (ltcgUsed > 125000) {
+  } else if (ltcgUsed > ltcgThreshold) {
     errors.ltcgUsed = "This amount cannot be more than ₹1,25,000.";
   }
   const annualIncome = Number(values.annualTaxableIncome);
@@ -68,6 +70,67 @@ function validateClient(values, kind, targetType, targetValue) {
       "Enter a non-negative annual taxable income amount.";
   }
 
+  if (
+    values.purchaseDate &&
+    values.holdingType !== "mixed" &&
+    values.purchaseDate > values.transactionDate
+  )
+    errors.purchaseDate = "Choose a purchase date no later than the sale date.";
+  const q =
+    values.holdingType === "mixed"
+      ? Number(values.shortQuantity) + Number(values.longQuantity)
+      : Number(values.quantity);
+  if (q > 1000000)
+    errors[values.holdingType === "mixed" ? "shortQuantity" : "quantity"] =
+      "Enter at most 10 lakh shares.";
+  for (const field of ["buyOrders", "sellOrders"])
+    if (Number(values[field]) > Math.min(q, 10000))
+      errors[field] =
+        "Enter at most 10,000 orders and no more orders than shares.";
+  for (const field of ["buyPrice", "sellPrice"])
+    if (
+      (field === "buyPrice" ? kind !== "maximum" : kind !== "target") &&
+      positive(values[field]) &&
+      (Number(values[field]) < 0.01 || Number(values[field]) > 10000000)
+    )
+      errors[field] = "Enter a price from ₹0.01 to ₹1 crore.";
+  for (const field of [
+    "actualBuyCharges",
+    "deductibleBuyCharges",
+    "eligibleShortLoss",
+    "eligibleLongLoss",
+    "basicExemptionShort",
+    "basicExemptionLong",
+  ]) {
+    if (
+      kind === "maximum" &&
+      ["actualBuyCharges", "deductibleBuyCharges"].includes(field)
+    )
+      continue;
+    const value = values[field];
+    if (
+      value &&
+      (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) > 1000000000000)
+    )
+      errors[field] = "Enter a valid non-negative rupee amount.";
+  }
+  if (kind !== "maximum") {
+    if (
+      Boolean(values.actualBuyCharges) !== Boolean(values.deductibleBuyCharges)
+    )
+      errors.deductibleBuyCharges =
+        "Enter both total and deductible purchase expenses, including zero if applicable.";
+    if (Number(values.deductibleBuyCharges) > Number(values.actualBuyCharges))
+      errors.deductibleBuyCharges =
+        "Deductible expenses cannot exceed total expenses.";
+  }
+  if (
+    Number(values.basicExemptionShort || 0) +
+      Number(values.basicExemptionLong || 0) >
+    500000
+  )
+    errors.basicExemptionLong =
+      "Combined unused basic exemption cannot exceed ₹5 lakh; enter only the amount actually available.";
   if (kind === "target" || kind === "maximum") {
     if (!positive(targetValue)) {
       errors.targetValue =

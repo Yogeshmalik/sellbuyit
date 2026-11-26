@@ -75,15 +75,15 @@ function App() {
 
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/" element={<CalculatorPage />} />
-          <Route path="/calculator" element={<CalculatorPage />} />
+          <Route path="/" element={<CalculatorPage key="sale" />} />
+          <Route path="/calculator" element={<CalculatorPage key="sale" />} />
           <Route
             path="/target-profit"
-            element={<CalculatorPage kind="target" />}
+            element={<CalculatorPage key="target" kind="target" />}
           />
           <Route
             path="/maximum-buy-price"
-            element={<CalculatorPage kind="maximum" />}
+            element={<CalculatorPage key="maximum" kind="maximum" />}
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

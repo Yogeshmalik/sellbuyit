@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { D, zero } from "./money.js";
-import { bseTransactionRate } from "../rules/marketRules.js";
+import { bseTransactionRate, GST_SOURCE } from "../rules/marketRules.js";
 
 const roundPaise = (value) =>
   D(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
@@ -125,13 +125,127 @@ function transactionRule(market, exchange, bseGroup) {
       source: {
         name: "BSE transaction charges",
         url: market.exchanges.BSE.sourceUrl,
-        lastVerified: market.lastVerified,
+        lastVerified: market.exchanges.BSE.lastVerified,
       },
       effectiveFrom: market.effectiveFrom,
     };
   }
 
   throw new Error("Choose NSE or BSE as the exchange.");
+}
+
+// Each side has its own dated tariff and rounding; no purchase costs leak into sale proceeds.
+function sideCharges({
+  value,
+  orders,
+  broker,
+  market,
+  exchange,
+  bseGroup,
+  dpCategory,
+  side,
+}) {
+  const tx = transactionRule(market, exchange, bseGroup);
+  const v = D(value);
+  const brokerage = calculateBrokerage(v, orders, broker);
+  const raw = [
+    row(
+      `Brokerage - ${side}`,
+      side,
+      broker.brokerage.rate ??
+        (broker.brokerage.kind === "free" ? "0" : "flat"),
+      v,
+      brokerage,
+      !brokerage.isZero(),
+      "Broker delivery brokerage; equal order values assumed",
+      broker,
+    ),
+    row(
+      `STT - ${side}`,
+      side,
+      market.sttRate,
+      v,
+      roundStt(v.times(market.sttRate)),
+      true,
+      "Listed equity delivery; excluded from capital-gain deduction",
+      market,
+      "Nearest rupee",
+    ),
+    row(
+      `Exchange transaction charges - ${side}`,
+      side,
+      tx.transactionRate,
+      v,
+      roundPaise(v.times(tx.transactionRate)),
+      true,
+      `${exchange} cash market`,
+      tx,
+    ),
+    row(
+      `SEBI turnover fees - ${side}`,
+      side,
+      "₹10/crore",
+      v,
+      roundPaise(v.times(market.sebiRate)),
+      true,
+      "SEBI turnover fee",
+      market,
+    ),
+    row(
+      `IPFT - ${side}`,
+      side,
+      tx.ipftRate,
+      v,
+      roundPaise(v.times(tx.ipftRate)),
+      exchange === "NSE",
+      exchange === "NSE"
+        ? "NSE IPFT"
+        : "BSE IPF included in transaction tariff",
+      tx,
+    ),
+  ];
+  if (side === "buy")
+    raw.push(
+      row(
+        "Stamp duty",
+        side,
+        market.stampDutyRate,
+        v,
+        roundPaise(v.times(market.stampDutyRate)),
+        true,
+        "Delivery purchase",
+        market,
+      ),
+    );
+  else
+    raw.push(
+      row(
+        "DP charges",
+        side,
+        "flat",
+        v,
+        calculateDp({ sellValue: v, sellOrders: orders, broker, dpCategory }),
+        true,
+        `Demat debit (${broker.dp.per})`,
+        broker,
+      ),
+    );
+  const base = raw
+    .filter((x) => !x.name.startsWith("STT") && x.name !== "Stamp duty")
+    .reduce((sum, x) => sum.plus(x.amount), zero());
+  raw.push(
+    row(
+      `GST - ${side}`,
+      side,
+      market.gstRate,
+      base,
+      roundPaise(base.times(market.gstRate)),
+      true,
+      "GST on brokerage, exchange, SEBI, IPFT and DP charges",
+      { ...market, source: GST_SOURCE },
+    ),
+  );
+  return raw;
 }
 
 export function calculateCharges({
@@ -141,168 +255,65 @@ export function calculateCharges({
   sellOrders,
   broker,
   market,
+  buyBroker = broker,
+  buyMarket = market,
   exchange,
   bseGroup,
   dpCategory,
+  actualBuyCharges,
+  deductibleBuyCharges,
 }) {
-  const txRule = transactionRule(market, exchange, bseGroup);
-  const brokerageBuy = calculateBrokerage(buyValue, buyOrders, broker);
-  const brokerageSell = calculateBrokerage(sellValue, sellOrders, broker);
-  const dpAmount = calculateDp({
-    sellValue,
-    sellOrders,
-    broker,
-    dpCategory,
-  });
-
-  const ipftRate = txRule.ipftRate ?? "0";
-  const totalTurnover = D(buyValue).plus(sellValue);
-  const ipftAmount = roundPaise(totalTurnover.times(ipftRate));
-
-  const raw = [
-    row(
-      "Brokerage - buy",
-      "buy",
-      broker.brokerage.rate ?? "flat",
-      buyValue,
-      brokerageBuy,
-      !brokerageBuy.isZero(),
-      "Broker-specific delivery brokerage, calculated per assumed executed order",
+  const buy =
+    actualBuyCharges != null
+      ? [
+          {
+            ...row(
+              "Actual purchase expenses (deductible)",
+              "buy",
+              "actual",
+              buyValue,
+              deductibleBuyCharges,
+              true,
+              "User-supplied eligible acquisition expenses; excludes STT",
+              null,
+            ),
+            deductible: true,
+          },
+          {
+            ...row(
+              "Actual purchase expenses (non-deductible)",
+              "buy",
+              "actual",
+              buyValue,
+              D(actualBuyCharges).minus(deductibleBuyCharges),
+              true,
+              "User-supplied non-deductible expenses including STT",
+              null,
+            ),
+            deductible: false,
+          },
+        ]
+      : sideCharges({
+          value: buyValue,
+          orders: buyOrders,
+          broker: buyBroker,
+          market: buyMarket,
+          exchange,
+          bseGroup,
+          dpCategory,
+          side: "buy",
+        });
+  return [
+    ...buy,
+    ...sideCharges({
+      value: sellValue,
+      orders: sellOrders,
       broker,
-      "Each assumed order is rounded to the nearest paise before totals are added",
-    ),
-    row(
-      "Brokerage - sell",
-      "sell",
-      broker.brokerage.rate ?? "flat",
-      sellValue,
-      brokerageSell,
-      !brokerageSell.isZero(),
-      "Broker-specific delivery brokerage, calculated per assumed executed order",
-      broker,
-      "Each assumed order is rounded to the nearest paise before totals are added",
-    ),
-    row(
-      "STT - buy",
-      "buy",
-      market.sttRate,
-      buyValue,
-      roundStt(D(buyValue).times(market.sttRate)),
-      true,
-      "Equity delivery purchase",
       market,
-      "Rounded to the nearest rupee",
-    ),
-    row(
-      "STT - sell",
-      "sell",
-      market.sttRate,
-      sellValue,
-      roundStt(D(sellValue).times(market.sttRate)),
-      true,
-      "Equity delivery sale",
-      market,
-      "Rounded to the nearest rupee",
-    ),
-    row(
-      "Stamp duty",
-      "buy",
-      market.stampDutyRate,
-      buyValue,
-      roundPaise(D(buyValue).times(market.stampDutyRate)),
-      true,
-      "Delivery purchase only",
-      market,
-    ),
-    row(
-      "Exchange transaction charges - buy",
-      "buy",
-      txRule.transactionRate,
-      buyValue,
-      roundPaise(D(buyValue).times(txRule.transactionRate)),
-      true,
-      `${exchange} cash market`,
-      txRule,
-    ),
-    row(
-      "Exchange transaction charges - sell",
-      "sell",
-      txRule.transactionRate,
-      sellValue,
-      roundPaise(D(sellValue).times(txRule.transactionRate)),
-      true,
-      `${exchange} cash market`,
-      txRule,
-    ),
-    row(
-      "SEBI turnover fees - buy",
-      "buy",
-      "₹10/crore",
-      buyValue,
-      roundPaise(D(buyValue).times(market.sebiRate)),
-      true,
-      "SEBI regulatory turnover fee",
-      market,
-    ),
-    row(
-      "SEBI turnover fees - sell",
-      "sell",
-      "₹10/crore",
-      sellValue,
-      roundPaise(D(sellValue).times(market.sebiRate)),
-      true,
-      "SEBI regulatory turnover fee",
-      market,
-    ),
-    row(
-      "IPFT",
-      "both",
-      exchange === "NSE" ? "₹0.01/crore" : "₹0/crore",
-      totalTurnover,
-      ipftAmount,
-      !D(ipftRate).isZero(),
-      "NSE investor protection fund contribution",
-      txRule,
-    ),
-    row(
-      "DP charges",
-      "sell",
-      "flat",
-      sellValue,
-      dpAmount,
-      true,
-      `Broker-specific demat debit charge (${broker.dp.per})`,
-      broker,
-    ),
+      exchange,
+      bseGroup,
+      dpCategory,
+      side: "sell",
+    }),
   ];
-
-  const gstBase = raw
-    .filter((item) =>
-      [
-        "Brokerage - buy",
-        "Brokerage - sell",
-        "Exchange transaction charges - buy",
-        "Exchange transaction charges - sell",
-        "SEBI turnover fees - buy",
-        "SEBI turnover fees - sell",
-        "IPFT",
-        "DP charges",
-      ].includes(item.name),
-    )
-    .reduce((sum, item) => sum.plus(item.amount), zero());
-
-  raw.push(
-    row(
-      "GST",
-      "both",
-      market.gstRate,
-      gstBase,
-      roundPaise(gstBase.times(market.gstRate)),
-      true,
-      "GST on applicable brokerage, exchange, SEBI, IPFT and demat charges; not on STT or stamp duty",
-      market,
-    ),
-  );
-
-  return raw;
 }

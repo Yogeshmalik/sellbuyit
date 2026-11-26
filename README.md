@@ -14,8 +14,8 @@
 | Calculator                                                    | What it tells you                                                                           |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [Stock Sale](https://sellbuyit.vercel.app/calculator)         | How much you may keep after selling, including estimated charges, tax and break-even price. |
-| [Target Profit](https://sellbuyit.vercel.app/target-profit)   | The minimum selling price for a desired net profit in rupees or percentage.                 |
-| [Maximum Buy](https://sellbuyit.vercel.app/maximum-buy-price) | The highest buying price that may meet your required net return.                            |
+| [Target Profit](https://sellbuyit.vercel.app/target-profit)   | A checked estimated selling price for a desired net profit in rupees or percentage.         |
+| [Maximum Buy](https://sellbuyit.vercel.app/maximum-buy-price) | A checked estimated upper buying price that may meet your required net return.              |
 
 Supports Zerodha, Groww, Upstox and Angel One; NSE and BSE; short-term, long-term and mixed holdings. Results include plain-language trade explanations. A mobile-friendly interface, optional device-local input memory, branded loading and error states, and a web app manifest support use on the go. Installation availability depends on the browser; calculations require internet access.
 
@@ -91,7 +91,7 @@ The frontend validates, submits and displays results; the backend performs finan
 
 ## Financial scope and assumptions
 
-This release supports resident-individual Indian listed-equity delivery (CNC) trades only. The model assumes one ISIN/day for applicable DP charges and equally sized orders when only order counts are available. The estimate uses configured effective-dated rates. The current configured market rule set starts on 1 March 2026. The user selects the applicable holding type; purchase-date classification is not performed. Tax is transaction-level, not a final annual return computation. Loss set-off, rebate, marginal relief and historic purchase-charge reconstruction are outside the current scope.
+This release supports resident-individual Indian listed-company equity delivery only. One ISIN/day and equally sized orders are assumed. Sale tariffs are configured from 1 March 2026. An optional single purchase date checks holding classification and selects configured purchase tariffs; older or different tariffs can be supplied as actual total and eligible deductible acquisition expenses. Without those inputs, sale-date tariffs are a disclosed approximation. Mixed holdings are not FIFO. Broker proceeds exclude only sale fees; income tax is a separate estimated reserve, not ordinarily withheld at sale. Return and percentage targets use total acquisition cost including fees. Optional eligible unused capital losses and basic-exemption allocations improve the transaction estimate, but this is not a complete annual return (no marginal relief, full rebate, corporate actions or annual optimization). A selected tick grid and verified target do not guarantee global optimum or execution. See [TAX_RULES.md](TAX_RULES.md), [BROKER_RULES.md](BROKER_RULES.md) and the [financial source register](docs/FINANCIAL_SOURCES.md).
 
 When updating financial rules or adding brokers, verify primary sources and effective dates, update the centralized rules and related tests, and keep [BROKER_RULES.md](BROKER_RULES.md) and [TAX_RULES.md](TAX_RULES.md) aligned. Never duplicate financial rates in React.
 

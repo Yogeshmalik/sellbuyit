@@ -1,4 +1,4 @@
-const source = (name, url) => ({ name, url, lastVerified: "2026-10-08" });
+const source = (name, url) => ({ name, url, lastVerified: "2026-11-26" });
 
 export const BROKERS = {
   zerodha: {
@@ -20,7 +20,7 @@ export const BROKERS = {
     effectiveFrom: "2026-03-01",
     source: source(
       "Groww pricing",
-      "https://groww.in/pricing?showHeader=false",
+      "https://groww.in/help/stocks/sx-reports/what-are-the-different-charges-mentioned-in-the-report",
     ),
     brokerage: {
       kind: "percentage-capped-minimum",
@@ -69,8 +69,12 @@ export const BROKERS = {
   },
 };
 
-export function brokerById(id) {
-  const broker = BROKERS[id];
+export function brokerById(id, date) {
+  const broker = Object.hasOwn(BROKERS, id) ? BROKERS[id] : undefined;
   if (!broker) throw new Error("The selected broker is not configured yet.");
+  if (date && date < broker.effectiveFrom)
+    throw new Error(
+      "We don't have broker rules configured for that date. Enter actual purchase charges for an older purchase.",
+    );
   return broker;
 }

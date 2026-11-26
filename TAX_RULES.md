@@ -1,41 +1,25 @@
-# Tax and statutory rules
+# Tax and statutory rules — Stage 1
 
-The current V1 rule set is `equity-delivery-2026-03` and applies from **1 March 2026**. It is versioned in `server/rules/marketRules.js` and selected using the submitted transaction date.
+See [Financial source register](docs/FINANCIAL_SOURCES.md) for individual sources, dates, and outstanding verification items. `server/rules/marketRules.js` supplies the sale-date tariff starting 2026-03-01; tax references switch independently on 2026-04-01. Qualifying Indian listed company equity delivery for resident individuals only, not ETFs, business income, derivatives, or NRIs.
 
-| Rule | Configuration | Source |
-| --- | --- | --- |
-| Delivery STT | 0.10% on buy and 0.10% on sell | [NSE - STT, SEBI fees and other levies](https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) |
-| STT rounding | Rounded to the nearest rupee in the calculator | [Zerodha - STT calculation explanation](https://support.zerodha.com/category/account-opening/resident-individual/ri-charges/articles/how-is-the-securities-transaction-tax-stt-calculated) |
-| Stamp duty | 0.015% on buy side | [NSE / broker charge schedules](https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) |
-| SEBI turnover fee | ₹10/crore on buy and sell | [NSE](https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) |
-| NSE cash-market transaction charge | ₹306.99/crore on buy and sell, effective 1 March 2026 | [NSE circular](https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) |
-| NSE IPFT | ₹0.01/crore on buy and sell, effective 1 March 2026 | [NSE circular](https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) |
-| GST | 18% on applicable brokerage, exchange transaction charges, SEBI turnover fees, IPFT and DP charges; not on STT or stamp duty | [Broker charge schedules](https://www.zerodha.com/charges) |
-| Listed equity long-term threshold | 12 months | [Income Tax Department](https://www.incometaxindia.gov.in/en/sale-of-shares) |
-| STCG on specified listed equity | 20% for qualifying transfers covered by Section 111A from 23 July 2024 onward | [Income Tax Department](https://www.incometaxindia.gov.in/en/sale-of-shares) |
-| LTCG on qualifying listed equity | 12.5% on LTCG above the available ₹1,25,000 Section 112A allowance for qualifying transfers from 23 July 2024 onward | [Income Tax Department](https://www.incometaxindia.gov.in/en/sale-of-shares) |
-| Health & Education Cess | 4% of income tax plus surcharge | [Income Tax Department](https://www.incometaxindia.gov.in/en/sale-of-shares) |
-| Surcharge on special-rate capital gains | Estimated from supplied annual taxable income; special-rate capital-gain surcharge is capped at 15% | [Income Tax Department](https://www.incometaxindia.gov.in/en/sale-of-shares) |
+| Rule               | Model                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| STT                | 0.1% buy and sell; nearest rupee estimate, excluded from capital-gain deductible expenses                                                                 |
+| Stamp duty         | 0.015% purchase only                                                                                                                                      |
+| SEBI turnover fee  | ₹10/crore on each side                                                                                                                                    |
+| NSE                | ₹306.99/crore transaction fee + ₹0.01/crore IPFT from 2026-03-01 each side                                                                                |
+| BSE                | User-confirmed applicable category; see BROKER_RULES.md                                                                                                   |
+| GST                | 18% on eligible brokerage, exchange, SEBI, IPFT and DP fees; excludes STT and stamp duty; calculated separately by side                                   |
+| STCG               | 20% for qualifying equity; section 111A through 2026-03-31, section 196 thereafter                                                                        |
+| LTCG               | 12.5% on qualifying gains above remaining annual ₹125,000 threshold; section 112A through 2026-03-31, section 198 thereafter                              |
+| Holding            | More than 12 calendar months for LTCG; optional single purchase-date consistency check. No FIFO yet.                                                      |
+| Cess and surcharge | 4% cess on tax plus estimated surcharge; special-rate surcharge 10% above ₹50 lakh, 15% above ₹1 crore; annual context required for a meaningful estimate |
 
-## Capital-gain calculation used by V1
+## Calculation and limitations
 
-The calculator treats the selected holding type as authoritative. It can model short-term, long-term, or a mixture of the two.
-
-For this transaction-level estimate:
-
-1. Gross capital gain starts with sale value less the acquisition value represented by the entered average buy price.
-2. Configured acquisition/transfer expenses other than STT are allocated across the short/long quantities and used in the gain estimate.
-3. STT is shown as a charge but is not deducted from the capital-gain calculation.
-4. Short-term gains are estimated at 20% and qualifying long-term gains at 12.5% after the available Section 112A allowance.
-5. The entered **LTCG exemption already used** reduces the remaining ₹1,25,000 allowance available to this transaction.
-6. An optional **annual taxable income before this sale** can be supplied to produce an indicative surcharge estimate.
-
-## Important scope limits
-
-This is **not an annual income-tax return calculator**. It does not attempt to calculate the user's entire year's tax liability, rebate, marginal relief, complete loss set-off/carry-forward, every source of income, residency-specific exceptions, or all contract-note/account-specific adjustments.
-
-The app therefore reports **estimated tax** and clearly separates it from the transaction charges. The actual tax return should be prepared using the user's complete annual records and applicable tax rules.
-
-## Verification date
-
-The current configured rule set was verified on **2026-10-08**. The code keeps the rule date-specific so a future statutory or exchange revision can be added as another rule set rather than silently changing a historical calculation.
+- Purchase costs: separately dated tariff if configured, or actual total and eligible deductible purchase expenses (STT excluded) from the user's statement. If no date/expenses are supplied, current sale-date tariff is used as a clearly disclosed approximation. Same broker/exchange/category assumed unless actual costs supplied. Mixed holding uses one average price and proportionally allocated eligible expenses; not lot-level FIFO.
+- Capital gains = sale value minus share purchase value minus eligible acquisition/transfer expenses; STT is not deductible. Other configured charges treated as eligible for this scoped estimate; verify individual circumstances. Amounts rounded to paise at transaction/charge/tax line level; STT nearest rupee. Actual contract-note aggregation can differ.
+- User-entered eligible unused STCL offsets STCG first then LTCG, LTCL offsets only LTCG; no negative tax refund or complete annual optimization. The user is responsible for eligibility, carry-forward filing conditions and excluding losses already used. Optional user-entered unused basic exemption allocations are applied after loss adjustments and before the LTCG threshold; do not double allocate or treat the guard maximum as entitlement. Other annual income is used for indicative surcharge only.
+- Estimated tax does not include full annual income slab calculation, rebate, marginal relief, grandfathering, corporate actions, sections such as 54F, tax rounding for filing, or all tax-year interactions. It is not the incremental difference between two complete tax returns. Consult a CA for material decisions. Income tax is generally not withheld by the broker on ordinary resident equity sales.
+- Broker proceeds = gross sale value minus selling expenses only. After-tax proceeds = broker proceeds minus estimated tax reserve. Net profit = after-tax proceeds minus total acquisition cost. Return percentage = net profit / total acquisition cost including purchase charges × 100. Target return uses the same denominator.
+- Future dates use the latest configured rules only as estimates, not a prediction of future law. Source review does not certify every rate or exception. Current BSE special-category settlement offsets remain unresolved.

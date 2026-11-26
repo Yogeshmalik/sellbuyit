@@ -59,21 +59,21 @@ function TradeInsights({ calculation, kind }) {
   }
   if (totalTax > 0) {
     details.push(
-      `The estimated tax on this trade is ${rupees(totalTax)}. That is also taken out when working out how much you actually make.`,
+      `Your broker would normally credit about ${rupees(result.brokerProceeds)} after selling expenses, before income tax. Keep about ${rupees(totalTax)} aside for estimated income tax; it is not usually deducted by the broker when you sell. After setting it aside, about ${rupees(result.afterTaxProceeds)} remains.`,
     );
   } else {
     details.push(
-      "No tax is estimated for this trade based on the details you entered. Your actual yearly tax may be different.",
+      `The estimate shows no tax for this trade based on your entries. Your broker proceeds after selling fees are about ${rupees(result.brokerProceeds)}. Your actual yearly tax may be different.`,
     );
   }
   details.push(
-    `Putting it all together: after the purchase cost, fees and estimated tax, you end up with ${outcome}.${netProfit !== 0 ? ` That is a ${pct(Math.abs(Number(result.returnPercentage)))} ${netProfit > 0 ? "gain" : "loss"} on the money spent buying the shares.` : ""}`,
+    `Putting it all together: after the purchase cost, fees and estimated tax, you end up with ${outcome}.${netProfit !== 0 ? ` That is a ${pct(Math.abs(Number(result.returnPercentage)))} ${netProfit > 0 ? "gain" : "loss"} on the total purchase cost, including buying fees.` : ""}`,
   );
 
   if (kind === "sale" && breakEven !== null) {
     const gap = Math.round((sellPrice - breakEven) * 100) / 100;
     details.push(
-      `To recover your purchase cost and estimated fees and tax, you would need to sell at about ${rupees(breakEven)} per share.${gap > 0 ? ` Your selling price is ${rupees(gap)} above that.` : gap < 0 ? ` Your selling price is ${rupees(Math.abs(gap))} below that.` : " Your selling price matches that estimate."}`,
+      `To recover your purchase cost and estimated fees and tax, a checked break-even selling price is about ${rupees(breakEven)} per share.${gap > 0 ? ` Your selling price is ${rupees(gap)} above that.` : gap < 0 ? ` Your selling price is ${rupees(Math.abs(gap))} below that.` : " Your selling price matches that estimate."}`,
     );
   }
 

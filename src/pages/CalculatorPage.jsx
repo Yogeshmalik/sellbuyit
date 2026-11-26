@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { initial } from "../utils/initialValues.js";
 import {
   readSavedInputs,
@@ -26,6 +26,20 @@ function Calculator({ kind = "sale" }) {
   const [loading, setLoading] = useState(false);
   const [targetType, setTargetType] = useState("percentage");
   const [targetValue, setTargetValue] = useState("5");
+  const pending = useRef(null);
+  const invalidate = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setLoading(false);
+    setData(null);
+  };
+  useEffect(
+    () => () => {
+      pending.current?.abort();
+      pending.current = null;
+    },
+    [],
+  );
 
   const titles = {
     sale: [
@@ -34,15 +48,16 @@ function Calculator({ kind = "sale" }) {
     ],
     target: [
       "Target Profit Calculator",
-      "Find the minimum selling price needed to reach the net profit you want.",
+      "Find an estimated selling price needed to reach the net profit you want.",
     ],
     maximum: [
       "Maximum Buy Price",
-      "Find the highest buying price that can still meet your required net return.",
+      "Find an estimated upper buying price that can meet your required net return.",
     ],
   };
 
   const updateValue = (key, value) => {
+    invalidate();
     setValues((current) => ({ ...current, [key]: value }));
     if (rememberInputs) {
       const saved = saveInputs({ ...values, [key]: value });
@@ -70,6 +85,7 @@ function Calculator({ kind = "sale" }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    invalidate();
     setError("");
     setFieldErrors({});
 
@@ -80,6 +96,8 @@ function Calculator({ kind = "sale" }) {
       return;
     }
 
+    const controller = new AbortController();
+    pending.current = controller;
     setLoading(true);
     try {
       const endpoint =
@@ -103,6 +121,17 @@ function Calculator({ kind = "sale" }) {
         sellOrders: values.sellOrders,
         ltcgUsed: values.ltcgUsed || "0",
         annualTaxableIncome: values.annualTaxableIncome,
+        purchaseDate:
+          values.holdingType !== "mixed" ? values.purchaseDate : undefined,
+        actualBuyCharges:
+          kind !== "maximum" ? values.actualBuyCharges : undefined,
+        deductibleBuyCharges:
+          kind !== "maximum" ? values.deductibleBuyCharges : undefined,
+        eligibleShortLoss: values.eligibleShortLoss,
+        eligibleLongLoss: values.eligibleLongLoss,
+        basicExemptionShort: values.basicExemptionShort,
+        basicExemptionLong: values.basicExemptionLong,
+        tickSize: values.tickSize || undefined,
       };
 
       if (kind !== "maximum") body.buyPrice = values.buyPrice;
@@ -117,6 +146,7 @@ function Calculator({ kind = "sale" }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal: controller.signal,
       });
 
       let payload;
@@ -128,9 +158,14 @@ function Calculator({ kind = "sale" }) {
         );
       }
 
+      if (pending.current !== controller || controller.signal.aborted) return;
       if (!response.ok || !payload.success) {
         const serverFields = payload.error?.fields;
-        if (serverFields) setFieldErrors(toFieldErrors(serverFields));
+        if (serverFields) {
+          const errors = toFieldErrors(serverFields);
+          if (errors.targetPercent) errors.targetValue = errors.targetPercent;
+          setFieldErrors(errors);
+        }
         throw new Error(
           payload.error?.message ||
             "The calculation could not be completed. Please check the highlighted fields.",
@@ -139,9 +174,13 @@ function Calculator({ kind = "sale" }) {
 
       setData(payload.data);
     } catch (err) {
-      setError(friendlyNetworkError(err));
+      if (pending.current === controller && !controller.signal.aborted)
+        setError(friendlyNetworkError(err));
     } finally {
-      setLoading(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -155,6 +194,13 @@ function Calculator({ kind = "sale" }) {
       <div className="workspace">
         <form className="panel" onSubmit={submit} noValidate>
           <h2>{kind === "sale" ? "Trade details" : "Required inputs"}</h2>
+          <p>
+            <small>
+              Review prefilled values (examples or saved inputs) before
+              calculating. For an older purchase, enter actual expenses in
+              Advanced estimation inputs.
+            </small>
+          </p>
 
           {kind === "target" && (
             <div className="target-settings">
@@ -167,6 +213,7 @@ function Calculator({ kind = "sale" }) {
                   id="targetType"
                   value={targetType}
                   onChange={(event) => {
+                    invalidate();
                     setTargetType(event.target.value);
                     setFieldErrors((current) => ({
                       ...current,
@@ -188,7 +235,7 @@ function Calculator({ kind = "sale" }) {
                 }
                 tip={
                   targetType === "percentage"
-                    ? "Enter the net profit you want as a percentage of the amount invested. The result accounts for estimated charges and tax, so it is not the same as a simple price change percentage."
+                    ? "Enter the net profit you want as a percentage of your total purchase cost including fees. The result accounts for estimated charges and tax, so it is not the same as a simple price change percentage."
                     : "Enter the rupee amount of net profit you want to keep after estimated charges and tax."
                 }
                 error={fieldErrors.targetValue}
@@ -198,6 +245,7 @@ function Calculator({ kind = "sale" }) {
                   inputMode="decimal"
                   value={targetValue}
                   onChange={(event) => {
+                    invalidate();
                     setTargetValue(event.target.value);
                     setFieldErrors((current) => ({
                       ...current,
@@ -214,7 +262,7 @@ function Calculator({ kind = "sale" }) {
           {kind === "maximum" && (
             <Field
               label="Required net profit %"
-              tip="Enter the minimum net return you require as a percentage of the amount invested. The result includes estimated charges and tax, so it is not simply the difference between buy and sell prices."
+              tip="Enter the minimum net return you require as a percentage of your total purchase cost including fees. The result includes estimated charges and tax, so it is not simply the difference between buy and sell prices."
               error={fieldErrors.targetValue}
             >
               <input
@@ -222,6 +270,7 @@ function Calculator({ kind = "sale" }) {
                 inputMode="decimal"
                 value={targetValue}
                 onChange={(event) => {
+                  invalidate();
                   setTargetValue(event.target.value);
                   setFieldErrors((current) => ({
                     ...current,

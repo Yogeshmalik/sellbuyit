@@ -13,7 +13,8 @@ export const BSE_CHARGE_CATEGORIES = {
     rate: "0.001",
   },
   special100000: {
-    label: "₹1,00,000/crore: P/ZP/SS/ST and applicable demat odd-lot trades",
+    label:
+      "₹1,00,000/crore: only if confirmed (special settlement exceptions excluded)",
     rate: "0.01",
   },
 };
@@ -46,16 +47,14 @@ export const BSE_GROUP_MAPPINGS = {
   // XC/XD were merged into X; retain aliases for older inputs.
   XC: "special10000",
   XD: "special10000",
-  P: "special100000",
-  ZP: "special100000",
-  SS: "special100000",
-  ST: "special100000",
+  // P/ZP and odd-lot settlement offsets require actual confirmed fees.
+  // Do not infer a tariff from their group codes.
 };
 
 const source = (name, url) => ({
   name,
   url,
-  lastVerified: "2026-10-08",
+  lastVerified: "2026-11-26",
 });
 
 export const MARKET_RULES = [
@@ -63,8 +62,8 @@ export const MARKET_RULES = [
     id: "equity-delivery-2026-03",
     effectiveFrom: "2026-03-01",
     effectiveTo: null,
-    status: "verified",
-    lastVerified: "2026-10-08",
+    status: "targeted-review",
+    lastVerified: "2026-11-26",
     source: source(
       "NSE - STT, SEBI fees and other levies",
       "https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies",
@@ -101,6 +100,7 @@ export const MARKET_RULES = [
             return [];
           }),
         ),
+        lastVerified: "2026-10-08", // 2025 circular text reviewed 2026-11-26; current exceptions not fully reverified
         sourceUrl:
           "https://www.bseindia.com/markets/MarketInfo/DownloadAttach.aspx?attachedId=8a7fec3a-95bc-4bd2-82de-76e2a84e2915&id=20250429-51",
       },
@@ -129,3 +129,28 @@ export function bseTransactionRate(market, category) {
   if (Object.hasOwn(groups, category)) return groups[category];
   return undefined;
 }
+
+// Independent tax-year references; charge dates do not determine the tax statute.
+export function taxReference(date) {
+  return date < "2026-04-01"
+    ? {
+        name: "Income-tax Act, 1961 (111A / 112A)",
+        url: "https://www.incometaxindia.gov.in/en/sale-of-shares",
+        lastVerified: "2026-11-26",
+      }
+    : {
+        name: "Income-tax Act, 2025 (196 / 198)",
+        url: "https://wm.incometaxindia.gov.in/w/determination-of-tax-in-certain-special-cases",
+        lastVerified: "2026-11-26",
+      };
+}
+export const GST_SOURCE = {
+  name: "CBIC — stock-broking GST guidance",
+  url: "https://cbic-gst.gov.in/sectoral-faq.html",
+  lastVerified: "2026-11-26",
+};
+export const TICK_SOURCE = {
+  name: "NSE — security tick sizes (check current scrip master)",
+  url: "https://nsearchives.nseindia.com/content/circulars/CMTR67133.pdf",
+  lastVerified: "2026-11-26",
+};

@@ -25,6 +25,12 @@ function ResultRows({ calculation }) {
         <td>-</td>
         <td>{rupees(calculation.values.grossProfit)}</td>
       </tr>
+      <tr>
+        <th>Total purchase cost (with fees)</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.values.acquisitionCost)}</td>
+      </tr>
       <tr className="section">
         <th colSpan="4">CHARGES</th>
       </tr>
@@ -36,6 +42,18 @@ function ResultRows({ calculation }) {
           <td>{rupees(item.amount)}</td>
         </tr>
       ))}
+      <tr>
+        <th>Purchase charges</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.charges.buyTotal)}</td>
+      </tr>
+      <tr>
+        <th>Sale charges</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.charges.sellTotal)}</td>
+      </tr>
       <tr>
         <th>Total charges</th>
         <td>-</td>
@@ -52,14 +70,26 @@ function ResultRows({ calculation }) {
         <th colSpan="4">TAX</th>
       </tr>
       <tr>
-        <th>STCG taxable gain</th>
+        <th>Short-term gain before adjustments</th>
+        <td>-</td>
         <td>-</td>
         <td>{rupees(calculation.tax.stcg)}</td>
+      </tr>
+      <tr>
+        <th>Long-term gain before adjustments</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.tax.ltcg)}</td>
+      </tr>
+      <tr>
+        <th>STCG taxable gain</th>
+        <td>{rate(calculation.tax.stcgRate)}</td>
+        <td>{rupees(calculation.tax.taxableStcg)}</td>
         <td>{rupees(calculation.tax.stcgTax)}</td>
       </tr>
       <tr>
         <th>LTCG taxable gain after allowance</th>
-        <td>-</td>
+        <td>{rate(calculation.tax.ltcgRate)}</td>
         <td>{rupees(calculation.tax.taxableLtcg)}</td>
         <td>{rupees(calculation.tax.ltcgTax)}</td>
       </tr>
@@ -71,7 +101,7 @@ function ResultRows({ calculation }) {
       </tr>
       <tr>
         <th>Health &amp; Education Cess</th>
-        <td>4%</td>
+        <td>{rate(calculation.tax.cessRate)}</td>
         <td>
           {rupees(
             Number(calculation.tax.incomeTax) +
@@ -86,11 +116,39 @@ function ResultRows({ calculation }) {
         <td>-</td>
         <td>{rupees(calculation.tax.ltcgExemption)}</td>
       </tr>
+      {[
+        ["Short-term loss used against STCG", "shortLossAgainstShort"],
+        ["Short-term loss used against LTCG", "shortLossAgainstLong"],
+        ["Long-term loss used against LTCG", "longLossUsed"],
+        ["Basic exemption used against STCG", "basicExemptionShort"],
+        ["Basic exemption used against LTCG", "basicExemptionLong"],
+      ]
+        .filter(([, key]) => Number(calculation.tax[key]) > 0)
+        .map(([label, key]) => (
+          <tr key={key}>
+            <th>{label}</th>
+            <td>-</td>
+            <td>-</td>
+            <td>{rupees(calculation.tax[key])}</td>
+          </tr>
+        ))}
       <tr>
         <th>Total estimated tax</th>
         <td>-</td>
         <td>-</td>
         <td>{rupees(calculation.tax.totalTax)}</td>
+      </tr>
+      <tr>
+        <th>Estimated broker proceeds (before income tax)</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.result.brokerProceeds)}</td>
+      </tr>
+      <tr>
+        <th>After estimated tax reserve</th>
+        <td>-</td>
+        <td>-</td>
+        <td>{rupees(calculation.result.afterTaxProceeds)}</td>
       </tr>
     </>
   );

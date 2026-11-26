@@ -32,25 +32,35 @@ function Results({ data, kind }) {
             </small>
           </div>
           <div className="summary">
-            <span>Net sale proceeds</span>
-            <b>{rupees(calculation.result.netSaleProceeds)}</b>
+            <span>Estimated broker proceeds (before income tax)</span>
+            <b>{rupees(calculation.result.brokerProceeds)}</b>
+            <span>Estimated income tax to reserve</span>
+            <b>{rupees(calculation.tax.totalTax)}</b>
+            <span>Money left after tax reserve</span>
+            <b>{rupees(calculation.result.afterTaxProceeds)}</b>
             <span>Profit before tax</span>
             <b>{rupees(calculation.values.profitBeforeTax)}</b>
             <span>Break-even selling price</span>
-            <b>{rupees(calculation.result.breakEvenPrice)}</b>
+            <b>
+              {calculation.result.breakEvenPrice == null
+                ? "Not found within supported range"
+                : rupees(calculation.result.breakEvenPrice)}
+            </b>
           </div>
         </>
       ) : (
         <>
           <div className="metric">
             <span>
-              {isTarget ? "Minimum selling price" : "Maximum buying price"}
+              {isTarget
+                ? "Estimated target selling price"
+                : "Estimated upper buying price"}
             </span>
             <strong className="positive">{rupees(data.price)}</strong>
             <small>
               {isTarget
-                ? "Minimum price per share to meet the selected net-profit target"
-                : "Maximum price per share while still meeting the selected net-profit target"}
+                ? "A checked price per share that meets your net-profit target"
+                : "A checked buying price per share that meets your net-return target"}
             </small>
           </div>
           <div className="summary">
@@ -66,6 +76,11 @@ function Results({ data, kind }) {
         </>
       )}
 
+      {calculation.transaction.warnings?.map((warning) => (
+        <p className="result-assumption" key={warning}>
+          <small>{warning}</small>
+        </p>
+      ))}
       <Suspense
         fallback={
           <div className="trade-insights-loading" aria-live="polite">
@@ -80,10 +95,10 @@ function Results({ data, kind }) {
         <caption>
           Calculation breakdown{" "}
           <Tip>
-            Charges are calculated using the configured broker, exchange,
-            transaction date and tax assumptions. Rates are shown for audit
-            purposes; the final contract note can differ by paise-level
-            rounding, order splitting and account-specific charges.
+            Charges use the separately configured purchase and sale assumptions
+            and tax rules. Rates are shown for audit purposes; the final
+            contract note can differ by paise-level rounding, order splitting
+            and account-specific charges.
           </Tip>
         </caption>
         <thead>
@@ -104,10 +119,43 @@ function Results({ data, kind }) {
         <p>
           Profit before tax equals gross profit less configured charges. The tax
           estimate then applies the selected short/long-term treatment, the
-          available Section 112A allowance and the configured surcharge
-          estimate. STT is not deducted from the capital gain calculation. This
-          is a transaction-level estimate, not a complete annual income-tax
-          return.
+          available annual LTCG threshold, eligible user-entered adjustments and
+          indicative surcharge. STT is not deducted from capital gains. Return
+          uses total purchase cost including fees. Tax is not normally withheld
+          from ordinary resident broker sale proceeds. This is not an annual
+          income-tax return.
+        </p>
+      </details>
+      <details className="audit">
+        <summary>Sources, assumptions & verification dates</summary>
+        <p>
+          Sale rules: {calculation.transaction.ruleSet}. Purchase rules:{" "}
+          {calculation.transaction.purchaseRuleSet}. Revision:{" "}
+          {calculation.transaction.ruleRevision}.
+        </p>
+        <p>{calculation.transaction.taxReference?.name}</p>
+        {(data.solver || calculation.result.breakEvenSolver) && (
+          <p>
+            {(data.solver || calculation.result.breakEvenSolver).note} Grid: ₹
+            {(data.solver || calculation.result.breakEvenSolver).tickSize}.{" "}
+            {!(data.solver || calculation.result.breakEvenSolver)
+              .tickSizeConfirmed && "Actual tick size not confirmed."}
+          </p>
+        )}
+        <ul>
+          {calculation.transaction.sources?.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">
+                {source.name}
+              </a>{" "}
+              — recorded review {source.lastVerified}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Independent estimates based on published rules; not
+          government-certified, broker-certified or investment advice. Check
+          your contract note and applicable tax law.
         </p>
       </details>
     </section>

@@ -8,7 +8,11 @@ export default [
   {
     files: ["src/**/*.{js,jsx}", "tests/**/*.jsx"],
     languageOptions: {
-      globals: { document: "readonly", fetch: "readonly" },
+      globals: {
+        document: "readonly",
+        fetch: "readonly",
+        AbortController: "readonly",
+      },
       parserOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
@@ -26,6 +30,8 @@ export default [
   },
   {
     files: ["server/**/*.js"],
-    languageOptions: { globals: { process: "readonly", console: "readonly" } },
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", Buffer: "readonly" },
+    },
   },
 ];
