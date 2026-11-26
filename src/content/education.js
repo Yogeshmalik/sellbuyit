@@ -40,9 +40,9 @@ export const journey = [
   ],
   ["Hold", "होल्ड करें", "Hold karein"],
   [
-    "Holding duration affects tax classification. For multiple purchases, check the lots in the demat account; the current calculator does not automatically allocate FIFO lots.",
-    "होल्डिंग की अवधि टैक्स का प्रकार तय करती है। कई खरीद होने पर डीमैट खाते की लॉट जाँचें; अभी कैलकुलेटर अपने आप FIFO नहीं करता।",
-    "Holding duration tax classification par asar dalti hai. Multiple purchases mein demat lots check karein; current calculator automatic FIFO nahi karta.",
+    "Holding duration affects tax classification. For multiple purchases, check the lots in the demat account; the Stock Sale calculator does not automatically allocate lots; use Trade Planning for FIFO.",
+    "होल्डिंग की अवधि टैक्स का प्रकार तय करती है। कई खरीद होने पर डीमैट खाते की लॉट जाँचें; स्टॉक सेल कैलकुलेटर में FIFO नहीं है; Trade Planning में FIFO उपलब्ध है।",
+    "Holding duration tax classification par asar dalti hai. Multiple purchases mein demat lots check karein; Stock Sale calculator automatic FIFO nahi karta; Trade Planning mein FIFO use karein.",
   ],
   ["Sell", "बेचें", "Sell karein"],
   [
@@ -338,9 +338,9 @@ export const faqs = [
       "Kaun se shares pehle sold maane jaate hain (FIFO)?",
     ],
     a: [
-      "For normal demat holdings, older lots in the relevant account are generally identified first. Example: buy 10 shares at ₹100, then 10 at ₹120; sell 12. FIFO normally uses all 10 older shares and 2 newer shares. The current app requires you to work out holding quantities and acquisition costs yourself; automatic FIFO is not implemented.",
-      "सामान्य डीमैट होल्डिंग में संबंधित खाते की पुरानी लॉट पहले मानी जाती है। उदाहरण: पहले 10 शेयर ₹100 पर, फिर 10 शेयर ₹120 पर खरीदें; 12 बेचें। FIFO में सामान्यतः पुराने 10 और नए 2 शेयर गिने जाते हैं। अभी होल्डिंग संख्या और लागत आपको निकालनी है; स्वचालित FIFO नहीं है।",
-      "Normal demat holdings mein relevant account ke older lots pehle count hote hain. Example: 10 shares ₹100 par, phir 10 ₹120 par; 12 sell karein. FIFO mein normally old 10 aur new 2 count honge. Current app mein quantities aur acquisition cost khud nikaalein; automatic FIFO nahi hai.",
+      "For normal demat holdings, older lots in the relevant account are generally identified first. Example: buy 10 shares at ₹100, then 10 at ₹120; sell 12. FIFO normally uses all 10 older shares and 2 newer shares. Trade Planning allocates FIFO for one security in one demat account using your entered remaining lots and verified acquisition costs. The standard Stock Sale calculator still uses your entered holding quantities.",
+      "सामान्य डीमैट होल्डिंग में संबंधित खाते की पुरानी लॉट पहले मानी जाती है। उदाहरण: पहले 10 शेयर ₹100 पर, फिर 10 शेयर ₹120 पर खरीदें; 12 बेचें। FIFO में सामान्यतः पुराने 10 और नए 2 शेयर गिने जाते हैं। Trade Planning में एक शेयर और एक डीमैट खाते की दर्ज बची हुई लॉट तथा सत्यापित लागत से FIFO निकाला जाता है। सामान्य Stock Sale में होल्डिंग संख्या खुद दर्ज करें।",
+      "Normal demat holdings mein relevant account ke older lots pehle count hote hain. Example: 10 shares ₹100 par, phir 10 ₹120 par; 12 sell karein. FIFO mein normally old 10 aur new 2 count honge. Trade Planning ek security aur ek demat account ke remaining lots aur verified costs se FIFO nikaalta hai. Standard Stock Sale mein holding quantity khud enter karein.",
     ],
     source: "tax",
   },

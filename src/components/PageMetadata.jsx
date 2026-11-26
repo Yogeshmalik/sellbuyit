@@ -11,6 +11,18 @@ const sale = {
   path: "/",
 };
 const pages = {
+  "/trade-planning": {
+    title: "Trade Planning | SellBuyIt",
+    description:
+      "Plan equity delivery sales using purchase lots, FIFO and hypothetical prices.",
+    path: "/trade-planning",
+  },
+  "/sell-or-wait": {
+    title: "Sell Today or Wait | SellBuyIt",
+    description:
+      "Compare hypothetical sale dates, tax estimates and equivalent future prices.",
+    path: "/sell-or-wait",
+  },
   "/compare": {
     title: "Compare brokers and exchanges | SellBuyIt",
     description:

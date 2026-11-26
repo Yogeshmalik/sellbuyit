@@ -270,7 +270,7 @@ footer {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .topbar__inner {
     min-height: 64px;
     gap: 12px;
@@ -322,6 +322,9 @@ footer {
   .topbar .topbar__nav a::after {
     display: none;
   }
+}
+
+@media (max-width: 720px) {
   .site-footer {
     margin-top: 20px;
     padding-inline: 16px;
@@ -392,13 +395,19 @@ footer {
 .site-footer__resources a:hover {
   color: #13d18a;
 }
-@media (min-width: 721px) {
+@media (min-width: 1025px) {
   .topbar .topbar__nav {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    margin-left: 0;
     flex-wrap: wrap;
     white-space: normal;
     overflow: visible;
     gap: 0 14px;
     padding-block: 6px;
+  }
+  .topbar .language-switch {
+    margin-left: auto;
   }
   .topbar .topbar__nav a {
     white-space: normal;

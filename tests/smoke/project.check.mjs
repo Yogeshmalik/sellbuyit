@@ -474,3 +474,58 @@ test("Stage 4 filters and requests preserve privacy and mobile controls", () => 
   assert.match(read("src/styles/comparison.css"), /font-size:18px/);
   assert.match(read("server/validation.js"), /3650/);
 });
+
+test("Stage 5 date boundaries and FIFO credit order are deterministic", async () => {
+  const { firstLongTermDate, taxYear, fifoOrder } =
+    await import("../../server/calculators/planningDates.js");
+  assert.equal(firstLongTermDate("2024-02-29"), "2025-03-01");
+  assert.equal(firstLongTermDate("2025-12-31"), "2027-01-01");
+  assert.equal(firstLongTermDate("2025-11-27"), "2026-11-28");
+  assert.equal(taxYear("2026-03-31"), 2025);
+  assert.equal(taxYear("2026-04-01"), 2026);
+  assert.deepEqual(
+    fifoOrder([
+      { creditDate: "2026-01-02" },
+      { creditDate: "2026-01-01" },
+      { creditDate: "2026-01-01" },
+    ]).map((l) => l.index),
+    [1, 2, 0],
+  );
+});
+test("Stage 5 routes, shared endpoint and private input safeguards", () => {
+  const app = read("src/App.jsx"),
+    meta = read("src/components/PageMetadata.jsx"),
+    sitemap = read("public/sitemap.xml");
+  const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
+    (r) => r.destination === "/index.html",
+  );
+  const re = new RegExp(`^${rewrite.source}$`);
+  for (const path of ["/trade-planning", "/sell-or-wait"]) {
+    assert.ok(app.includes(`path="${path}"`));
+    assert.ok(app.includes(`to="${path}"`));
+    assert.ok(meta.includes(`"${path}"`));
+    assert.ok(sitemap.includes(`${path}</loc>`));
+    assert.ok(re.test(path));
+  }
+  assert.ok(!re.test("/api/calculations/planning"));
+  assert.match(read("server/calculators/request.js"), /planningSchema/);
+  const page = read("src/pages/PlanningPage.jsx");
+  assert.match(page, /AbortController/);
+  assert.match(page, /\/api\/calculations\/planning/);
+  assert.doesNotMatch(page, /localStorage|dangerouslySetInnerHTML/);
+  assert.match(read("src/styles/planning.css"), /font-size:18px/);
+});
+test("Stage 5 restores right-aligned desktop nav without overriding the mobile menu", () => {
+  assert.doesNotMatch(
+    read("src/styles/calculator-experience.css"),
+    /min-width[^}]+justify-content:\s*flex-start/,
+  );
+  assert.match(
+    read("src/styles/header-footer.css"),
+    /min-width:1025px[\s\S]*justify-content:flex-end/,
+  );
+  assert.match(
+    read("src/styles/header-footer.css"),
+    /max-width: 1024px[\s\S]*\.topbar__nav\.is-open/,
+  );
+});

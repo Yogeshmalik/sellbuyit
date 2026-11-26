@@ -1,4 +1,4 @@
-# Financial source register — Stage 1 review (2026-11-26)
+# Financial source register - Stage 1 review (2026-11-26)
 
 This is an independent source review, not regulatory approval. The rule date is the earliest configured date, not necessarily the date a broker introduced its tariff. Current pricing pages do not prove every historical tariff or promotional plan. Record the effective date, source, scope and last verified date individually. No automatic rate scraping or changes.
 
@@ -16,7 +16,7 @@ This is an independent source review, not regulatory approval. The rule date is 
 | Upstox standard delivery                   | ₹20 per order subject to applicable cap, ₹20 per scrip/day DP                                                           | [Tariff](https://upstox.com/brokerage-charges/)                                                                                                                                                                                                                                                | 2026-11-26                                                                                                                                                                                     |
 | Angel One standard delivery                | 0.1% capped ₹20, min ₹5 subject to applicable cap; ₹20 DP per scrip/transaction                                         | [Brokerage](https://www.angelone.in/support/charges-and-cashbacks/brokerage-charges), [DP](https://www.angelone.in/support/charges-and-cashbacks/dp-depository-participant-charges)                                                                                                            | 2026-11-26                                                                                                                                                                                     |
 
-## Change record — stage1-2026-11-26
+## Change record - stage1-2026-11-26
 
 - No confirmed statutory or standard broker rate changed. Separate date/tariff selection, optional actual purchase expenses, BSE explicit category selection, per-side GST/IPFT and cash/profit separation.
 - Tax labels switch from 111A/112A to 196/198 for sale dates from 2026-04-01. Optional user-entered loss and basic-exemption allocations; no full annual return, rebate or marginal relief computation.
@@ -24,10 +24,15 @@ This is an independent source review, not regulatory approval. The rule date is 
 - No storage, cloud service, tracking, extra dependencies, advisory, or live-market feed added.
 - Unresolved: latest BSE special tariffs/settlement credits, complete historical broker plans, FIFO/corporate actions, whole-return taxes and marginal relief, exact contract-note aggregation, native browser/build verification. Do not market the model as certified or complete. Require professional review before relying on tax figures for filing.
 
-## Stage 4 — targeted comparison review (2026-11-27)
+## Stage 4 - targeted comparison review (2026-11-27)
 
 - FYERS: [delivery pricing and DP tariff](https://fyers.in/charges-list), [daily DP aggregation](https://support.fyers.in/portal/en/kb/articles/how-are-dp-charges-levied-in-fyers). Standard delivery 0.3% capped ₹20 per order; ₹12.50 DP per scrip/day plus GST. Coverage from 2026-11-27, not a claim of statutory effective date. No claim to model all discounts/account variants.
 - Dhan: [pricing](https://blog.dhan.co/pricing/) states ₹0 delivery brokerage and ₹12.50 DP per instruction/ISIN, and nearest-rupee stamp duty. Do not activate calculations until aggregation and rounding are verified against actual statements.
 - 5paisa: [pricing](https://www.5paisa.com/brokerage-charges) and [tariff sheet](https://eaccount.5paisa.com/tariff_of_charges_5paisa.html) describe different tariff structures; reference only. No plan is inferred.
 - Additional account and transfer sources, individually linked in `src/content/comparisonTariffs.js`, include official Zerodha fund-transfer/instant-withdrawal pages, Groww AMC/withdrawal help, Upstox pricing, Angel One AMC/withdrawal help and FYERS withdrawal help. Unknown values remain null. Published charges are conditional and not included in the trade engine.
 - Existing statutory and BSE review dates are unchanged. Comparison is hypothetical, not actual contract-note reconciliation or an annual income-tax return.
+
+## Stage 5 - FIFO scope review (2026-11-27)
+
+- [Income Tax Department - capital gains](https://www.incometaxindia.gov.in/w/capital-gain) explains FIFO, holding dates and corporate-action cost rules. [Circular 768](https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/768-circular-no.-768-dated-24-6-1998-1) search extract confirms demat FIFO; full page blocked (403). Scope remains one security/account, using supplied credit order and acquisition dates. Corporate actions need verified manual inputs.
+- No configured statutory rates or broker tariffs were changed/re-certified. Full annual return and marginal relief, automatic corporate actions, historic charges, settlement exceptions and broker-contract reconciliation remain outside scope. Future scenarios are hypothetical and retain the configured rule versions.

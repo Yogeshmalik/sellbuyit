@@ -65,9 +65,9 @@ export const terms = [
       "Accuracy aur limitations",
     ],
     [
-      "Results depend on your inputs and configured rule dates. Full historical tariffs, automatic FIFO, corporate actions, special BSE settlement exceptions, full annual tax, rebate and marginal relief are not fully supported. Transfer fees, AMC and financing are excluded. Verify with broker statements and applicable official rules; seek qualified advice for tax filing.",
-      "नतीजे आपकी जानकारी और निर्धारित नियम तारीखों पर निर्भर हैं। पूरी पुरानी दरें, स्वचालित FIFO, कॉर्पोरेट एक्शन, विशेष BSE सेटलमेंट अपवाद, पूरा सालाना टैक्स, रिबेट और मार्जिनल रिलीफ पूरी तरह समर्थित नहीं। ट्रांसफर शुल्क, AMC और फाइनेंसिंग शामिल नहीं। ब्रोकर स्टेटमेंट और आधिकारिक नियम जाँचें; टैक्स फाइलिंग के लिए योग्य सलाह लें।",
-      "Results inputs aur configured rule dates par depend hain. Full historical tariffs, automatic FIFO, corporate actions, special BSE settlement exceptions, full annual tax, rebate aur marginal relief fully supported nahi. Transfer fees, AMC aur financing excluded. Broker statements aur official rules verify karein; tax filing ke liye qualified advice lein.",
+      "Results depend on your inputs and configured rule dates. Full historical tariffs, multi-account FIFO, automatic corporate-action adjustments, special BSE settlement exceptions, full annual tax, rebate and marginal relief are not fully supported. Transfer fees, AMC and financing are excluded. Verify with broker statements and applicable official rules; seek qualified advice for tax filing.",
+      "नतीजे आपकी जानकारी और निर्धारित नियम तारीखों पर निर्भर हैं। पूरी पुरानी दरें, कई खातों का FIFO, स्वचालित कॉर्पोरेट एक्शन समायोजन, विशेष BSE सेटलमेंट अपवाद, पूरा सालाना टैक्स, रिबेट और मार्जिनल रिलीफ पूरी तरह समर्थित नहीं। ट्रांसफर शुल्क, AMC और फाइनेंसिंग शामिल नहीं। ब्रोकर स्टेटमेंट और आधिकारिक नियम जाँचें; टैक्स फाइलिंग के लिए योग्य सलाह लें।",
+      "Results inputs aur configured rule dates par depend hain. Full historical tariffs, multi-account FIFO, automatic corporate-action adjustments, special BSE settlement exceptions, full annual tax, rebate aur marginal relief fully supported nahi. Transfer fees, AMC aur financing excluded. Broker statements aur official rules verify karein; tax filing ke liye qualified advice lein.",
     ],
   ],
   [

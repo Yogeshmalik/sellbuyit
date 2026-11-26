@@ -74,7 +74,7 @@ describe("Stage 3 educational pages", () => {
       .find((g) => g.id === "exchange")
       .links.find((l) => l.name.startsWith("BSE"));
     expect(
-      screen.getByRole("link", { name: /BSE — equity master circular/ }),
+      screen.getByRole("link", { name: /BSE - equity master circular/ }),
     ).toHaveAttribute("href", bse.url);
     expect(screen.getByText(bse.lastVerified)).toBeInTheDocument();
     expect(

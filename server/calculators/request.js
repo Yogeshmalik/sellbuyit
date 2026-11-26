@@ -1,4 +1,8 @@
-import { comparisonSchema, schemaForCalculation } from "../validation.js";
+import {
+  planningSchema,
+  comparisonSchema,
+  schemaForCalculation,
+} from "../validation.js";
 import {
   enrichSale,
   solvePrice,
@@ -6,9 +10,11 @@ import {
   solveMaximumBuyForReturn,
 } from "./engine.js";
 
+import { planTrade } from "./planning.js";
 import { compareTrade } from "./comparison.js";
 
 const calculations = new Set([
+  "planning",
   "compare",
   "sale",
   "target-profit",
@@ -57,9 +63,11 @@ export function handleCalculation(req, res, calculation) {
       message: "The request is too large.",
     });
   const parsed = (
-    calculation === "compare"
-      ? comparisonSchema
-      : schemaForCalculation(calculation)
+    calculation === "planning"
+      ? planningSchema
+      : calculation === "compare"
+        ? comparisonSchema
+        : schemaForCalculation(calculation)
   ).safeParse(body ?? {});
   if (!parsed.success)
     return send(res, 400, {
@@ -70,15 +78,17 @@ export function handleCalculation(req, res, calculation) {
   const data = parsed.data;
   try {
     const result =
-      calculation === "compare"
-        ? compareTrade(data)
-        : calculation === "sale"
-          ? enrichSale(data)
-          : calculation === "maximum-buy-price"
-            ? solveMaximumBuyForReturn(data, data.targetPercent)
-            : data.targetType === "amount"
-              ? solvePrice(data, data.targetValue, "sell")
-              : solveTargetReturn(data, data.targetValue);
+      calculation === "planning"
+        ? planTrade(data)
+        : calculation === "compare"
+          ? compareTrade(data)
+          : calculation === "sale"
+            ? enrichSale(data)
+            : calculation === "maximum-buy-price"
+              ? solveMaximumBuyForReturn(data, data.targetPercent)
+              : data.targetType === "amount"
+                ? solvePrice(data, data.targetValue, "sell")
+                : solveTargetReturn(data, data.targetValue);
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     return send(res, 422, {

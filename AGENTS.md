@@ -1,8 +1,8 @@
-# AGENTS.md — SellBuyIt
+# AGENTS.md - SellBuyIt
 
 Repository instructions for AI coding agents, automated reviewers and human contributors.
 
-## 1. Read first — mission and non-negotiable rules
+## 1. Read first - mission and non-negotiable rules
 
 SellBuyIt (https://sellbuyit.vercel.app/) is a fast, accessible, mobile-first financial calculator for Indian listed-equity delivery trades. It helps retail investors understand trading charges, estimated taxes, net profit/loss, break-even prices, target selling prices and maximum buying prices. It is a decision-support tool, not a trading platform or an investment recommendation service.
 
@@ -21,7 +21,7 @@ The established stack is JavaScript (ES modules), React, React Router, Vite, Exp
 
 | Area                        | Files / responsibility                                                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Application entry           | `index.html`, `src/main.jsx`, `src/App.jsx`, `src/components/PageLoader.jsx`, `src/styles/page-loader.css` — app shell, routing, navigation, loading and recovery |
+| Application entry           | `index.html`, `src/main.jsx`, `src/App.jsx`, `src/components/PageLoader.jsx`, `src/styles/page-loader.css` - app shell, routing, navigation, loading and recovery |
 | Calculators                 | `src/pages/CalculatorPage.jsx`, `src/components/TradeInputs.jsx`, `FormField.jsx`, `PageGuide.jsx`, `Results.jsx`, `ResultRows.jsx`, `TradeInsights.jsx`          |
 | Presentation utilities      | `src/utils/calculatorHelpers.js`, `formatters.js`, `initialValues.js`, `bseCategories.js`, `savedInputs.js`                                                       |
 | Branding and error pages    | `src/components/Brand.jsx`, `AppErrorBoundary.jsx`, `PageMetadata.jsx`, `src/pages/NotFoundPage.jsx`, `public/` assets                                            |
@@ -176,9 +176,9 @@ Keep this root `AGENTS.md` as the shared repository guidance rather than maintai
 
 ## Stage 1 financial revision (2026-11-26)
 
-Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handler serves both API deployments. Preserve per-side expense allocation, actual historical expense inputs, no-store responses, input limits, request cancellation, source metadata and user-readable warnings. Date gaps, BSE settlement offsets, FIFO, actual account tariffs and full annual tax remain explicitly unsupported or approximate. No backend/browser certification may be claimed without passing the actual tests. Do not hide the limitations to make a result appear more accurate.
+Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handler serves both API deployments. Preserve per-side expense allocation, actual historical expense inputs, no-store responses, input limits, request cancellation, source metadata and user-readable warnings. Date gaps, BSE settlement offsets, multi-account FIFO, actual account tariffs and full annual tax remain explicitly unsupported or approximate. No backend/browser certification may be claimed without passing the actual tests. Do not hide the limitations to make a result appear more accurate.
 
-## Stage 2 — localization and calculator experience
+## Stage 2 - localization and calculator experience
 
 - Keep English, Hindi and Hinglish text in `src/locales/messages.js`, with `Language.jsx` as the provider and `translate.js` as the safe lookup/storage helper. Preserve exact untranslated fallback for unknown server messages, source names and rule IDs. Review all translations for financial meaning; never translate API enums, field keys or numeric amounts. The only automatically stored preference is language.
 - Keep simple/advanced presentation on the same engine: collapsing advanced inputs never discards or overrides them. Preserve reset/example/one-step undo, cancellation of outdated results and the existing opt-in saved-input allowlist.
@@ -186,7 +186,7 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - `calculator-experience.css` owns Stage 2 UI controls. Keep native date input types, iOS focus sizing, manual pinch zoom, sticky header and short-page footer. Verify touch and keyboard help, native Safari and responsive layouts in all languages. No change to Stage 1 financial rules or APIs is authorized by Stage 2.
 - Keep Stage 3 dedicated guide/FAQ pages out of Stage 2. Preserve current About footer link until Stage 3 is approved.
 
-## Stage 3 — Educational content and transparency
+## Stage 3 - Educational content and transparency
 
 - `/how-it-works`, `/faq`, `/sources`, `/privacy`, `/terms` are dedicated client-side routes. Keep calculator routes, loader, footer layout, metadata and sitemap intact. The old About navigation is replaced by How It Works; help and policy links remain in the footer.
 - `src/pages/EducationPage.jsx`, `src/content/education.js`, `src/content/educationSources.js`, `src/content/policies.js`, `src/locales/educationMessages.js` and `src/styles/education.css` own educational content. Preserve all three language variants. FAQ and glossary search all three language strings without collecting search terms. Use native disclosure elements and accessible table markup.
@@ -202,3 +202,11 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - Supplemental public tariffs live in `src/content/comparisonTariffs.js` and are informational only. Null means unverified. Do not feed account fees or unsupported brokers into calculation logic without separately verified, effective-dated rules and fixtures. Dhan and 5paisa currently reference-only; FYERS coverage starts 2026-11-27.
 - Preserve translated controls, scoped `src/styles/comparison.css`, all-row default filters, scrollable accessible table, per-row sources and abort-on-input-change. Do not persist comparison inputs/results. Do not claim government certification or recommend brokers solely based on estimated cost.
 - Add comparison tests to `tests/unit/stage4-comparison.test.js`; preserve existing tests and smoke checks.
+
+## Stage 5 - advanced planning boundaries
+
+- `/trade-planning`, `/sell-or-wait`, shared POST `/api/calculations/planning`: `server/calculators/planning.js`, `planningDates.js`, `planningSchema`, `src/pages/PlanningPage.jsx`, `src/styles/planning.css`, `src/locales/planningMessages.js`. Preserve all prior routes.
+- FIFO is now available **only** in Trade Planning, scoped to one security in one demat account, credited sequence and remaining lots; the original mixed-quantity sale and comparison remain approximations. Do not merge accounts or infer historical costs. Use actual remaining lot totals; allow independently verified adjusted tax basis distinct from cash cost; no automatic corporate actions. Sale fee calculated once; allocate eligible sale expense across sold shares, then group gains by holding period and use shared tax calculation.
+- Future sale alternatives are not cumulative, nor predictions. Context is independently supplied for each scenario; no automatic annual allowance carry-over. Annual estimate covers only qualifying aggregate gains and supplied losses; full return, marginal relief and rebates remain excluded. Repurchase must be on a later date; settlement/reuse and subsequent exit tax not modelled.
+- Bounded scenario counts (30 lots, 15 prices, 10 lakh shares, 20KB body), verified candidate solvers, no global-optimum promise. Do not store lots or annual tax inputs; preserve cancellation, local language choices and security headers. All financial arithmetic on server using Decimal, no parallel frontend formula.
+- Keep desktop menu right-aligned; responsive menu for widths up to 1024px. Preserve editable font sizes and pinch zoom. Update guide, FAQ, sources and tests when scope changes.

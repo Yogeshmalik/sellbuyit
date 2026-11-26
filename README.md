@@ -103,7 +103,7 @@ Read [AGENTS.md](AGENTS.md) before modifying the repository. Preserve calculatio
 
 SellBuyIt is an educational decision-support tool, not a broker, investment adviser or tax-filing service. Actual charges and tax may vary with contract-note aggregation, rounding, applicable rules and individual circumstances. Verify final amounts with your broker and applicable tax rules. This application does not provide buy/sell recommendations or guarantee returns.
 
-### Stage 2 — languages and everyday controls
+### Stage 2 - languages and everyday controls
 
 - Choose English, हिन्दी or Hinglish in the header. Only the language preference is automatically saved. Original source names, rule IDs and unrecognised server error messages remain in English to preserve their exact meaning.
 - Advanced estimation inputs are collapsed initially. Expanding them reveals optional historical expenses, tax context and tick-size inputs. Collapsing does **not** discard or ignore previously entered values.
@@ -115,19 +115,31 @@ Run from project root: `npm run test:smoke`, `npm test`, `npm run lint`, `npm ru
 
 ## Help, sources and policies (Stage 3)
 
-- [How It Works](https://sellbuyit.vercel.app/how-it-works) — calculator guides, money journey, searchable charge glossary and a worked interactive example.
-- [FAQs](https://sellbuyit.vercel.app/faq) — 15 searchable questions with examples and source links.
-- [Sources & Rules](https://sellbuyit.vercel.app/sources) — official references, inherited rule verification dates and separate educational-reference review dates.
-- [Privacy](https://sellbuyit.vercel.app/privacy) and [Terms](https://sellbuyit.vercel.app/terms) — plain-language drafts based on repository behavior; confirm hosting settings, operator contact and legal review before broader release.
+- [How It Works](https://sellbuyit.vercel.app/how-it-works) - calculator guides, money journey, searchable charge glossary and a worked interactive example.
+- [FAQs](https://sellbuyit.vercel.app/faq) - 15 searchable questions with examples and source links.
+- [Sources & Rules](https://sellbuyit.vercel.app/sources) - official references, inherited rule verification dates and separate educational-reference review dates.
+- [Privacy](https://sellbuyit.vercel.app/privacy) and [Terms](https://sellbuyit.vercel.app/terms) - plain-language drafts based on repository behavior; confirm hosting settings, operator contact and legal review before broader release.
 
-The language selector applies to these pages (English, Hindi, Hinglish). Official document titles and URLs retain their original language. The examples are hypothetical and do not reimplement financial formulas. FIFO is explained, not automatically calculated. The guide describes deposit/withdrawal, AMC and other excluded costs without adding them to the engine. Review the source directory whenever rule metadata changes. No new dependencies or services are needed.
+The language selector applies to these pages (English, Hindi, Hinglish). Official document titles and URLs retain their original language. The examples are hypothetical and do not reimplement financial formulas. FIFO is explained here and supported by the separate Trade Planning page for one security/account. The guide describes deposit/withdrawal, AMC and other excluded costs without adding them to the engine. Review the source directory whenever rule metadata changes. No new dependencies or services are needed.
 
 Run Stage 3 smoke checks with `npm run test:smoke`, and the component tests with `npm exec -- vitest run tests/unit/stage3-education.test.jsx`. Run the full release checks above before deploying. Open each new route directly and refresh, test language switching, source anchors, FAQ search, keyboard navigation and the horizontally scrollable glossary on mobile.
 
-## Stage 4 — Compare brokers and exchanges
+## Stage 4 - Compare brokers and exchanges
 
 - [Compare](https://sellbuyit.vercel.app/compare): one bounded POST to `/api/calculations/compare` for all eligible standard broker plans; NSE by default, BSE only after selecting a confirmed category. Same hypothetical trade, equal order values, one security and sell day. Purchase tariff estimated using the sale date.
 - Compare pricing displays current public tariff references, AMC and transfer conditions separately from trade costs. Unknown fees are not zero. Dhan and 5paisa are reference-only until their plan, rounding and DP aggregation are verified. FYERS is enabled from 2026-11-27 (coverage start, not historical commencement).
 - Filters, sorting, search and all matching rows; no pagination needed for the current dataset. Row details include server-derived fee and tax figures and source dates. Split-order comparison is same-day only; separate-day and uneven-order models are not implemented. Annual cost is a repeated independent round-trip trading-charge estimate only; no annual tax, AMC or withdrawal fee multiplication.
 - No new dependencies, database, broker logins or data storage. The comparison form sends inputs to the existing same-origin Vercel API on submit; does not save them locally. English/Hindi/Hinglish labels; official titles and unknown authoritative messages remain original.
 - Tests: `npm run test:smoke` and `npm test`; Stage 4 unit tests only: `npm exec -- vitest run tests/unit/stage4-comparison.test.js tests/unit/stage4-comparison-ui.test.jsx`. Run lint, typecheck and build before deployment.
+
+## Stage 5 - Trade Planning
+
+- `/trade-planning` (all planning modes) and `/sell-or-wait` (opens the wait mode) use `POST /api/calculations/planning`. The original calculators and comparison contracts remain unchanged.
+- Enter one security in one demat account, up to 30 remaining purchase lots and 10 lakh shares. Enter actual **remaining** purchase value, total expenses and deductible expenses (excluding STT), plus acquisition and demat credit dates. Equal credit dates follow original row order. The FIFO engine allocates lots and actual costs, groups gains by holding period and charges the sale once. A zero-cost lot is supported; return percentage is undefined if total cash acquisition cost is zero.
+- Compare two independent sale dates and prices, find a verified equivalent future price, enter up to 15 what-if prices, estimate sale quantities for cash or recovery of remaining invested capital, estimate break-even and required recovery percentage, and calculate a new purchase average including purchase fees. Solver results are bounded candidates, not a guaranteed global optimum or executable exchange price.
+- Annual estimates aggregate entered qualifying positive gains and eligible unused losses for one tax year, not a full income-tax return. Separate hypothetical later repurchase estimates show remaining cash, tax reserve and share count; no same-day square-off or later exit tax calculation.
+- Corporate actions/grandfathering: enter verified adjusted remaining quantity, acquisition/credit dates, purchase value and optional separate tax basis excluding already-entered deductible fees. No automatic adjustment, action detection or market-data feed. No cross-account allocation.
+- No extra dependencies or stored lot/annual income data. Draft requests are cancelled when inputs change; responses use `no-store`. Stage 1 review dates and fee rates are unchanged. Future scenarios use the configured rule set and disclose freshness limitations.
+- Desktop navigation is right-aligned; screens up to 1024px use the existing menu button.
+
+Run from the project root: `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. To run Stage 5 tests alone: `npm exec -- vitest run tests/unit/stage5-planning.test.js tests/unit/stage5-planning-ui.test.jsx`.

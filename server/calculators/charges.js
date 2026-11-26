@@ -317,3 +317,25 @@ export function calculateCharges({
     }),
   ];
 }
+
+// Purchase-only estimate; no fictitious sale or DP fee.
+export function calculatePurchaseCharges({
+  value,
+  orders = 1,
+  broker,
+  market,
+  exchange,
+  bseGroup,
+  dpCategory,
+}) {
+  return sideCharges({
+    value,
+    orders,
+    broker,
+    market,
+    exchange,
+    bseGroup,
+    dpCategory,
+    side: "buy",
+  });
+}

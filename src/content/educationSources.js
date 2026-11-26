@@ -20,13 +20,13 @@ export const sourceGroups = [
     label: "Exchange charges",
     links: [
       {
-        name: "NSE — transaction fees and IPFT",
+        name: "NSE - transaction fees and IPFT",
         url: market.exchanges.NSE.sourceUrl,
         lastVerified: market.lastVerified,
         effectiveFrom: market.effectiveFrom,
       },
       {
-        name: "BSE — equity master circular",
+        name: "BSE - equity master circular",
         url: market.exchanges.BSE.sourceUrl,
         lastVerified: market.exchanges.BSE.lastVerified,
         note: "BSE exceptions remain unresolved.",
@@ -41,8 +41,13 @@ export const sourceGroups = [
       taxReference("2026-03-31"),
       { ...taxReference("2026-04-01"), effectiveFrom: "2026-04-01" },
       {
-        name: "Income Tax Department — sale of shares and FIFO",
+        name: "Income Tax Department - sale of shares and FIFO",
         url: "https://www.incometaxindia.gov.in/en/sale-of-shares",
+        reviewed: "2026-11-27",
+      },
+      {
+        name: "Income Tax Department - capital gains guidance (FIFO and corporate actions)",
+        url: "https://www.incometaxindia.gov.in/w/capital-gain",
         reviewed: "2026-11-27",
       },
     ],
@@ -52,7 +57,7 @@ export const sourceGroups = [
     label: "Capital losses",
     links: [
       {
-        name: "Income Tax Department — loss set-off and carry-forward",
+        name: "Income Tax Department - loss set-off and carry-forward",
         url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses",
         reviewed: "2026-11-27",
       },
@@ -63,7 +68,7 @@ export const sourceGroups = [
     label: "Tax payment",
     links: [
       {
-        name: "Income Tax Department — tax payments FAQ",
+        name: "Income Tax Department - tax payments FAQ",
         url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq",
         reviewed: "2026-11-27",
       },
@@ -88,7 +93,7 @@ export const sourceGroups = [
     label: "Demat charges",
     links: [
       {
-        name: "Zerodha — DP charges and funds statement",
+        name: "Zerodha - DP charges and funds statement",
         url: "https://support.zerodha.com/category/account-opening/resident-individual/ri-charges/articles/what-do-dp-charges-mean",
         reviewed: "2026-11-27",
       },
@@ -99,12 +104,12 @@ export const sourceGroups = [
     label: "Settlement and withdrawals",
     links: [
       {
-        name: "SEBI — optional T+0 alongside T+1",
+        name: "SEBI - optional T+0 alongside T+1",
         url: "https://www.sebi.gov.in/legal/circulars/dec-2024/enhancement-in-the-scope-of-optional-t-0-rolling-settlement-cycle-in-addition-to-the-existing-t-1-settlement-cycle-in-equity-cash-markets_89443.html",
         reviewed: "2026-11-27",
       },
       {
-        name: "Zerodha — withdrawal timeline",
+        name: "Zerodha - withdrawal timeline",
         url: "https://support.zerodha.com/category/funds/fund-withdrawal/withdrawal-timeline/articles/withdrawal-timeframe",
         reviewed: "2026-11-27",
       },

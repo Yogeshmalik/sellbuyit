@@ -24,9 +24,9 @@ export const comparisonMessages = {
       "केवल NSE के लिए खाली रखें। जाँचें कि शेयर दोनों एक्सचेंज पर अनुमानित भाव से ट्रेड हो सकता है।",
       "NSE only ke liye blank rakhein. Confirm karein ki stock dono exchanges par assumed price mein trade ho sakta hai.",
     ],
-  "NSE only — no BSE category selected": [
-    "केवल NSE — BSE श्रेणी नहीं चुनी",
-    "Sirf NSE — BSE category nahi chuni",
+  "NSE only - no BSE category selected": [
+    "केवल NSE - BSE श्रेणी नहीं चुनी",
+    "Sirf NSE - BSE category nahi chuni",
   ],
   "Independent round trips per year": [
     "साल में अलग-अलग खरीद-बिक्री ट्रेड",
@@ -130,9 +130,9 @@ export const comparisonMessages = {
     "Standard plan calculation",
   ],
   "Coverage from": ["दायरा शुरू", "Coverage from"],
-  "Not verified — check broker": [
-    "पुष्टि नहीं हुई — ब्रोकर से जाँचें",
-    "Verify nahi hua — broker se check karein",
+  "Not verified - check broker": [
+    "पुष्टि नहीं हुई - ब्रोकर से जाँचें",
+    "Verify nahi hua - broker se check karein",
   ],
   "No matching combinations.": [
     "कोई मिलता विकल्प नहीं।",

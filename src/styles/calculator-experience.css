@@ -154,17 +154,13 @@ summary:focus-visible {
 .audit {
   overflow-wrap: anywhere;
 }
-@media (min-width: 721px) {
-  .topbar .topbar__nav {
-    justify-content: flex-start;
-  }
-}
+
 @media (max-width: 950px) {
   .topbar__inner {
     gap: 10px;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .language-switch {
     margin-left: auto;
   }

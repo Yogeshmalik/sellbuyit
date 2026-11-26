@@ -42,11 +42,17 @@ function taxForGroups({
   charges,
   market,
   input,
+  fifo = false,
 }) {
   const quantity = sum(holdingGroups.map((x) => x.quantity));
   const deductible = sum(
     charges
-      .filter((x) => x.deductible !== false && !x.name.startsWith("STT"))
+      .filter(
+        (x) =>
+          (!fifo || x.side === "sell") &&
+          x.deductible !== false &&
+          !x.name.startsWith("STT"),
+      )
       .map((x) => D(x.amount)),
   );
   // Allocate rounded transaction totals and give the last group the remainder.
@@ -56,9 +62,11 @@ function taxForGroups({
     remainingCharges = deductible;
   const data = holdingGroups.map((group, index) => {
     const last = index === holdingGroups.length - 1;
-    const buyValue = last
-      ? remainingBuy
-      : rupee(totalBuy.times(group.quantity).div(quantity));
+    const buyValue = fifo
+      ? group.buyValue
+      : last
+        ? remainingBuy
+        : rupee(totalBuy.times(group.quantity).div(quantity));
     const sellValue = last
       ? remainingSell
       : rupee(totalSell.times(group.quantity).div(quantity));
@@ -68,12 +76,17 @@ function taxForGroups({
     remainingBuy = remainingBuy.minus(buyValue);
     remainingSell = remainingSell.minus(sellValue);
     remainingCharges = remainingCharges.minus(allocated);
+    const taxBasis = fifo ? group.taxBasis : buyValue;
+    const deductibleExpenses = fifo
+      ? allocated.plus(group.buyDeductible)
+      : allocated;
     return {
       ...group,
       buyValue,
+      taxBasis,
       sellValue,
-      charges: allocated,
-      gain: sellValue.minus(buyValue).minus(allocated),
+      charges: deductibleExpenses,
+      gain: sellValue.minus(taxBasis).minus(deductibleExpenses),
     };
   });
   const shortGain = sum(
@@ -82,6 +95,16 @@ function taxForGroups({
   const longGain = sum(
     data.filter((x) => x.type === "long").map((x) => x.gain),
   );
+  return {
+    ...estimateTaxFromGains(shortGain, longGain, market, input),
+    groups: data,
+  };
+}
+
+// Shared annual/transaction estimate; inputs represent eligible signed gains after expenses.
+export function estimateTaxFromGains(shortGain, longGain, market, input) {
+  shortGain = D(shortGain);
+  longGain = D(longGain);
   // Available eligible losses only: use long loss against long gain, then short
   // loss against short gain and any remaining long gain. Never offset short
   // gains using long losses or claim a negative transaction tax refund.
@@ -124,7 +147,6 @@ function taxForGroups({
   const surcharge = rupee(incomeTax.times(surchargeRule?.rate ?? 0));
   const cess = rupee(incomeTax.plus(surcharge).times(market.cessRate));
   return {
-    groups: data,
     shortGain,
     longGain,
     taxableStcg,
@@ -145,8 +167,8 @@ function taxForGroups({
   };
 }
 
-export function calculateSale(input) {
-  if (!input.buyPrice || !input.sellPrice)
+export function calculateSale(input, fifoGroups = null) {
+  if ((!fifoGroups && !input.buyPrice) || !input.sellPrice)
     throw new Error("Enter both the buying and selling prices.");
   const market = ruleForDate(input.transactionDate);
   const broker = brokerById(input.broker, input.transactionDate);
@@ -188,10 +210,12 @@ export function calculateSale(input) {
     : purchaseDate
       ? brokerById(input.broker, purchaseDate)
       : broker;
-  const buyPrice = D(input.buyPrice),
+  const buyPrice = D(input.buyPrice || 0),
     sellPrice = D(input.sellPrice);
-  const holdingGroups = groups(input),
-    quantity = shareQuantity(input);
+  const holdingGroups = fifoGroups || groups(input),
+    quantity = fifoGroups
+      ? sum(fifoGroups.map((g) => g.quantity))
+      : shareQuantity(input);
   if (
     !quantity.isInteger() ||
     quantity.lte(0) ||
@@ -200,12 +224,14 @@ export function calculateSale(input) {
   )
     throw new Error("Enter a valid number of shares (up to 10 lakh).");
   if (
-    [buyPrice, sellPrice].some(
+    (fifoGroups ? [sellPrice] : [buyPrice, sellPrice]).some(
       (v) => !v.isFinite() || v.lt("0.01") || v.gt(limit),
     )
   )
     throw new Error("Enter prices between zero and ₹1 crore.");
-  const buyValue = rupee(quantity.times(buyPrice)),
+  const buyValue = fifoGroups
+      ? sum(fifoGroups.map((g) => g.buyValue))
+      : rupee(quantity.times(buyPrice)),
     sellValue = rupee(quantity.times(sellPrice));
   const charges = calculateCharges({
     buyValue,
@@ -239,11 +265,14 @@ export function calculateSale(input) {
     charges,
     market,
     input,
+    fifo: !!fifoGroups,
   });
   const afterTaxProceeds = brokerProceeds.minus(tax.totalTax);
   const netProfit = afterTaxProceeds.minus(acquisitionCost);
   const warnings = [
-    "Resident individual, qualifying listed equity delivery only. One security; equal order values; one sell day; no corporate action or special account adjustments.",
+    fifoGroups
+      ? "Resident individual, qualifying listed equity delivery only. One security; equal order values; one sell day; no automatic corporate action or special account adjustments."
+      : "Resident individual, qualifying listed equity delivery only. One security; equal order values; one sell day; no corporate action or special account adjustments.",
     "Income tax is an estimate, not normally withheld by the broker on an ordinary resident sale. Annual tax, surcharge marginal relief, rebates, exemptions and loss eligibility require independent verification.",
   ];
   if (!purchaseDate && !actual)
@@ -254,7 +283,11 @@ export function calculateSale(input) {
     warnings.push(
       "Purchase and sale use the same selected broker/exchange/category; enter actual purchase expenses if these differed.",
     );
-  if (input.holdingType === "mixed")
+  if (fifoGroups)
+    warnings.push(
+      "FIFO estimate for one security in one demat account; actual remaining-lot costs supplied by you, sale expenses allocated by shares. Adjusted tax basis is user-supplied, not independently validated.",
+    );
+  if (!fifoGroups && input.holdingType === "mixed")
     warnings.push(
       "Mixed quantities share one average buy price and allocated fees. This is not FIFO or a lot-level tax calculation.",
     );
@@ -277,12 +310,12 @@ export function calculateSale(input) {
         taxReference(input.transactionDate),
         TICK_SOURCE,
         {
-          name: "Income Tax Department — capital loss eligibility",
+          name: "Income Tax Department - capital loss eligibility",
           url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/set-offcarry-forward-losses",
           lastVerified: "2026-11-26",
         },
         {
-          name: "Income Tax Department — basic exemption limits",
+          name: "Income Tax Department - basic exemption limits",
           url: "https://www.incometaxindia.gov.in/w/is-there-any-limit-of-income-below-which-i-need-not-pay-tax-",
           lastVerified: "2026-11-26",
         },
@@ -342,6 +375,7 @@ export function calculateSale(input) {
         type: g.type,
         quantity: g.quantity.toFixed(0),
         buyValue: money(g.buyValue),
+        ...(fifoGroups ? { taxBasis: money(g.taxBasis) } : {}),
         sellValue: money(g.sellValue),
         charges: money(g.charges),
         capitalGain: money(g.gain),
@@ -352,7 +386,9 @@ export function calculateSale(input) {
       netSaleProceeds: money(brokerProceeds),
       brokerProceeds: money(brokerProceeds),
       afterTaxProceeds: money(afterTaxProceeds),
-      returnPercentage: money(netProfit.div(acquisitionCost).times(100)),
+      returnPercentage: acquisitionCost.isZero()
+        ? null
+        : money(netProfit.div(acquisitionCost).times(100)),
     },
   };
 }

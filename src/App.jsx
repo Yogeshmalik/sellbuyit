@@ -6,6 +6,8 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
 import PageLoader from "./components/PageLoader.jsx";
 
+const PlanningPage = lazy(() => import("./pages/PlanningPage.jsx"));
+
 const ComparisonPage = lazy(() => import("./pages/ComparisonPage.jsx"));
 
 const EducationPage = lazy(() => import("./pages/EducationPage.jsx"));
@@ -84,6 +86,9 @@ function App() {
             <NavLink to="/maximum-buy-price" onClick={closeMobileNav}>
               {t("Maximum Buy")}
             </NavLink>
+            <NavLink to="/trade-planning" onClick={closeMobileNav}>
+              {t("Trade Planning")}
+            </NavLink>
             <NavLink to="/compare" onClick={closeMobileNav}>
               {t("Compare")}
             </NavLink>
@@ -108,6 +113,14 @@ function App() {
           <Route
             path="/maximum-buy-price"
             element={<CalculatorPage key="maximum" kind="maximum" />}
+          />
+          <Route
+            path="/trade-planning"
+            element={<PlanningPage key="planning" />}
+          />
+          <Route
+            path="/sell-or-wait"
+            element={<PlanningPage key="wait" initialMode="wait" />}
           />
           <Route path="/compare" element={<ComparisonPage />} />
           <Route
@@ -156,6 +169,7 @@ function App() {
             className="site-footer__resources"
             aria-label={t("Help and policies")}
           >
+            <Link to="/sell-or-wait">{t("Sell Today or Wait")}</Link>
             <Link to="/how-it-works">{t("How It Works")}</Link>
             <Link to="/faq">{t("FAQs")}</Link>
             <Link to="/sources">{t("Sources & Rules")}</Link>

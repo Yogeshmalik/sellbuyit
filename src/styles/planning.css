@@ -1,0 +1,142 @@
+/* Stage 5 uses existing panels, fields and dark theme; tables scroll independently. */
+.planning-panel {
+  margin-top: 24px;
+  min-width: 0;
+}
+.planning-panel p,
+.planning-panel li,
+.planning-notice {
+  color: #b9c5ce;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.planning-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  margin: 16px 0;
+}
+.planning-page input,
+.planning-page select,
+.planning-page textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 18px;
+  min-height: 44px;
+}
+.planning-page textarea {
+  padding: 12px;
+  background: #0b1118;
+  color: #f3f4f6;
+  border: 1px solid #344250;
+  border-radius: 6px;
+  resize: vertical;
+}
+.planning-lot {
+  min-width: 0;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #344250;
+  border-radius: 8px;
+}
+.planning-lot legend {
+  color: #8ddcf7;
+  padding: 0 6px;
+}
+.planning-context,
+.planning-outcome {
+  min-width: 0;
+  border: 1px solid #344250;
+  padding: 14px;
+  margin: 16px 0;
+  border-radius: 8px;
+}
+.planning-context > summary,
+.planning-panel > details > summary,
+.planning-outcome > details > summary {
+  min-height: 44px;
+  display: list-item;
+  cursor: pointer;
+  color: #8ddcf7;
+  padding: 10px 0;
+}
+.planning-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.planning-figures > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #344250;
+  background: #0b1118;
+  border-radius: 6px;
+}
+.planning-figures dt {
+  color: #b9c5ce;
+  font-size: 0.85rem;
+}
+.planning-figures dd {
+  margin: 6px 0 0;
+  font-weight: 700;
+  color: #f3f4f6;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.planning-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.planning-table table {
+  display: table;
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+}
+.planning-table th,
+.planning-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #344250;
+  white-space: nowrap;
+}
+.planning-table th {
+  background: #17232d;
+}
+.planning-table:focus-visible {
+  outline: 2px solid #65c8ef;
+  outline-offset: 2px;
+}
+.planning-sources {
+  padding-left: 18px;
+}
+.planning-sources a,
+.planning-notice a {
+  color: #8ddcf7;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.planning-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.planning-actions button {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+.planning-error {
+  color: #fca5a5 !important;
+}
+@media (max-width: 620px) {
+  .planning-panel {
+    padding: 16px;
+  }
+  .planning-lot,
+  .planning-outcome {
+    padding: 10px;
+  }
+}

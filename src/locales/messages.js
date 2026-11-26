@@ -1,9 +1,11 @@
 // Local translations. Financial values and API enums are never translated.
+import { planningMessages } from "./planningMessages.js";
 import { comparisonMessages } from "./comparisonMessages.js";
 import { educationMessages } from "./educationMessages.js";
 export const messages = {
   ...educationMessages,
   ...comparisonMessages,
+  ...planningMessages,
   "Stock Sale": ["शेयर बिक्री", "Stock Sale"],
   "Target Profit": ["लक्ष्य मुनाफ़ा", "Target Profit"],
   "Maximum Buy": ["अधिकतम खरीद भाव", "Maximum Buy"],
@@ -301,7 +303,7 @@ export const messages = {
   ". Purchase rules:": [". खरीद नियम:", ". Buy rules:"],
   ". Revision:": [". संस्करण:", ". Revision:"],
   "Grid: ₹": ["भाव अंतर: ₹", "Grid: ₹"],
-  "— recorded review": ["— दर्ज जाँच", "— recorded check"],
+  "- recorded review": ["- दर्ज जाँच", "- recorded check"],
   "Actual tick size not confirmed.": [
     "असली टिक आकार की पुष्टि नहीं है।",
     "Actual tick size confirm nahi hai.",
@@ -403,7 +405,7 @@ export const messages = {
       "Saved inputs delete nahi hue. Browser mein SellBuyIt site data clear karein.",
     ],
   "INDIAN EQUITY - DELIVERY": [
-    "भारतीय शेयर — डिलीवरी",
+    "भारतीय शेयर - डिलीवरी",
     "INDIAN EQUITY - DELIVERY",
   ],
   "Trade details": ["ट्रेड की जानकारी", "Trade details"],
@@ -798,27 +800,27 @@ export const messages = {
     "शेयर बिक्री कैलकुलेटर खोलें",
     "Stock Sale Calculator kholein",
   ],
-  "Brokerage - buy": ["ब्रोकरेज — खरीद", "Brokerage — buy"],
-  "Brokerage - sell": ["ब्रोकरेज — बिक्री", "Brokerage — sell"],
-  "STT - buy": ["STT — खरीद", "STT — buy"],
-  "STT - sell": ["STT — बिक्री", "STT — sell"],
+  "Brokerage - buy": ["ब्रोकरेज - खरीद", "Brokerage - buy"],
+  "Brokerage - sell": ["ब्रोकरेज - बिक्री", "Brokerage - sell"],
+  "STT - buy": ["STT - खरीद", "STT - buy"],
+  "STT - sell": ["STT - बिक्री", "STT - sell"],
   "Exchange transaction charges - buy": [
-    "एक्सचेंज लेनदेन शुल्क — खरीद",
-    "Exchange transaction charges — buy",
+    "एक्सचेंज लेनदेन शुल्क - खरीद",
+    "Exchange transaction charges - buy",
   ],
   "Exchange transaction charges - sell": [
-    "एक्सचेंज लेनदेन शुल्क — बिक्री",
-    "Exchange transaction charges — sell",
+    "एक्सचेंज लेनदेन शुल्क - बिक्री",
+    "Exchange transaction charges - sell",
   ],
-  "SEBI turnover fees - buy": ["SEBI शुल्क — खरीद", "SEBI turnover fees — buy"],
+  "SEBI turnover fees - buy": ["SEBI शुल्क - खरीद", "SEBI turnover fees - buy"],
   "SEBI turnover fees - sell": [
-    "SEBI शुल्क — बिक्री",
-    "SEBI turnover fees — sell",
+    "SEBI शुल्क - बिक्री",
+    "SEBI turnover fees - sell",
   ],
-  "IPFT - buy": ["IPFT — खरीद", "IPFT — buy"],
-  "IPFT - sell": ["IPFT — बिक्री", "IPFT — sell"],
-  "GST - buy": ["GST — खरीद", "GST — buy"],
-  "GST - sell": ["GST — बिक्री", "GST — sell"],
+  "IPFT - buy": ["IPFT - खरीद", "IPFT - buy"],
+  "IPFT - sell": ["IPFT - बिक्री", "IPFT - sell"],
+  "GST - buy": ["GST - खरीद", "GST - buy"],
+  "GST - sell": ["GST - बिक्री", "GST - sell"],
   "Maximum Buy Price Calculator": [
     "अधिकतम खरीद भाव कैलकुलेटर",
     "Maximum Buy Price Calculator",

@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js",
+    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js && node --check server/calculators/planning.js && node --check server/calculators/planningDates.js && node --check server/validation.js",
     "test:smoke": "node --test tests/smoke/project.check.mjs"
   },
   "keywords": [],

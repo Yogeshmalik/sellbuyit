@@ -357,7 +357,7 @@ export default function ComparisonPage() {
               >
                 <select {...field("bseCategory", "select")}>
                   <option value="">
-                    {t("NSE only — no BSE category selected")}
+                    {t("NSE only - no BSE category selected")}
                   </option>
                   {BSE_CATEGORIES.map(([id, label]) => (
                     <option key={id} value={id}>
@@ -708,7 +708,7 @@ export default function ComparisonPage() {
                           {[s.amc, s.deposit, s.withdraw, s.service].map(
                             (v, i) => (
                               <td key={i}>
-                                {t(v ?? "Not verified — check broker")}
+                                {t(v ?? "Not verified - check broker")}
                               </td>
                             ),
                           )}
