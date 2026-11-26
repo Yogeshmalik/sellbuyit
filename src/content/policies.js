@@ -2,6 +2,18 @@
 export const privacy = [
   [
     [
+      "Trade review and reminders",
+      "ट्रेड समीक्षा और रिमाइंडर",
+      "Trade review aur reminders",
+    ],
+    [
+      "Manual statement amounts, broker P&L, inflation assumptions and reminder selections stay in the open page; they are not sent to the API, automatically stored or included in report exports. Downloaded calendar files contain a generic event title and chosen date; imported events may sync through your calendar provider.",
+      "स्टेटमेंट रकम, ब्रोकर P&L, महँगाई अनुमान और रिमाइंडर चयन खुले पेज पर रहते हैं; API को नहीं भेजे जाते, अपने आप सेव नहीं होते और रिपोर्ट में नहीं जुड़ते। डाउनलोड कैलेंडर फ़ाइल में सामान्य शीर्षक और चुनी तारीख है; कैलेंडर सेवा इवेंट सिंक कर सकती है।",
+      "Manual statement amounts, broker P&L, inflation assumptions aur reminder selections open page mein rehte hain; API ko send, automatically save ya reports mein include nahi hote. Downloaded calendar file mein generic title aur chosen date hai; imported events calendar provider ke through sync ho sakte hain.",
+    ],
+  ],
+  [
+    [
       "What is processed",
       "कौन सी जानकारी इस्तेमाल होती है",
       "Kya process hota hai",

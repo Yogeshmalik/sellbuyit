@@ -1,0 +1,181 @@
+/* Stage 7: isolated result-only panels; no global calculator or header overrides. */
+.trade-review {
+  margin: 18px 0;
+  padding: 16px;
+  min-width: 0;
+  border: 1px solid #2b4654;
+  border-radius: 8px;
+  background: #101b23;
+  overflow-wrap: anywhere;
+}
+.trade-review h3,
+.trade-review h4 {
+  margin: 6px 0 12px;
+}
+.trade-review p,
+.trade-review li,
+.review-section p,
+.review-section small {
+  color: #b9c5ce;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.trade-review a,
+.review-section a {
+  color: #8ddcf7;
+  text-decoration: underline;
+}
+.review-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.review-figures > div {
+  min-width: 0;
+  border: 1px solid #344250;
+  border-radius: 6px;
+  padding: 10px;
+  background: #0b1118;
+}
+.review-figures dt {
+  color: #aab8c6;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.review-figures dd {
+  margin: 5px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.review-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #26313d;
+}
+.review-bar--fees {
+  background: #f59e0b;
+}
+.review-bar--tax {
+  background: #ef7777;
+}
+.review-bar--remaining {
+  background: #13d18a;
+}
+.review-dot {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.review-legend {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.review-legend > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+}
+.review-legend dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b9c5ce;
+  font-size: 0.82rem;
+}
+.review-legend dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.review-section {
+  min-width: 0;
+  margin: 10px 0;
+  padding: 6px 0;
+  border-top: 1px solid #2b4654;
+}
+.review-section > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: #8ddcf7;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.review-section > small {
+  display: block;
+  margin: 8px 0;
+}
+.review-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.review-section input,
+.review-section select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 18px;
+  min-height: 44px;
+}
+.review-section button {
+  margin: 8px 0;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+.review-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.review-table table {
+  display: table;
+  min-width: 640px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.review-table td,
+.review-table th {
+  padding: 8px;
+  border-bottom: 1px solid #344250;
+  text-align: left;
+  vertical-align: middle;
+}
+.review-table th[scope="row"] {
+  font-weight: 500;
+}
+.review-table input {
+  width: 120px;
+}
+.review-table:focus-visible {
+  outline: 2px solid #65c8ef;
+  outline-offset: 2px;
+}
+.review-reminder-dates {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.review-reminder-dates p,
+.review-reminder-dates small {
+  flex-basis: 100%;
+}
+@media (max-width: 460px) {
+  .trade-review {
+    padding: 12px;
+  }
+  .review-legend > div {
+    flex-wrap: wrap;
+  }
+}

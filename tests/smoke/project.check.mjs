@@ -762,3 +762,155 @@ test("Stage 6 export controls preserve privacy and are scoped to report printing
   ])
     assert.match(read(`src/pages/${page}.jsx`), /<ReportActions/);
 });
+
+// Stage 7 review calculations reuse API results and compare integer paise.
+import {
+  moneyReview,
+  toPaise,
+  moneyText,
+  reconcileRows,
+  statementRows,
+  comparePurchasingPower,
+  calendarEvent,
+  validReminderDate,
+} from "../../src/utils/tradeReview.js";
+const reviewFixture = {
+  values: {
+    buyValue: "10000.00",
+    sellValue: "12000.00",
+    acquisitionCost: "10010.00",
+    grossProfit: "2000.00",
+    profitBeforeTax: "1970.00",
+  },
+  charges: {
+    buyTotal: "10.00",
+    sellTotal: "20.00",
+    total: "30.00",
+    items: [
+      { name: "Brokerage - buy", side: "buy", amount: "0.00" },
+      { name: "Brokerage - sell", side: "sell", amount: "0.00" },
+      { name: "STT - buy", side: "buy", amount: "10.00" },
+      { name: "STT - sell", side: "sell", amount: "20.00" },
+    ],
+  },
+  tax: { totalTax: "400.00" },
+  result: {
+    brokerProceeds: "11980.00",
+    afterTaxProceeds: "11580.00",
+    netProfit: "1570.00",
+  },
+};
+test("Stage 7: money flow reconciles exact amounts and zero brokerage still has costs", () => {
+  const r = moneyReview(reviewFixture);
+  assert.equal(r.reconciles, true);
+  assert.equal(r.net, "1570.00");
+  assert.equal(r.feesPercent, "0.30");
+  assert.equal(r.feesShareOfGross, "1.50");
+  assert.equal(r.brokerage, "0.00");
+  assert.equal(r.otherFees, "30.00");
+  assert.ok(Math.abs(r.flow.reduce((a, b) => a + b, 0) - 100) < 1e-9);
+  const actual = {
+    ...reviewFixture,
+    charges: {
+      ...reviewFixture.charges,
+      items: reviewFixture.charges.items.slice(1),
+    },
+  };
+  assert.equal(moneyReview(actual).brokerage, null);
+  const mismatch = {
+    ...reviewFixture,
+    result: { ...reviewFixture.result, netProfit: "1570.01" },
+  };
+  assert.equal(moneyReview(mismatch).reconciles, false);
+});
+test("Stage 7: loss and negative proceeds do not get misleading gross-profit shares or charts", () => {
+  const loss = {
+    ...reviewFixture,
+    values: {
+      buyValue: "10000.00",
+      sellValue: "1.00",
+      acquisitionCost: "10010.00",
+      grossProfit: "-9999.00",
+    },
+    tax: { totalTax: "0.00" },
+    result: {
+      brokerProceeds: "-19.00",
+      afterTaxProceeds: "-19.00",
+      netProfit: "-10029.00",
+    },
+  };
+  const r = moneyReview(loss);
+  assert.equal(r.reconciles, true);
+  assert.equal(r.flow, null);
+  assert.equal(r.feesShareOfGross, null);
+});
+test("Stage 7: partial reconciliation excludes blanks, accepts zero and reports exact differences", () => {
+  const rows = statementRows(reviewFixture);
+  const check = reconcileRows(rows, {
+    "fee-0": "0",
+    "fee-1": "",
+    "fee-2": "10.01",
+    "fee-3": "-1",
+  });
+  assert.equal(check.count, 2);
+  assert.equal(check.invalid, 1);
+  assert.equal(check.complete, false);
+  assert.equal(check.expected, "10.00");
+  assert.equal(check.actual, "10.01");
+  assert.equal(check.difference, "0.01");
+  assert.equal(check.details[0].status, "Matches estimate");
+  assert.equal(check.details[1].status, "Not entered");
+  assert.equal(check.details[2].status, "Different - review");
+  assert.equal(toPaise("1e2"), null);
+  assert.equal(toPaise("0.001"), null);
+  assert.equal(moneyText(toPaise("-1.02", true)), "-1.02");
+});
+test("Stage 7: purchasing power uses explicit bounded assumptions only", () => {
+  assert.deepEqual(
+    comparePurchasingPower("1000.00", "1100.00", "12", "10", "10"),
+    {
+      realProceeds: "1000.00",
+      realProfit: "0.00",
+      alternative: "1100.00",
+      difference: "0.00",
+    },
+  );
+  for (const args of [
+    ["1000", "1100", "", "10", "10"],
+    ["1000", "1100", "361", "10", "10"],
+    ["1000", "1100", "12", "31", "10"],
+    ["1000", "1100", "12", "10", "51"],
+    ["1000", "-1", "12", "10", "10"],
+  ])
+    assert.equal(comparePurchasingPower(...args), null);
+});
+test("Stage 7: calendar validates real dates and creates generic all-day events", () => {
+  assert.equal(validReminderDate("2028-02-29"), true);
+  assert.equal(validReminderDate("2027-02-29"), false);
+  assert.equal(validReminderDate("2026-11-27\n"), false);
+  const ics = calendarEvent(
+    "2028-02-29",
+    "Review trade",
+    new Date("2026-11-27T00:00:00Z"),
+  );
+  assert.match(ics, /DTSTART;VALUE=DATE:20280229\r\n/);
+  assert.match(ics, /DTSTAMP:20261127T000000Z/);
+  assert.match(ics, /SUMMARY:SellBuyIt - Review trade/);
+  assert.doesNotMatch(ics, /VALARM|₹|PAN/);
+  assert.throws(() => calendarEvent("2026-11-27", "Injected\r\nSUMMARY:bad"));
+  assert.ok(ics.split("\r\n").every((line) => line.length <= 75));
+});
+test("Stage 7: review is result-only, private, translated and mobile-friendly", () => {
+  const components =
+    read("src/components/TradeReview.jsx") +
+    read("src/components/CalendarReminder.jsx");
+  assert.doesNotMatch(
+    components,
+    /fetch\(|localStorage|sessionStorage|dangerouslySetInnerHTML/,
+  );
+  assert.match(read("src/components/Results.jsx"), /<TradeReview/);
+  assert.match(read("src/pages/PlanningPage.jsx"), /remaining>0/);
+  assert.match(read("src/styles/trade-review.css"), /font-size: 18px/);
+  assert.match(read("src/locales/messages.js"), /\.\.\.reviewMessages/);
+  assert.match(read("src/content/policies.js"), /Manual statement amounts/);
+});

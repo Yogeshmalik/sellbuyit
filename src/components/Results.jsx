@@ -4,6 +4,7 @@ import { rupees, pct } from "../utils/formatters.js";
 import { Tip } from "./FormField.jsx";
 import ResultRows from "./ResultRows.jsx";
 
+const TradeReview = lazy(() => import("./TradeReview.jsx"));
 const TradeInsights = lazy(() => import("./TradeInsights.jsx"));
 
 function Results({ data, kind }) {
@@ -96,6 +97,10 @@ function Results({ data, kind }) {
         }
       >
         <TradeInsights calculation={calculation} kind={kind} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <TradeReview calculation={calculation} allowStatement={isSale} />
       </Suspense>
 
       <div

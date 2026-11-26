@@ -5,6 +5,8 @@ import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Field } from "../components/FormField.jsx";
 import QuickCalculator from "../components/QuickCalculator.jsx";
+import TradeReview from "../components/TradeReview.jsx";
+import CalendarReminder from "../components/CalendarReminder.jsx";
 import { useLanguage } from "../locales/Language.jsx";
 import { allBrokers } from "../content/comparisonTariffs.js";
 import { BSE_CATEGORIES } from "../utils/bseCategories.js";
@@ -273,6 +275,16 @@ function Report({ report }) {
           data={report.current}
         />
       )}
+      {report.current && (
+        <TradeReview
+          calculation={report.current.calculation}
+          eligibilityDates={report.current.allocation
+            .filter((l) => l.remaining > 0)
+            .map((l) => l.eligibleDate)}
+          allowStatement={report.mode === "fifo"}
+          allowBenchmark={false}
+        />
+      )}
       {report.future && (
         <>
           <TradeResult title="Sell on future date" data={report.future} />
@@ -452,6 +464,7 @@ function Report({ report }) {
           <Sources items={report.sources} />
         </>
       )}
+      {!report.current && <CalendarReminder />}
       <details open>
         <summary>{t("Calculation assumptions")}</summary>
         <ul>

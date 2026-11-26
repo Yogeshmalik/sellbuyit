@@ -157,3 +157,15 @@ After a successful calculation, open **Reports and sharing**. The comparison pri
 Export UI and principal report labels support English, Hindi and Hinglish; source titles, exact unknown API warnings and some audit field names may remain English. No rate has been newly verified or changed in Stage 6.
 
 Verification: `npm run test:smoke` includes dependency-free report and scenario checks. `npm exec -- vitest run tests/unit/stage6-reports-ui.test.jsx` runs the export UI tests when project dependencies are installed. Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` before deployment. Test actual multi-page PDF saves, downloaded PNGs, native sharing, private imports, and print recovery on Chromium, Firefox, Safari and iOS.
+
+### Stage 7 - understand and verify the trade
+
+After a successful calculation, **Money Check** displays the existing engine's acquisition cost, gross profit or loss, charges, tax reserve, and final net profit. Its sale-value diagram separates selling charges, estimated tax reserve and after-tax proceeds; the diagram is omitted when a non-negative proportional breakdown is impossible. Fees as a percentage of acquisition cost and positive gross profit are clearly labelled; zero brokerage does not mean zero charges. Unknown brokerage splits are not invented.
+
+On the Stock Sale calculator (and FIFO planning results), expand **Why doesn't my broker profit match?** to compare a matching profit basis and manually enter like-for-like fees from the contract note and funds statement. Blank items are excluded from both totals; exact paise differences are not proof of overcharging. No statement files, credentials, PAN or account information are requested. The optional inflation and benchmark comparison uses user-supplied assumptions and an illustrative single-investment duration, not forecasts or an extra tax engine. It is disabled for multi-lot planning.
+
+The money-to-bank panel explains normal settlement and withdrawal steps; it does not estimate a guaranteed bank-credit date or withdrawable amount. **Add a calendar reminder** exports a generic all-day `.ics` event for a user-selected date, with optional estimated eligibility dates for remaining FIFO lots. The calendar app controls saving, notifications and synchronization. No automatic tax deadlines, price alerts or cloud reminders are implied.
+
+These review inputs remain only in the current page; they are excluded from saved trade inputs, sharing and existing reports. No rate changes, new dependencies or backend work were introduced. Exact minimum profitable quantity, automatic holiday-aware settlement dates and broker-specific statement-file import are deferred until verified models and tests are available.
+
+Run `npm run test:smoke` for dependency-free money-flow, reconciliation, benchmark and calendar checks; `npm test` for the full suite. Before deployment run `npm run lint`, `npm run typecheck` and `npm run build`; check the actual UI and calendar import in Safari/iOS, Chrome and Firefox.
