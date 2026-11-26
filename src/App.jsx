@@ -1,6 +1,7 @@
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { Suspense, lazy, useState } from "react";
 import Brand from "./components/Brand.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 const CalculatorPage = lazy(() => import("./pages/CalculatorPage.jsx"));
 
@@ -77,7 +78,7 @@ function App() {
         }
       >
         <Routes>
-          <Route path="*" element={<CalculatorPage />} />
+          <Route path="/" element={<CalculatorPage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route
             path="/target-profit"
@@ -87,6 +88,7 @@ function App() {
             path="/maximum-buy-price"
             element={<CalculatorPage kind="maximum" />}
           />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
 
@@ -108,7 +110,7 @@ function App() {
               </span>
             </a>
           </div>
-          
+
           {/* Bottom Row: Disclaimer & Copyright */}
           <div className="site-footer__bottom">
             <p className="site-footer__disclaimer">
@@ -117,7 +119,9 @@ function App() {
               applicable tax rules.
             </p>
             <p className="site-footer__copyright">
-              © {new Date().getFullYear()} SellBuyIt <span aria-hidden="true">·</span> Trade smarter. Calculate clearer.
+              © {new Date().getFullYear()} SellBuyIt{" "}
+              <span aria-hidden="true">·</span> Trade smarter. Calculate
+              clearer.
             </p>
           </div>
         </div>

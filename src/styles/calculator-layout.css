@@ -1,3 +1,4 @@
+/* Global styles, calculator forms, result tables and validation. */
 :root {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   color: #f3f4f6;
@@ -19,33 +20,6 @@ button,
 input,
 select {
   font: inherit;
-}
-.topbar {
-  min-height: 68px;
-  border-bottom: 1px solid #26313d;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5vw;
-  background: #111820;
-}
-.brand {
-  font-weight: 750;
-  color: #f3f4f6;
-  text-decoration: none;
-  letter-spacing: 0.02em;
-}
-.topbar nav {
-  display: flex;
-  gap: 24px;
-}
-.topbar nav a {
-  color: #9ca3af;
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-.topbar nav a.active {
-  color: #65c8ef;
 }
 main {
   max-width: 1440px;
@@ -280,104 +254,6 @@ thead {
   border-top: 1px solid #26313d;
   padding-top: 18px;
 }
-footer {
-  border-top: 1px solid #26313d;
-  color: #9ca3af;
-  padding: 22px 5vw;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-}
-footer a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #9ca3af;
-  text-decoration: none;
-  white-space: nowrap;
-}
-footer a:hover {
-  color: #f3f4f6;
-}
-footer svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-}
-footer svg .fill {
-  fill: currentColor;
-  stroke: none;
-}
-@media (max-width: 850px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-  .topbar {
-    padding: 0 16px;
-  }
-  .topbar nav {
-    gap: 13px;
-  }
-  .topbar nav a {
-    font-size: 0.76rem;
-  }
-  main {
-    padding: 32px 16px;
-  }
-  .results {
-    overflow: hidden;
-  }
-  table {
-    display: block;
-    overflow-x: auto;
-  }
-  .summary {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@media (max-width: 460px) {
-  .form-grid,
-  .advanced-grid,
-  .summary {
-    grid-template-columns: 1fr;
-  }
-  .topbar {
-    min-height: 58px;
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 10px 16px;
-    gap: 7px;
-  }
-  .topbar nav {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .topbar nav a {
-    font-size: 0.7rem;
-  }
-  .workspace {
-    margin-top: 22px;
-  }
-  .panel,
-  .results,
-  .empty {
-    padding: 17px;
-  }
-  footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .tip::after {
-    left: auto;
-    right: 0;
-  }
-}
-
 .field.has-error input,
 .field.has-error select {
   border-color: #ef4444;
@@ -414,9 +290,4 @@ button:disabled:hover {
 }
 .page-guide p {
   margin: 8px 0 0;
-}
-@media (max-width: 460px) {
-  .target-settings {
-    grid-template-columns: 1fr;
-  }
 }

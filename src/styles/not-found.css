@@ -1,0 +1,101 @@
+/* The not-found page uses the same dark surfaces and accents as the calculator. */
+.not-found {
+  display: grid;
+  place-items: center;
+  min-height: 58vh;
+  width: 100%;
+}
+.not-found__panel {
+  width: min(100%, 760px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #26313d;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #152d2b 0%, transparent 52%), #111820;
+  text-align: center;
+}
+.not-found__eyebrow {
+  color: #65c8ef;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.not-found__code {
+  margin: 12px 0;
+  color: #edf4f7;
+  font-size: clamp(4.5rem, 13vw, 8rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+.not-found__code span {
+  color: #13d18a;
+}
+.not-found h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.not-found__panel > p {
+  max-width: 480px;
+  margin: 12px auto 28px;
+  color: #9ca3af;
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+.not-found__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+.not-found__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  min-width: 0;
+  border: 1px solid #344250;
+  border-radius: 8px;
+  background: #0b0f14;
+  color: #edf4f7;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.not-found__link:hover,
+.not-found__link:focus-visible {
+  border-color: #13d18a;
+  background: #14231f;
+}
+.not-found__link:focus-visible {
+  outline: 2px solid #65c8ef;
+  outline-offset: 3px;
+}
+.not-found__link strong {
+  display: block;
+  font-size: 0.9rem;
+}
+.not-found__link small {
+  display: block;
+  margin-top: 5px;
+  color: #9ca3af;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.not-found__arrow {
+  color: #13d18a;
+  flex-shrink: 0;
+}
+@media (max-width: 620px) {
+  .not-found__links {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .not-found__link {
+    transition: none;
+  }
+}

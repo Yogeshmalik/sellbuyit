@@ -1,80 +1,79 @@
 import { rupees, pct } from "../utils/formatters.js";
 
+// Explain the amounts already calculated by the API; do not recalculate tax.
 function TradeInsights({ calculation, kind }) {
-  const netProfit = Number(calculation.result.netProfit || 0);
-  const grossProfit = Number(calculation.values.grossProfit || 0);
-  const charges = Number(calculation.charges.total || 0);
-  const profitBeforeTax = Number(calculation.values.profitBeforeTax || 0);
-  const tax = Number(calculation.tax.totalTax || 0);
+  const { transaction, values, charges, tax, result } = calculation;
+  const netProfit = Number(result.netProfit);
+  const grossProfit = Number(values.grossProfit);
+  const totalCharges = Number(charges.total);
+  const totalTax = Number(tax.totalTax);
+  const beforeTax = Number(values.profitBeforeTax);
+  const buyPrice = Number(transaction.buyPrice);
+  const sellPrice = Number(transaction.sellPrice);
   const breakEven =
-    calculation.result.breakEvenPrice == null
-      ? null
-      : Number(calculation.result.breakEvenPrice);
-  const sellPrice = Number(calculation.transaction?.sellPrice || 0);
-  const buyPrice = Number(calculation.transaction?.buyPrice || 0);
-  const chargeShare = grossProfit > 0 ? (charges / grossProfit) * 100 : null;
-  const largestCharges = [...(calculation.charges.items || [])]
-    .filter((item) => Number(item.amount) > 0)
-    .sort((a, b) => Number(b.amount) - Number(a.amount))
-    .slice(0, 2);
-  const breakEvenGap =
-    breakEven != null && sellPrice > 0 ? sellPrice - breakEven : null;
+    result.breakEvenPrice == null ? null : Number(result.breakEvenPrice);
+  const outcome =
+    netProfit > 0
+      ? `a profit of ${rupees(netProfit)}`
+      : netProfit < 0
+        ? `a loss of ${rupees(Math.abs(netProfit))}`
+        : "neither a profit nor a loss";
 
   const headline =
-    netProfit > 0
-      ? "This trade is estimated to finish in profit."
-      : netProfit < 0
-        ? "This trade is estimated to finish at a loss."
-        : "This trade is estimated to break even after charges and tax.";
+    kind === "target"
+      ? `You would need to sell at about ${rupees(sellPrice)} per share.`
+      : kind === "maximum"
+        ? `You could pay up to ${rupees(buyPrice)} per share for your target return.`
+        : netProfit > 0
+          ? `You would make ${rupees(netProfit)} after charges and tax.`
+          : netProfit < 0
+            ? `You would lose ${rupees(Math.abs(netProfit))} after charges and tax.`
+            : "You would roughly get back what you spent.";
 
   const details = [];
-  if (grossProfit <= 0) {
+  if (kind === "target") {
     details.push(
-      "The buy and sell prices produce no gross profit before charges. Transaction costs and any applicable tax can increase the loss.",
+      `You buy at ${rupees(buyPrice)} per share. To keep the profit you asked for, the selling price needs to cover your purchase cost, trading fees and estimated tax. That is why the suggested price is ${rupees(sellPrice)}.`,
     );
-  } else if (charges > 0 && chargeShare != null) {
+  } else if (kind === "maximum") {
     details.push(
-      `Estimated transaction charges of ${rupees(charges)} consume ${pct(chargeShare)} of the gross profit before tax.`,
-    );
-  }
-
-  if (largestCharges.length) {
-    details.push(
-      `Largest charge${largestCharges.length > 1 ? "s" : ""}: ${largestCharges.map((item) => `${item.name} (${rupees(item.amount)})`).join(" and ")}.`,
+      `If you expect to sell at ${rupees(sellPrice)} per share, paying more than ${rupees(buyPrice)} to buy each share could leave you with less profit than you wanted.`,
     );
   }
 
-  if (tax > 0) {
+  details.push(
+    `The shares alone cost ${rupees(values.buyValue)} (${transaction.quantity} shares). Selling them would bring in ${rupees(values.sellValue)} before any fees or tax.`,
+  );
+  details.push(
+    grossProfit > 0
+      ? `The difference is ${rupees(grossProfit)} in your favour. That looks like your profit, but it is not yet the money you get to keep.`
+      : grossProfit < 0
+        ? `You would receive ${rupees(Math.abs(grossProfit))} less than you paid for the shares, even before fees or tax.`
+        : "The buying and selling amounts are the same. Even so, any trading fees can leave you with a loss.",
+  );
+
+  if (totalCharges > 0) {
     details.push(
-      `Estimated tax reduces the pre-tax result from ${rupees(profitBeforeTax)} to ${rupees(netProfit)}. This is a transaction-level estimate, not a complete annual tax calculation.`,
-    );
-  } else if (profitBeforeTax > 0) {
-    details.push(
-      "No transaction-level capital-gains tax was estimated for these inputs. Your final annual tax may differ based on your overall tax position and eligibility.",
+      `Buying and selling the shares costs another ${rupees(totalCharges)} in trading fees. After those fees, ${beforeTax > 0 ? `${rupees(beforeTax)} of profit is left` : beforeTax < 0 ? `your loss is ${rupees(Math.abs(beforeTax))}` : "you are neither ahead nor behind"}, before tax.`,
     );
   }
-
-  if (breakEvenGap != null) {
-    if (breakEvenGap > 0) {
-      details.push(
-        `Your entered selling price is ${rupees(breakEvenGap)} per share above the estimated break-even price of ${rupees(breakEven)}.`,
-      );
-    } else if (breakEvenGap < 0) {
-      details.push(
-        `Your entered selling price is ${rupees(Math.abs(breakEvenGap))} per share below the estimated break-even price of ${rupees(breakEven)}.`,
-      );
-    } else {
-      details.push(
-        `Your selling price matches the estimated break-even price of ${rupees(breakEven)}.`,
-      );
-    }
-  } else if (kind === "target" && buyPrice > 0) {
+  if (totalTax > 0) {
     details.push(
-      `The target selling price is based on a buy price of ${rupees(buyPrice)} per share and includes the configured charges and estimated tax.`,
+      `The estimated tax on this trade is ${rupees(totalTax)}. That is also taken out when working out how much you actually make.`,
     );
-  } else if (kind === "maximum" && sellPrice > 0) {
+  } else {
     details.push(
-      `The maximum buy price is calculated against your expected selling price of ${rupees(sellPrice)} per share, including configured charges and estimated tax.`,
+      "No tax is estimated for this trade based on the details you entered. Your actual yearly tax may be different.",
+    );
+  }
+  details.push(
+    `Putting it all together: after the purchase cost, fees and estimated tax, you end up with ${outcome}.${netProfit !== 0 ? ` That is a ${pct(Math.abs(Number(result.returnPercentage)))} ${netProfit > 0 ? "gain" : "loss"} on the money spent buying the shares.` : ""}`,
+  );
+
+  if (kind === "sale" && breakEven !== null) {
+    const gap = Math.round((sellPrice - breakEven) * 100) / 100;
+    details.push(
+      `To recover your purchase cost and estimated fees and tax, you would need to sell at about ${rupees(breakEven)} per share.${gap > 0 ? ` Your selling price is ${rupees(gap)} above that.` : gap < 0 ? ` Your selling price is ${rupees(Math.abs(gap))} below that.` : " Your selling price matches that estimate."}`,
     );
   }
 
@@ -90,8 +89,8 @@ function TradeInsights({ calculation, kind }) {
         </span>
       </div>
       <p className="insights-intro">
-        A plain-English explanation based on this calculation, not a buy or sell
-        recommendation.
+        See where your money goes and what you would actually keep. These are
+        estimates, not advice to buy or sell.
       </p>
       <details className="insights-details">
         <summary>Explain my result</summary>

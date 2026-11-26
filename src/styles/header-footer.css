@@ -1,5 +1,27 @@
-/* SellBuyIt responsive header/footer redesign */
+/* Header, navigation, footer and their responsive rules. */
+
+.topbar__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 3vw, 40px);
+  width: 100%;
+  max-width: 1440px;
+  min-height: 76px;
+  margin: 0 auto;
+}
+
+footer {
+  justify-content: space-between;
+}
+
+.topbar nav::-webkit-scrollbar {
+  display: none;
+}
+
 .topbar {
+  min-width: 0;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -12,34 +34,19 @@
   background: rgba(11, 17, 24, 0.95);
   backdrop-filter: blur(18px);
 }
-.topbar__inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(16px, 3vw, 40px);
-  width: 100%;
-  max-width: 1440px;
-  min-height: 76px;
-  margin: 0 auto;
-}
-.topbar__inner > .brand {
-  flex: 0 0 auto;
-  min-width: 0;
-  text-decoration: none;
-}
-.topbar .brand__mark {
-  width: 42px;
-  height: 42px;
-}
+
 .topbar .brand__name {
   font-size: clamp(1.18rem, 1.7vw, 1.45rem);
 }
-.topbar .brand__tagline {
-  font-size: 0.49rem;
-  letter-spacing: 0.105em;
-}
+
 .topbar .topbar__nav {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  white-space: nowrap;
+  overflow-y: hidden;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -47,7 +54,9 @@
   min-width: 0;
   margin-left: auto;
 }
+
 .topbar .topbar__nav a {
+  flex: 0 0 auto;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -60,6 +69,7 @@
   white-space: nowrap;
   transition: color 160ms ease;
 }
+
 .topbar .topbar__nav a::after {
   position: absolute;
   right: 0;
@@ -73,13 +83,16 @@
   transform-origin: left;
   transition: transform 160ms ease;
 }
+
 .topbar .topbar__nav a:hover,
 .topbar .topbar__nav a.active {
   color: #f3f7f9;
 }
+
 .topbar .topbar__nav a.active::after {
   transform: scaleX(1);
 }
+
 .mobile-nav-toggle {
   display: none;
   align-items: center;
@@ -95,9 +108,11 @@
   color: #eaf2f6;
   cursor: pointer;
 }
+
 .mobile-nav-toggle:hover {
   background: #1a2935;
 }
+
 .mobile-nav-toggle svg {
   width: 21px;
   height: 21px;
@@ -107,8 +122,14 @@
   stroke-linecap: round;
 }
 
-/* --- FOOTER REDESIGN (FLEXBOX) --- */
 .site-footer {
+  min-width: 0;
+  gap: 14px;
+  align-items: stretch;
+  flex-direction: column;
+  line-height: 1.55;
+  font-size: 0.82rem;
+  color: #9ca3af;
   display: block;
   width: 100%;
   margin-top: 28px;
@@ -122,6 +143,7 @@
     ),
     #0b1118;
 }
+
 .site-footer__inner {
   display: flex;
   flex-direction: column;
@@ -131,6 +153,7 @@
   margin: 0 auto;
   padding: 32px 0 24px;
 }
+
 .site-footer__top {
   display: flex;
   align-items: center;
@@ -138,17 +161,24 @@
   gap: 16px;
   flex-wrap: nowrap; /* Ensures logo and credit stay on one line */
 }
+
 .brand--footer .brand__mark {
   width: 44px;
   height: 44px;
 }
+
 .brand--footer .brand__name {
   font-size: 1.3rem;
 }
+
 .brand--footer .brand__tagline {
   font-size: 0.46rem;
 }
+
 .site-footer__credit {
+  justify-content: flex-end;
+  margin-left: auto;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -158,9 +188,11 @@
   transition: color 160ms ease;
   white-space: nowrap;
 }
+
 .site-footer__credit:hover {
   color: #13d18a;
 }
+
 .site-footer__credit svg {
   display: block;
   width: 20px;
@@ -169,14 +201,17 @@
   stroke: currentColor;
   stroke-width: 1.7;
 }
+
 .site-footer__credit svg .fill {
   fill: currentColor;
   stroke: none;
 }
+
 .site-footer__credit strong {
   color: #edf4f7;
   font-weight: 650;
 }
+
 .site-footer__bottom {
   display: flex;
   align-items: flex-start;
@@ -185,6 +220,7 @@
   padding-top: 20px;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
 }
+
 .site-footer__disclaimer {
   margin: 0;
   max-width: 600px;
@@ -192,7 +228,12 @@
   font-size: 0.8rem;
   line-height: 1.5;
 }
+
 .site-footer__copyright {
+  min-width: 0;
+  border-top: 0;
+  padding-top: 0;
+  max-width: none;
   margin: 0;
   color: #64748b;
   font-size: 0.75rem;
@@ -201,16 +242,19 @@
   text-align: right;
 }
 
-/* --- MEDIA QUERIES --- */
-@media (max-width: 900px) {
-  .topbar {
-    padding-inline: 20px;
+/* Keep the footer inside tablet viewports without changing its two-column layout. */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .site-footer__copyright {
+    white-space: normal;
   }
+}
+
+@media (max-width: 900px) {
   .topbar__inner {
     gap: 16px;
   }
-  .topbar .brand__tagline {
-    display: none;
+  .topbar {
+    padding-inline: 20px;
   }
   .topbar .topbar__nav {
     gap: 16px;
@@ -224,12 +268,12 @@
 }
 
 @media (max-width: 720px) {
-  .topbar {
-    padding-inline: 16px;
-  }
   .topbar__inner {
     min-height: 64px;
     gap: 12px;
+  }
+  .topbar {
+    padding-inline: 16px;
   }
   .topbar .brand__mark {
     width: 38px;
@@ -275,8 +319,6 @@
   .topbar .topbar__nav a::after {
     display: none;
   }
-
-  /* Footer Mobile Adjustments */
   .site-footer {
     margin-top: 20px;
     padding-inline: 16px;
@@ -309,7 +351,23 @@
   .site-footer__credit {
     transition: none;
   }
-  html {
-    scroll-behavior: auto;
+}
+
+.brand--footer {
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .topbar .topbar__nav {
+    flex: 1 1 0;
+  }
+  .site-footer__credit svg {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-footer__copyright {
+    flex: 1 1 100%;
   }
 }
