@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { initial } from "../utils/initialValues.js";
+import {
+  readSavedInputs,
+  saveInputs,
+  forgetInputs,
+} from "../utils/savedInputs.js";
 import { Field } from "../components/FormField.jsx";
 import Inputs from "../components/TradeInputs.jsx";
 import Results from "../components/Results.jsx";
@@ -11,7 +16,10 @@ import {
 } from "../utils/calculatorHelpers.js";
 
 function Calculator({ kind = "sale" }) {
-  const [values, setValues] = useState(initial);
+  const [savedDraft] = useState(readSavedInputs);
+  const [values, setValues] = useState(() => ({ ...initial, ...savedDraft }));
+  const [rememberInputs, setRememberInputs] = useState(savedDraft !== null);
+  const [storageError, setStorageError] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -36,9 +44,28 @@ function Calculator({ kind = "sale" }) {
 
   const updateValue = (key, value) => {
     setValues((current) => ({ ...current, [key]: value }));
+    if (rememberInputs) {
+      const saved = saveInputs({ ...values, [key]: value });
+      setStorageError(saved ? "" : "Could not save changes on this device.");
+    }
     setFieldErrors((current) => ({ ...current, [key]: "" }));
     setError("");
     setData(null);
+  };
+
+  const toggleRememberInputs = (event) => {
+    const enabled = event.target.checked;
+    const success = enabled ? saveInputs(values) : forgetInputs();
+    if (success) {
+      setRememberInputs(enabled);
+      setStorageError("");
+    } else {
+      setStorageError(
+        enabled
+          ? "Storage is unavailable on this device. You can still calculate normally."
+          : "Could not clear saved inputs. Clear SellBuyIt's site data in your browser.",
+      );
+    }
   };
 
   const submit = async (event) => {
@@ -213,6 +240,25 @@ function Calculator({ kind = "sale" }) {
             targetMode={kind}
             fieldErrors={fieldErrors}
           />
+
+          <div className="remember-inputs">
+            <label className="remember-inputs__label">
+              <input
+                type="checkbox"
+                checked={rememberInputs}
+                onChange={toggleRememberInputs}
+                aria-describedby="remember-inputs-note"
+              />
+              Remember trade inputs on this device
+            </label>
+            <small id="remember-inputs-note">
+              Saves broker, trade prices, quantities and order counts on this
+              browser only. Use on a private device. Dates, tax details, targets
+              and results are not saved. Review your entries before calculating.
+              Uncheck to delete saved inputs.
+            </small>
+            {storageError && <small role="status">{storageError}</small>}
+          </div>
 
           {error && (
             <p className="error" role="alert">

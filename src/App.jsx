@@ -2,6 +2,7 @@ import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { Suspense, lazy, useState } from "react";
 import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import PageMetadata from "./components/PageMetadata.jsx";
 
 const CalculatorPage = lazy(() => import("./pages/CalculatorPage.jsx"));
 
@@ -34,6 +35,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <PageMetadata />
       <header className="topbar">
         <div className="topbar__inner">
           <Brand />

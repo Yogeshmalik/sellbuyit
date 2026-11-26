@@ -1,0 +1,64 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+
+const origin = "https://sellbuyit.vercel.app";
+const sale = {
+  title: "Stock Sale Calculator | SellBuyIt",
+  description:
+    "Estimate Indian stock sale charges, taxes and the amount you keep after selling.",
+  path: "/",
+};
+const pages = {
+  "/": sale,
+  "/calculator": sale,
+  "/target-profit": {
+    title: "Target Profit Calculator | SellBuyIt",
+    description:
+      "Find the selling price needed to reach your desired net profit after estimated Indian equity trading charges and tax.",
+    path: "/target-profit",
+  },
+  "/maximum-buy-price": {
+    title: "Maximum Buy Price Calculator | SellBuyIt",
+    description:
+      "Find the highest price you can pay for a share while meeting your target net return after estimated charges and tax.",
+    path: "/maximum-buy-price",
+  },
+};
+
+function setMeta(attribute, name, content) {
+  const node = document.head.querySelector(`meta[${attribute}="${name}"]`);
+  if (node) node.setAttribute("content", content);
+}
+
+export default function PageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+    const page = Object.hasOwn(pages, path) ? pages[path] : null;
+    const title = page?.title ?? "Page not found | SellBuyIt";
+    const description =
+      page?.description ?? "Find the right SellBuyIt calculator.";
+    document.title = title;
+    setMeta("name", "description", description);
+    setMeta("name", "robots", page ? "index, follow" : "noindex, follow");
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta(
+      "property",
+      "og:url",
+      page ? origin + page.path : origin + pathname,
+    );
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!page) {
+      canonical?.remove();
+    } else {
+      const link = canonical || document.createElement("link");
+      link.rel = "canonical";
+      link.href = origin + page.path;
+      if (!canonical) document.head.appendChild(link);
+    }
+  }, [pathname]);
+  return null;
+}

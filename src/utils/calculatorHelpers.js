@@ -6,7 +6,9 @@ function toFieldErrors(issues = {}) {
 
 function friendlyNetworkError(error) {
   if (error?.name === "TypeError") {
-    return "The calculator service is unavailable right now. Please make sure the calculation server is running and try again.";
+    return globalThis.navigator?.onLine === false
+      ? "You're offline. Reconnect to the internet and try again. Your current inputs are still here."
+      : "We couldn't reach the calculator service. Please check your connection and try again.";
   }
   return (
     error?.message ||

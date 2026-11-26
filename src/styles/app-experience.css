@@ -1,0 +1,44 @@
+/* Optional local input memory and render-error recovery. */
+.remember-inputs {
+  display: grid;
+  gap: 5px;
+  margin-top: 18px;
+  color: #d6dbe2;
+  font-size: 0.82rem;
+  min-width: 0;
+}
+.remember-inputs__label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.remember-inputs__label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: #13d18a;
+}
+.remember-inputs small {
+  color: #9ca3af;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-recovery {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}
+.app-recovery .panel {
+  width: min(100%, 480px);
+}
+.app-recovery a {
+  display: block;
+  margin-top: 16px;
+  color: #65c8ef;
+  text-align: center;
+}
