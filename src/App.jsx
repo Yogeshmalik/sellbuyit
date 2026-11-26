@@ -6,6 +6,8 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
 import PageLoader from "./components/PageLoader.jsx";
 
+const ComparisonPage = lazy(() => import("./pages/ComparisonPage.jsx"));
+
 const EducationPage = lazy(() => import("./pages/EducationPage.jsx"));
 
 const CalculatorPage = lazy(() => import("./pages/CalculatorPage.jsx"));
@@ -82,6 +84,9 @@ function App() {
             <NavLink to="/maximum-buy-price" onClick={closeMobileNav}>
               {t("Maximum Buy")}
             </NavLink>
+            <NavLink to="/compare" onClick={closeMobileNav}>
+              {t("Compare")}
+            </NavLink>
             <NavLink to="/how-it-works" onClick={closeMobileNav}>
               {t("How It Works")}
             </NavLink>
@@ -104,6 +109,7 @@ function App() {
             path="/maximum-buy-price"
             element={<CalculatorPage key="maximum" kind="maximum" />}
           />
+          <Route path="/compare" element={<ComparisonPage />} />
           <Route
             path="/how-it-works"
             element={<EducationPage key="guide" kind="guide" />}

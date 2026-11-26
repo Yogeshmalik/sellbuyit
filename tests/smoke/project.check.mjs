@@ -424,3 +424,53 @@ test("Stage 3 educational search and examples stay local and accessible", () => 
   );
   assert.match(read("src/styles/education.css"), /font-size:\s*18px/);
 });
+
+test("Stage 4 route and endpoint are included without changing SPA rewrites", () => {
+  const app = read("src/App.jsx");
+  assert.match(app, /path="\/compare"/);
+  assert.match(app, /to="\/compare"/);
+  assert.match(read("src/components/PageMetadata.jsx"), /"\/compare"/);
+  assert.match(read("public/sitemap.xml"), /sellbuyit\.vercel\.app\/compare/);
+  const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
+    (r) => r.destination === "/index.html",
+  );
+  const re = new RegExp(`^${rewrite.source}$`);
+  assert.ok(re.test("/compare"));
+  assert.ok(!re.test("/api/calculations/compare"));
+  assert.match(read("server/calculators/request.js"), /comparisonSchema/);
+  assert.match(
+    read("server/calculators/comparison.js"),
+    /calculateSale\(input\)/,
+  );
+});
+test("Stage 4 public tariffs distinguish supported plans from references", async () => {
+  const { BROKERS, BROKER_IDS } =
+    await import("../../server/brokers/brokerRules.js");
+  const { allBrokers, supplemental, referenceBrokers } =
+    await import("../../src/content/comparisonTariffs.js");
+  assert.equal(BROKER_IDS.length, 5);
+  assert.equal(BROKERS.fyers.effectiveFrom, "2026-11-27");
+  assert.equal(BROKERS.fyers.dp.per, "scrip-day");
+  assert.equal(BROKERS.fyers.brokerage.rate, "0.003");
+  assert.equal(allBrokers.length, 7);
+  for (const b of referenceBrokers) {
+    assert.ok(b.referenceOnly);
+    assert.ok(!Object.hasOwn(BROKERS, b.id));
+  }
+  for (const b of allBrokers)
+    for (const source of supplemental[b.id].sources) {
+      assert.equal(new URL(source.url).protocol, "https:");
+      assert.match(source.lastVerified, /^\d{4}-\d{2}-\d{2}$/);
+    }
+  assert.equal(supplemental.angelone.withdraw, null);
+});
+test("Stage 4 filters and requests preserve privacy and mobile controls", () => {
+  const page = read("src/pages/ComparisonPage.jsx");
+  assert.match(page, /AbortController/);
+  assert.match(page, /\/api\/calculations\/compare/);
+  assert.match(page, /scope="col"/);
+  assert.match(page, /scope="row"/);
+  assert.doesNotMatch(page, /localStorage|dangerouslySetInnerHTML/);
+  assert.match(read("src/styles/comparison.css"), /font-size:18px/);
+  assert.match(read("server/validation.js"), /3650/);
+});

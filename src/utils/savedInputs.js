@@ -1,10 +1,11 @@
+import { BROKER_IDS } from "../../server/brokers/brokerRules.js";
 import { BSE_CATEGORIES } from "./bseCategories.js";
 
 // Explicit opt-in only. Keep results, dates, tax details and target settings out
 // of persistent storage so they cannot become stale or be exposed on this device.
 const key = "sellbuyit.trade-inputs.v1";
 const choices = {
-  broker: ["zerodha", "groww", "upstox", "angelone"],
+  broker: BROKER_IDS,
   exchange: ["NSE", "BSE"],
   bseGroup: BSE_CATEGORIES.map(([value]) => value),
   holdingType: ["short", "long", "mixed"],

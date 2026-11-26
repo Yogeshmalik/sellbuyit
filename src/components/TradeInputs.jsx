@@ -1,5 +1,6 @@
 import { useLanguage } from "../locales/Language.jsx";
 import { Field } from "./FormField.jsx";
+import { BROKERS } from "../../server/brokers/brokerRules.js";
 import { BSE_CATEGORIES } from "../utils/bseCategories.js";
 
 function Inputs({
@@ -40,13 +41,19 @@ function Inputs({
         tip={t(
           "Choose the broker whose charges should be used. Brokerage and demat charges can differ between brokers.",
         )}
+        hint={
+          values.broker === "fyers"
+            ? `${t("Broker tariff coverage starts on")} ${BROKERS.fyers.effectiveFrom}`
+            : undefined
+        }
         error={error("broker")}
       >
         <select {...input("broker")}>
-          <option value="zerodha">Zerodha</option>
-          <option value="groww">Groww</option>
-          <option value="upstox">Upstox</option>
-          <option value="angelone">Angel One</option>
+          {Object.values(BROKERS).map((broker) => (
+            <option key={broker.id} value={broker.id}>
+              {broker.name}
+            </option>
+          ))}
         </select>
       </Field>
 

@@ -227,7 +227,7 @@ function sideCharges({
         calculateDp({ sellValue: v, sellOrders: orders, broker, dpCategory }),
         true,
         `Demat debit (${broker.dp.per})`,
-        broker,
+        { ...broker, source: broker.dpSource ?? broker.source },
       ),
     );
   const base = raw

@@ -17,7 +17,7 @@
 | [Target Profit](https://sellbuyit.vercel.app/target-profit)   | A checked estimated selling price for a desired net profit in rupees or percentage.         |
 | [Maximum Buy](https://sellbuyit.vercel.app/maximum-buy-price) | A checked estimated upper buying price that may meet your required net return.              |
 
-Supports Zerodha, Groww, Upstox and Angel One; NSE and BSE; short-term, long-term and mixed holdings. Results include plain-language trade explanations. A mobile-friendly interface, optional device-local input memory, branded loading and error states, and a web app manifest support use on the go. Installation availability depends on the browser; calculations require internet access.
+Supports Zerodha, Groww, Upstox, Angel One and FYERS (coverage from 27 Nov 2026); NSE and BSE; short-term, long-term and mixed holdings. Results include plain-language trade explanations. A mobile-friendly interface, optional device-local input memory, branded loading and error states, and a web app manifest support use on the go. Installation availability depends on the browser; calculations require internet access.
 
 ## Run locally
 
@@ -123,3 +123,11 @@ Run from project root: `npm run test:smoke`, `npm test`, `npm run lint`, `npm ru
 The language selector applies to these pages (English, Hindi, Hinglish). Official document titles and URLs retain their original language. The examples are hypothetical and do not reimplement financial formulas. FIFO is explained, not automatically calculated. The guide describes deposit/withdrawal, AMC and other excluded costs without adding them to the engine. Review the source directory whenever rule metadata changes. No new dependencies or services are needed.
 
 Run Stage 3 smoke checks with `npm run test:smoke`, and the component tests with `npm exec -- vitest run tests/unit/stage3-education.test.jsx`. Run the full release checks above before deploying. Open each new route directly and refresh, test language switching, source anchors, FAQ search, keyboard navigation and the horizontally scrollable glossary on mobile.
+
+## Stage 4 — Compare brokers and exchanges
+
+- [Compare](https://sellbuyit.vercel.app/compare): one bounded POST to `/api/calculations/compare` for all eligible standard broker plans; NSE by default, BSE only after selecting a confirmed category. Same hypothetical trade, equal order values, one security and sell day. Purchase tariff estimated using the sale date.
+- Compare pricing displays current public tariff references, AMC and transfer conditions separately from trade costs. Unknown fees are not zero. Dhan and 5paisa are reference-only until their plan, rounding and DP aggregation are verified. FYERS is enabled from 2026-11-27 (coverage start, not historical commencement).
+- Filters, sorting, search and all matching rows; no pagination needed for the current dataset. Row details include server-derived fee and tax figures and source dates. Split-order comparison is same-day only; separate-day and uneven-order models are not implemented. Annual cost is a repeated independent round-trip trading-charge estimate only; no annual tax, AMC or withdrawal fee multiplication.
+- No new dependencies, database, broker logins or data storage. The comparison form sends inputs to the existing same-origin Vercel API on submit; does not save them locally. English/Hindi/Hinglish labels; official titles and unknown authoritative messages remain original.
+- Tests: `npm run test:smoke` and `npm test`; Stage 4 unit tests only: `npm exec -- vitest run tests/unit/stage4-comparison.test.js tests/unit/stage4-comparison-ui.test.jsx`. Run lint, typecheck and build before deployment.

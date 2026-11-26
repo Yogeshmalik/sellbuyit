@@ -45,7 +45,7 @@ This map reflects the latest supplied source and subsequent upgrade packages; ve
 
 `GET /api/health` is a lightweight health endpoint. Keep same-origin API requests and the existing JSON success/error envelope (`success`, `data` or `error`). Keep error codes, HTTP status semantics and field errors compatible. Check both Express and Vercel implementations whenever API behavior changes; they share the engine but have separate handlers. Do not fix one environment and leave the other broken.
 
-Supported scope: resident individual, Indian listed-equity delivery (CNC), NSE/BSE, Zerodha/Groww/Upstox/Angel One, short-term/long-term/mixed holdings. Do not imply support for intraday, derivatives, other asset classes, other jurisdictions or full annual income-tax returns unless deliberately implemented and verified.
+Supported scope: resident individual, Indian listed-equity delivery (CNC), NSE/BSE, Zerodha/Groww/Upstox/Angel One/FYERS (see coverage dates), short-term/long-term/mixed holdings. Do not imply support for intraday, derivatives, other asset classes, other jurisdictions or full annual income-tax returns unless deliberately implemented and verified.
 
 ## 3. Financial correctness and rule governance
 
@@ -194,3 +194,11 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - Source pages use existing public backend metadata (pure configuration only, no runtime or private information) and additional official educational links. Preserve inherited rule-review dates and effective dates; distinguish them from educational link review dates. Never update a review date without actual verification. Do not imply government approval.
 - Privacy and terms are plain-language drafts, not legal certification. Keep them aligned with actual API requests, device storage and hosting configuration. Confirm formal operator contact, retention, provider settings and legal review before broader release. Do not invent legal identities or guarantees.
 - Run `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` before deployment. Verify all new routes, direct navigation, anchors, translations and mobile table access. No new dependencies, tracking or backend changes for Stage 3.
+
+## Stage 4 comparison boundary
+
+- `/compare` is lazy-loaded via `src/pages/ComparisonPage.jsx`; `POST /api/calculations/compare` uses the same `handleCalculation` in local and production. `server/calculators/comparison.js` reuses `calculateSale`; do not reimplement financial arithmetic in the comparison UI. The validated batch size is bounded by configured brokers and two exchanges. Never add arbitrary user-provided batch dimensions.
+- Preserve the explicit BSE category and hypothetical same-sale-date purchase tariff assumptions. No implied cross-exchange execution availability, actual historical purchase cost or FIFO. Rows for uncovered dates are unavailable, not zero. Comparisons are independent alternatives; do not add their taxes or apply annual allowance repeatedly. Annual trading costs exclude tax, AMC, transfers and subscription fees.
+- Supplemental public tariffs live in `src/content/comparisonTariffs.js` and are informational only. Null means unverified. Do not feed account fees or unsupported brokers into calculation logic without separately verified, effective-dated rules and fixtures. Dhan and 5paisa currently reference-only; FYERS coverage starts 2026-11-27.
+- Preserve translated controls, scoped `src/styles/comparison.css`, all-row default filters, scrollable accessible table, per-row sources and abort-on-input-change. Do not persist comparison inputs/results. Do not claim government certification or recommend brokers solely based on estimated cost.
+- Add comparison tests to `tests/unit/stage4-comparison.test.js`; preserve existing tests and smoke checks.

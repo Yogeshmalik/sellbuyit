@@ -6,6 +6,7 @@ import {
   TICK_SOURCE,
   taxReference,
 } from "../../server/rules/marketRules.js";
+import { supplemental } from "./comparisonTariffs.js";
 import { BROKERS } from "../../server/brokers/brokerRules.js";
 const market = MARKET_RULES[0];
 export const sourceGroups = [
@@ -72,10 +73,15 @@ export const sourceGroups = [
   {
     id: "brokers",
     label: "Broker tariffs",
-    links: Object.values(BROKERS).map((broker) => ({
-      ...broker.source,
-      effectiveFrom: broker.effectiveFrom,
-    })),
+    links: [
+      ...Object.values(BROKERS).flatMap((broker) => [
+        { ...broker.source, effectiveFrom: broker.effectiveFrom },
+        ...(broker.dpSource ? [broker.dpSource] : []),
+      ]),
+      ...Object.values(supplemental).flatMap((entry) => entry.sources),
+    ].filter(
+      (link, index, all) => all.findIndex((x) => x.url === link.url) === index,
+    ),
   },
   {
     id: "dp",

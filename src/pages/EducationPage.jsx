@@ -180,6 +180,15 @@ function Guide() {
         </div>
       </section>
       <section className="education-section">
+        <h2>{t("Compare brokers and exchanges")}</h2>
+        <p>
+          {t(
+            "Enter one hypothetical trade and see how its costs differ. Or check published account tariffs without entering trade details.",
+          )}
+        </p>
+        <Link to="/compare">{t("Compare")}</Link>
+      </section>
+      <section className="education-section">
         <h2>{t("Before relying on a result")}</h2>
         <p>
           {t(

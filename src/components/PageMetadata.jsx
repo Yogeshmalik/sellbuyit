@@ -11,6 +11,12 @@ const sale = {
   path: "/",
 };
 const pages = {
+  "/compare": {
+    title: "Compare brokers and exchanges | SellBuyIt",
+    description:
+      "Compare estimated Indian equity delivery trade costs and published broker tariffs.",
+    path: "/compare",
+  },
   "/how-it-works": {
     title: "How It Works | SellBuyIt",
     description:

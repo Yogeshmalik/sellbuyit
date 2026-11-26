@@ -1,7 +1,9 @@
 // Local translations. Financial values and API enums are never translated.
+import { comparisonMessages } from "./comparisonMessages.js";
 import { educationMessages } from "./educationMessages.js";
 export const messages = {
   ...educationMessages,
+  ...comparisonMessages,
   "Stock Sale": ["शेयर बिक्री", "Stock Sale"],
   "Target Profit": ["लक्ष्य मुनाफ़ा", "Target Profit"],
   "Maximum Buy": ["अधिकतम खरीद भाव", "Maximum Buy"],

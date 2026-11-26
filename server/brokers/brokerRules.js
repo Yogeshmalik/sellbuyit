@@ -67,7 +67,33 @@ export const BROKERS = {
     },
     dp: { kind: "flat", amount: "20", per: "isin-transaction" },
   },
+  fyers: {
+    id: "fyers",
+    name: "FYERS",
+    // Coverage starts on the review date, not a claim of tariff commencement.
+    effectiveFrom: "2026-11-27",
+    revision: "stage4-2026-11-27",
+    source: {
+      name: "FYERS charges list",
+      url: "https://fyers.in/charges-list",
+      lastVerified: "2026-11-27",
+    },
+    brokerage: {
+      kind: "percentage-capped-minimum",
+      rate: "0.003",
+      cap: "20",
+      minimum: "0",
+    },
+    dp: { kind: "flat", amount: "12.50", per: "scrip-day" },
+    dpSource: {
+      name: "FYERS daily DP fee",
+      url: "https://support.fyers.in/portal/en/kb/articles/how-are-dp-charges-levied-in-fyers",
+      lastVerified: "2026-11-27",
+    },
+  },
 };
+
+export const BROKER_IDS = Object.keys(BROKERS);
 
 export function brokerById(id, date) {
   const broker = Object.hasOwn(BROKERS, id) ? BROKERS[id] : undefined;

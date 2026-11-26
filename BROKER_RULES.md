@@ -1,6 +1,6 @@
 # Broker and exchange charge rules
 
-This calculator models standard resident retail **equity-delivery** charges for the four brokers currently supported. Broker rules are stored in `server/brokers/brokerRules.js`; exchange and statutory rules are stored in `server/rules/marketRules.js`.
+This calculator models standard resident retail **equity-delivery** charges for the five brokers currently supported. Broker rules are stored in `server/brokers/brokerRules.js`; exchange and statutory rules are stored in `server/rules/marketRules.js`.
 
 The figures below model standard pricing, reviewed 26 November 2026; see [Financial source register](docs/FINANCIAL_SOURCES.md) for verification limitations. GST is calculated separately at 18% on the applicable service/transaction charges. Where a broker-facing page still shows an older exchange/IPFT figure, the calculator uses the newer exchange rule. The final contract note remains the source of truth for an individual's account.
 
@@ -12,6 +12,10 @@ The figures below model standard pricing, reviewed 26 November 2026; see [Financ
 | **Groww**     | Lower of ₹20 or 0.1% per executed order, minimum ₹5, subject to the 2.5% delivery brokerage cap       | Per sell transaction. ₹20 male / ₹19.75 female for debit value of ₹100 or more; ₹3.50 / ₹3.25 below ₹100 because Groww waives its component |
 | **Upstox**    | ₹20 per executed order, subject to the applicable delivery brokerage cap                              | ₹20 per scrip per day, sell only                                                                                                            |
 | **Angel One** | Lower of ₹20 or 0.1% per executed order, minimum ₹5, subject to the applicable delivery brokerage cap | ₹20 per scrip/ISIN transaction, sell only                                                                                                   |
+
+| **FYERS** | Lower of ₹20 or 0.3% per executed delivery order | ₹12.50 before GST per scrip/day |
+
+FYERS coverage begins 2026-11-27 (review/coverage date, not a historical tariff start). [Pricing](https://fyers.in/charges-list), [DP aggregation](https://support.fyers.in/portal/en/kb/articles/how-are-dp-charges-levied-in-fyers). Existing broker rules remain unchanged.
 
 ### Order-count assumption
 
@@ -46,3 +50,7 @@ BSE uses scrip/group and, for some categories, exclusive/non-exclusive distincti
 - NSE cash-market transaction/IPFT circular effective 1 March 2026: https://nsearchives.nseindia.com/content/circulars/FA73061.pdf
 
 Standard broker tariff sources were reviewed on 2026-11-26; BSE retains its prior recorded verification date pending full review. Promotional plans, historical broker tariffs, settlement offsets, other account fees and contract-note adjustments are outside the estimate. Actual historical purchase expenses may be supplied by the user. See [financial sources](docs/FINANCIAL_SOURCES.md).
+
+## Stage 4 comparison
+
+The same engine calculates each supported broker/exchange alternative independently. Pricing references, annual trading-charge projections and transfer/AMC notes are separate from transaction-level income tax. See `src/content/comparisonTariffs.js` for scoped source links, review dates and unknown fees. Dhan is reference-only because published DP instruction aggregation and stamp rounding need separate modelling; 5paisa is reference-only pending a plan-specific tariff reconciliation. Other pricing plans are not enabled. No complete recertification of existing broker or statutory rates was performed for Stage 4.

@@ -1,4 +1,4 @@
-import { schemaForCalculation } from "../validation.js";
+import { comparisonSchema, schemaForCalculation } from "../validation.js";
 import {
   enrichSale,
   solvePrice,
@@ -6,7 +6,14 @@ import {
   solveMaximumBuyForReturn,
 } from "./engine.js";
 
-const calculations = new Set(["sale", "target-profit", "maximum-buy-price"]);
+import { compareTrade } from "./comparison.js";
+
+const calculations = new Set([
+  "compare",
+  "sale",
+  "target-profit",
+  "maximum-buy-price",
+]);
 const send = (res, status, error) =>
   res.status(status).json({ success: false, error });
 const safeMessage = (error) => {
@@ -49,7 +56,11 @@ export function handleCalculation(req, res, calculation) {
       code: "INVALID_REQUEST",
       message: "The request is too large.",
     });
-  const parsed = schemaForCalculation(calculation).safeParse(body ?? {});
+  const parsed = (
+    calculation === "compare"
+      ? comparisonSchema
+      : schemaForCalculation(calculation)
+  ).safeParse(body ?? {});
   if (!parsed.success)
     return send(res, 400, {
       code: "INVALID_REQUEST",
@@ -59,13 +70,15 @@ export function handleCalculation(req, res, calculation) {
   const data = parsed.data;
   try {
     const result =
-      calculation === "sale"
-        ? enrichSale(data)
-        : calculation === "maximum-buy-price"
-          ? solveMaximumBuyForReturn(data, data.targetPercent)
-          : data.targetType === "amount"
-            ? solvePrice(data, data.targetValue, "sell")
-            : solveTargetReturn(data, data.targetValue);
+      calculation === "compare"
+        ? compareTrade(data)
+        : calculation === "sale"
+          ? enrichSale(data)
+          : calculation === "maximum-buy-price"
+            ? solveMaximumBuyForReturn(data, data.targetPercent)
+            : data.targetType === "amount"
+              ? solvePrice(data, data.targetValue, "sell")
+              : solveTargetReturn(data, data.targetValue);
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     return send(res, 422, {
