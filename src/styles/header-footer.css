@@ -21,6 +21,7 @@ footer {
 }
 
 .topbar {
+  flex-shrink: 0;
   min-width: 0;
   position: sticky;
   top: 0;
@@ -32,6 +33,7 @@ footer {
   padding: 0 clamp(16px, 4vw, 64px);
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(11, 17, 24, 0.95);
+  -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
@@ -123,6 +125,7 @@ footer {
 }
 
 .site-footer {
+  flex-shrink: 0;
   min-width: 0;
   gap: 14px;
   align-items: stretch;

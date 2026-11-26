@@ -21,18 +21,12 @@
     scroll-behavior: auto;
   }
 }
-/* iOS zooms focused controls whose text is smaller than 16px.
-   Keep pinch-to-zoom available; do not disable viewport scaling. */
+/* Keep fields and their grid tracks within touch/tablet viewports.
+   The minimum input font size is defined in calculator-layout.css. */
 
 @media (max-width: 1024px), (any-pointer: coarse) {
   .field {
     min-width: 0;
-  }
-  .field input,
-  .field select {
-    font-size: 16px;
-    min-width: 0;
-    max-width: 100%;
   }
   .form-grid,
   .advanced-grid,
