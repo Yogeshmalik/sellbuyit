@@ -1,3 +1,6 @@
+import ReportActions from "../reports/ReportActions.jsx";
+import ScenarioRestore from "../reports/ScenarioRestore.jsx";
+import { displayValue } from "../reports/reportModel.js";
 import { useLanguage } from "../locales/Language.jsx";
 import { useEffect, useRef, useState } from "react";
 import { initial } from "../utils/initialValues.js";
@@ -18,12 +21,13 @@ import {
 } from "../utils/calculatorHelpers.js";
 
 function Calculator({ kind = "sale" }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [savedDraft] = useState(readSavedInputs);
   const [values, setValues] = useState(() => ({ ...initial, ...savedDraft }));
   const [rememberInputs, setRememberInputs] = useState(savedDraft !== null);
   const [storageError, setStorageError] = useState("");
   const [data, setData] = useState(null);
+  const [submitted, setSubmitted] = useState(null);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -119,6 +123,38 @@ function Calculator({ kind = "sale" }) {
       setStorageError(
         saveInputs(undo.values) ? "" : "Could not save changes on this device.",
       );
+  };
+
+  const restoreScenario = (inputs, { shared } = {}) => {
+    // Never persist imported financial data implicitly, even with a previous opt-in.
+    if (rememberInputs && !forgetInputs())
+      throw new Error("Could not clear saved inputs.");
+    setRememberInputs(false);
+    setStorageError("");
+    setUndo({ values, targetType, targetValue, advanced });
+    invalidate();
+    setError("");
+    setFieldErrors({});
+    const {
+      targetType: importedType,
+      targetValue: importedTarget,
+      targetPercent,
+      ...trade
+    } = inputs;
+    const next = {
+      ...initial,
+      quantity: "",
+      shortQuantity: "",
+      longQuantity: "",
+      buyPrice: "",
+      sellPrice: "",
+      ...(shared ? { transactionDate: "" } : {}),
+      ...trade,
+    };
+    setValues(next);
+    setTargetType(importedType || "percentage");
+    setTargetValue(importedTarget ?? targetPercent ?? "");
+    setAdvanced(true);
   };
 
   const toggleRememberInputs = (event) => {
@@ -225,6 +261,7 @@ function Calculator({ kind = "sale" }) {
         );
       }
 
+      setSubmitted(body);
       setData(payload.data);
     } catch (err) {
       if (pending.current === controller && !controller.signal.aborted)
@@ -244,6 +281,7 @@ function Calculator({ kind = "sale" }) {
         <h1>{titles[kind][0]}</h1>
         <p>{titles[kind][1]}</p>
       </header>
+      <ScenarioRestore kind={kind} onApply={restoreScenario} />
       <div className="workspace">
         <form className="panel" onSubmit={submit} noValidate>
           <h2>{kind === "sale" ? t("Trade details") : t("Required inputs")}</h2>
@@ -407,6 +445,52 @@ function Calculator({ kind = "sale" }) {
         </form>
         <Results data={data} kind={kind} />
       </div>
+      {data && submitted && (
+        <ReportActions
+          key={`${kind}-${language}`}
+          kind={kind}
+          scenarioKind={kind}
+          inputs={submitted}
+          data={data}
+          metrics={[
+            ...(data.price != null
+              ? [
+                  [
+                    kind === "target"
+                      ? "Estimated target selling price"
+                      : "Estimated upper buying price",
+                    displayValue("price", data.price),
+                  ],
+                ]
+              : []),
+            [
+              "Total acquisition cost",
+              displayValue(
+                "acquisitionCost",
+                (data.calculation || data).values.acquisitionCost,
+              ),
+            ],
+            [
+              "Net profit / loss",
+              displayValue(
+                "netProfit",
+                (data.calculation || data).result.netProfit,
+              ),
+            ],
+            [
+              "Total estimated tax",
+              displayValue("totalTax", (data.calculation || data).tax.totalTax),
+            ],
+            [
+              "Return",
+              displayValue(
+                "returnPercentage",
+                (data.calculation || data).result.returnPercentage,
+              ),
+            ],
+          ]}
+        />
+      )}
       <PageGuide kind={kind} />
       <QuickCalculator />
     </main>

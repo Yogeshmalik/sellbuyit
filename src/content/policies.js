@@ -22,6 +22,18 @@ export const privacy = [
   ],
   [
     [
+      "Reports and shared links",
+      "रिपोर्ट और शेयर लिंक",
+      "Reports aur shared links",
+    ],
+    [
+      "PDF print sheets, CSV, images and scenario JSON files are created in your browser without another API request. Full reports and scenario files can contain private financial and tax inputs. Downloaded files remain on your device until you delete them. Shared scenario links are readable, not encrypted, and may remain in browser history. They exclude dates, targets and tax details; no financial figures are shared by default. Imported scenarios are reviewed before applying and are recalculated only when you submit.",
+      "PDF प्रिंट शीट, CSV, तस्वीर और परिदृश्य JSON फ़ाइल ब्राउज़र में बिना नए API अनुरोध के बनते हैं। पूरी रिपोर्ट और परिदृश्य फ़ाइल में निजी वित्तीय और टैक्स जानकारी हो सकती है। डाउनलोड की फ़ाइल हटाने तक डिवाइस पर रहती है। साझा लिंक पढ़े जा सकते हैं, एन्क्रिप्ट नहीं होते और हिस्ट्री में रह सकते हैं। इनमें तारीख, लक्ष्य और टैक्स विवरण नहीं होते; अपने आप कोई वित्तीय रकम शेयर नहीं होती। आयातित परिदृश्य लागू करने से पहले जाँचे जाते हैं और गणना तभी होती है जब आप सबमिट करें।",
+      "PDF print sheets, CSV, images aur scenario JSON browser mein bina naye API request ke bante hain. Full reports aur scenario files mein private financial aur tax inputs ho sakte hain. Downloaded files delete karne tak device par rehti hain. Shared links readable hain, encrypted nahi, aur history mein reh sakte hain. Dates, targets aur tax details excluded hain; default mein koi financial figure share nahi hota. Imported scenario apply karne se pehle review hota hai aur calculation submit karne par hi hoti hai.",
+    ],
+  ],
+  [
+    [
       "Hosting and retention",
       "होस्टिंग और डेटा रखने की अवधि",
       "Hosting aur retention",

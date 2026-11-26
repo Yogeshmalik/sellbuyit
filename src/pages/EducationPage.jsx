@@ -1,3 +1,4 @@
+import ReportActions from "../reports/ReportActions.jsx";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../locales/Language.jsx";
@@ -139,6 +140,58 @@ function Guide() {
               </tbody>
             </table>
           </div>
+        )}
+        {visibleCharges.length > 0 && (
+          <ReportActions
+            key={`${language}-${chargeQuery}`}
+            kind="guide"
+            extraSections={[
+              {
+                title: t("Understand each charge"),
+                headers: [
+                  "Charge",
+                  "Who receives it",
+                  "When it applies",
+                  "What it means",
+                  "Source",
+                ],
+                rows: visibleCharges.map((row) => [
+                  ...row.slice(0, 4).map(l),
+                  `https://sellbuyit.vercel.app${sourcePath(row[4])}`,
+                ]),
+              },
+              {
+                title: t("Sources & Rules"),
+                headers: [
+                  "Source",
+                  "Source URL",
+                  "Last reviewed",
+                  "Configured from",
+                ],
+                rows: sourceGroups
+                  .filter((g) => visibleCharges.some((row) => row[4] === g.id))
+                  .flatMap((g) =>
+                    g.links.map((s) => [
+                      s.name,
+                      s.url,
+                      s.lastVerified ?? s.reviewed ?? "-",
+                      s.effectiveFrom ?? "-",
+                    ]),
+                  ),
+              },
+              {
+                title: t("Report filters"),
+                headers: ["Item", "Value"],
+                rows: [
+                  [t("Search charges"), chargeQuery || "-"],
+                  [
+                    t("Charges found"),
+                    `${visibleCharges.length} / ${charges.length}`,
+                  ],
+                ],
+              },
+            ]}
+          />
         )}
       </section>
       <section className="education-section">

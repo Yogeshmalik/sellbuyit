@@ -1,3 +1,5 @@
+import ReportActions from "../reports/ReportActions.jsx";
+import ScenarioRestore from "../reports/ScenarioRestore.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../locales/Language.jsx";
@@ -125,7 +127,7 @@ function Details({ row }) {
   );
 }
 export default function ComparisonPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [view, setView] = useState("trade"),
     [draft, setDraft] = useState(fresh),
     [report, setReport] = useState(null),
@@ -136,6 +138,7 @@ export default function ComparisonPage() {
     [query, setQuery] = useState(""),
     [sort, setSort] = useState("broker"),
     [coverage, setCoverage] = useState("all");
+  const [submitted, setSubmitted] = useState(null);
   const pending = useRef(null);
   useEffect(
     () => () => {
@@ -179,15 +182,16 @@ export default function ComparisonPage() {
       longQuantity:
         values.holdingType === "mixed" ? values.longQuantity : undefined,
     };
+    const payload = {
+      trade,
+      bseCategory: bseCategory || undefined,
+      tradesPerYear,
+    };
     try {
       const res = await fetch("/api/calculations/compare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          trade,
-          bseCategory: bseCategory || undefined,
-          tradesPerYear,
-        }),
+        body: JSON.stringify(payload),
         signal: controller.signal,
       });
       const body = await res.json();
@@ -196,6 +200,7 @@ export default function ComparisonPage() {
         setError(body.error?.message || "Could not compare this trade.");
         return;
       }
+      setSubmitted(payload);
       setReport(body.data);
     } catch (err) {
       if (pending.current === controller && !controller.signal.aborted)
@@ -251,6 +256,18 @@ export default function ComparisonPage() {
       ? Number(sortValue(b, sort)) - Number(sortValue(a, sort))
       : Number(sortValue(a, sort)) - Number(sortValue(b, sort));
   });
+  const restoreScenario = (inputs) => {
+    invalidate();
+    const { trade, bseCategory, tradesPerYear } = inputs;
+    setDraft({
+      ...fresh(),
+      ...trade,
+      bseCategory: bseCategory ?? "",
+      tradesPerYear: tradesPerYear ?? "12",
+    });
+    setView("trade");
+    resetFilters();
+  };
   const resetFilters = () => {
     setBroker("all");
     setExchange("all");
@@ -297,6 +314,9 @@ export default function ComparisonPage() {
           {t("Compare pricing")}
         </button>
       </div>
+      {view === "trade" && (
+        <ScenarioRestore kind="comparison" onApply={restoreScenario} />
+      )}
       {view === "trade" && (
         <section className="panel comparison-panel">
           <h2>{t("Trade details")}</h2>
@@ -763,6 +783,149 @@ export default function ComparisonPage() {
             </>
           )}
         </section>
+      )}
+      {view === "trade" && report && submitted && rows.length > 0 && (
+        <ReportActions
+          key={JSON.stringify([
+            language,
+            view,
+            broker,
+            exchange,
+            query,
+            sort,
+            coverage,
+          ])}
+          kind="comparison"
+          scenarioKind="comparison"
+          inputs={submitted}
+          data={{ ...report, rows }}
+          metrics={rows
+            .filter((r) => !r.unavailable)
+            .map((r) => [
+              `${nameFor(r.broker)} / ${r.exchange} - ${t("Net profit / loss")}`,
+              rupees(r.calculation.result.netProfit),
+            ])}
+          extraSections={[
+            {
+              title: t("Report filters"),
+              headers: ["Item", "Value"],
+              rows: [
+                [t("Broker"), broker],
+                [t("Exchange"), exchange],
+                [t("Search"), query || "-"],
+                [t("Sort by"), t(sort)],
+                [
+                  t("Matching combinations"),
+                  `${rows.length} / ${report.rows.length}`,
+                ],
+              ],
+            },
+          ]}
+        />
+      )}
+      {view === "tariffs" && prices.length > 0 && (
+        <ReportActions
+          key={JSON.stringify([
+            language,
+            view,
+            broker,
+            exchange,
+            query,
+            sort,
+            coverage,
+          ])}
+          kind="tariffs"
+          extraSections={[
+            {
+              title: t("Published pricing reference"),
+              headers: [
+                "Broker / Exchange",
+                "Coverage",
+                "Brokerage per order (before GST)",
+                "DP charges (before GST)",
+                "Exchange charges",
+              ],
+              rows: prices.map(({ b, exchange: ex }) => [
+                `${b.name} / ${ex}`,
+                t(
+                  b.referenceOnly
+                    ? "Reference only"
+                    : "Calculated standard plan",
+                ) + (b.effectiveFrom ? ` · ${b.effectiveFrom}` : ""),
+                brokerageLabel(b, t),
+                dpLabel(b, t),
+                ex === "NSE"
+                  ? `${rate(market.exchanges.NSE.transactionRate)} + IPFT ${rate(market.exchanges.NSE.ipftRate)}`
+                  : BSE_CATEGORIES.map(([, label]) => t(label)).join(" · "),
+              ]),
+            },
+            {
+              title: t("Account and fund-transfer charges"),
+              headers: [
+                "Broker / Exchange",
+                "AMC",
+                "Bank to broker",
+                "Broker to bank",
+                "Other services / conditions",
+              ],
+              rows: prices.map(({ b, exchange: ex }) => [
+                `${b.name} / ${ex}`,
+                ...["amc", "deposit", "withdraw", "service"].map((k) =>
+                  t(supplemental[b.id][k] ?? "Not verified - check broker"),
+                ),
+              ]),
+            },
+            {
+              title: t("Common statutory charges"),
+              headers: ["Item", "Value"],
+              rows: [
+                ["STT (each side)", rate(market.sttRate)],
+                ["Stamp duty (buy only)", rate(market.stampDutyRate)],
+                ["SEBI turnover fee (each side)", rate(market.sebiRate)],
+                ["GST on applicable services", rate(market.gstRate)],
+              ].map(([k, v]) => [t(k), v]),
+            },
+            {
+              title: t("Sources & Rules"),
+              headers: ["Source", "Source URL", "Last reviewed"],
+              rows: [
+                market.source,
+                {
+                  name: "NSE",
+                  url: market.exchanges.NSE.sourceUrl,
+                  lastVerified: market.lastVerified,
+                },
+                {
+                  name: "BSE",
+                  url: market.exchanges.BSE.sourceUrl,
+                  lastVerified: market.exchanges.BSE.lastVerified,
+                },
+                ...prices.flatMap(({ b }) => [
+                  b.source,
+                  b.dpSource,
+                  ...supplemental[b.id].sources,
+                ]),
+              ]
+                .filter(Boolean)
+                .filter((s, i, a) => a.findIndex((x) => x.url === s.url) === i)
+                .map((s) => [s.name, s.url, s.lastVerified ?? "-"]),
+            },
+            {
+              title: t("Report filters"),
+              headers: ["Item", "Value"],
+              rows: [
+                [t("Broker"), broker],
+                [t("Exchange"), exchange],
+                [t("Coverage"), coverage],
+                [t("Search"), query || "-"],
+                [
+                  t("Matching combinations"),
+                  `${prices.length} / ${allBrokers.length * 2}`,
+                ],
+              ],
+            },
+          ]}
+        />
       )}
       <p className="comparison-notice">
         {t(

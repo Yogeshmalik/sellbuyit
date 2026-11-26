@@ -1,3 +1,6 @@
+import ReportActions from "../reports/ReportActions.jsx";
+import ScenarioRestore from "../reports/ScenarioRestore.jsx";
+import { displayValue } from "../reports/reportModel.js";
 import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Field } from "../components/FormField.jsx";
@@ -496,7 +499,7 @@ function TaxContext({
   );
 }
 export default function PlanningPage({ initialMode = "fifo" }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [mode, setMode] = useState(initialMode),
     [draft, setDraft] = useState(fresh),
     [lots, setLots] = useState(() => [blankLot(1)]),
@@ -505,6 +508,7 @@ export default function PlanningPage({ initialMode = "fifo" }) {
     [report, setReport] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
   const active = useRef(null),
     nextId = useRef(2);
   useEffect(() => () => active.current?.abort(), []);
@@ -540,6 +544,26 @@ export default function PlanningPage({ initialMode = "fifo" }) {
     if (isFuture) setFutureContext(value);
     else setContext(value);
   };
+  function restoreScenario(inputs) {
+    invalidate();
+    const {
+      mode: nextMode,
+      lots: nextLots,
+      context: tax,
+      futureContext: futureTax,
+      prices,
+      ...fields
+    } = inputs;
+    setMode(nextMode);
+    setDraft({ ...fresh(), ...fields, prices: prices?.join(", ") ?? "" });
+    setLots(
+      nextLots.length
+        ? nextLots.map((l) => ({ ...blankLot(nextId.current++), ...l }))
+        : [blankLot(nextId.current++)],
+    );
+    setContext({ ...emptyContext(), ...tax });
+    setFutureContext({ ...emptyContext(), ...futureTax });
+  }
   function reset() {
     invalidate();
     setDraft(fresh());
@@ -639,7 +663,10 @@ export default function PlanningPage({ initialMode = "fifo" }) {
         throw new Error(
           body.error?.message || "The calculation could not be completed.",
         );
-      if (active.current === request) setReport(body.data);
+      if (active.current === request) {
+        setSubmitted(payload);
+        setReport(body.data);
+      }
     } catch (err) {
       if (active.current === request && err.name !== "AbortError")
         setError(friendlyNetworkError(err));
@@ -661,6 +688,7 @@ export default function PlanningPage({ initialMode = "fifo" }) {
           )}
         </p>
       </header>
+      <ScenarioRestore kind="planning" onApply={restoreScenario} />
       <section className="panel planning-panel">
         <form onSubmit={submit}>
           <Field label={t("Choose a planning tool")}>
@@ -978,7 +1006,67 @@ export default function PlanningPage({ initialMode = "fifo" }) {
         )}
         <p role="status">{loading ? t("Calculating…") : ""}</p>
       </section>
-      {report && <Report report={report} />}
+      {report && <Report report={report} />}{" "}
+      {report && submitted && (
+        <ReportActions
+          key={`${mode}-${language}`}
+          kind={report.mode}
+          scenarioKind="planning"
+          inputs={submitted}
+          data={report}
+          metrics={[
+            ...(report.current?.calculation
+              ? [
+                  [
+                    "Net profit / loss",
+                    displayValue(
+                      "netProfit",
+                      report.current.calculation.result.netProfit,
+                    ),
+                  ],
+                ]
+              : []),
+            ...(report.future?.calculation
+              ? [
+                  [
+                    "Future net profit / loss",
+                    displayValue(
+                      "netProfit",
+                      report.future.calculation.result.netProfit,
+                    ),
+                  ],
+                ]
+              : []),
+            ...(report.equivalent?.price != null
+              ? [
+                  [
+                    "Equivalent future selling price",
+                    displayValue("price", report.equivalent.price),
+                  ],
+                ]
+              : []),
+            ...(report.found?.candidate != null
+              ? [["Required sale quantity", String(report.found.candidate)]]
+              : []),
+            ...(report.tax?.totalTax != null
+              ? [
+                  [
+                    "Estimated income tax",
+                    displayValue("totalTax", report.tax.totalTax),
+                  ],
+                ]
+              : []),
+            ...(report.averageCost != null
+              ? [
+                  [
+                    "Average cost per share",
+                    displayValue("averageCost", report.averageCost),
+                  ],
+                ]
+              : []),
+          ]}
+        />
+      )}
       <p className="planning-notice">
         {t(
           "Independent estimates, not a broker recommendation. Income tax is a separate reserve, not normally withheld on a resident equity sale.",

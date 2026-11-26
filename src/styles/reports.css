@@ -1,0 +1,228 @@
+/* Screen actions and local print sheet. Never change application styles outside this feature. */
+.report-actions,
+.scenario-restore {
+  margin: 1rem 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.report-actions-body {
+  margin-top: 0.7rem;
+  padding: clamp(0.7rem, 2vw, 1.1rem);
+  border: 1px solid var(--line, #334155);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.report-actions-body h3,
+.report-actions-body p,
+.scenario-restore p {
+  margin: 0;
+}
+.report-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.report-ready {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.report-actions-body fieldset {
+  margin: 0;
+  border: 1px solid var(--line, #334155);
+  border-radius: 9px;
+  min-width: 0;
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.65rem;
+}
+.report-actions-body legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+.report-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+.report-check input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 3px;
+  accent-color: #13d18a;
+}
+.report-actions-body input[type="text"],
+.report-actions-body input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 18px;
+}
+.report-actions-body input[type="file"] {
+  height: auto;
+}
+.report-card-image {
+  display: block;
+  max-width: min(100%, 320px);
+  height: auto;
+  border-radius: 8px;
+}
+.scenario-restore > button {
+  margin-right: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.scenario-preview {
+  max-height: 22rem;
+  overflow: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scenario-preview h4 {
+  margin: 0.5rem 0;
+}
+.scenario-preview dl {
+  margin: 0;
+}
+.scenario-preview dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line, #334155);
+}
+.scenario-preview dd {
+  margin: 0;
+  text-align: right;
+}
+.sbi-report-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html.sbi-printing,
+  body.sbi-printing {
+    background: #fff !important;
+    color: #111827 !important;
+    display: block !important;
+    min-height: 0 !important;
+  }
+  body.sbi-printing > #root {
+    display: none !important;
+  }
+  body.sbi-printing > .sbi-report-sheet {
+    display: block !important;
+    background: white !important;
+    color: #111827 !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font:
+      10pt/1.45 system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Noto Sans Devanagari",
+      sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    overflow: visible !important;
+  }
+  .sbi-report-sheet header {
+    border-bottom: 2px solid #15803d;
+    margin-bottom: 10pt;
+    padding-bottom: 8pt;
+    position: static;
+  }
+  .sbi-report-sheet .report-brand {
+    font-size: 23pt;
+    color: #111827;
+    letter-spacing: -0.6pt;
+  }
+  .sbi-report-sheet .report-brand span {
+    color: #15803d;
+  }
+  .sbi-report-sheet h1 {
+    font-size: 18pt;
+    margin: 5pt 0;
+    color: #111827;
+  }
+  .sbi-report-sheet h2 {
+    font-size: 12pt;
+    margin: 14pt 0 5pt;
+    color: #1d4ed8;
+    break-after: avoid;
+    page-break-after: avoid;
+    overflow-wrap: anywhere;
+  }
+  .sbi-report-sheet p {
+    margin: 4pt 0;
+    color: #334155;
+  }
+  .sbi-report-sheet .report-notice {
+    font-size: 9pt;
+  }
+  .sbi-report-sheet table {
+    display: table !important;
+    overflow: visible !important;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 0 0 6pt;
+    color: #111827;
+    font-size: 9pt;
+  }
+  .sbi-report-sheet table thead {
+    display: table-header-group;
+  }
+  .sbi-report-sheet table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .sbi-report-sheet table th,
+  .sbi-report-sheet table td {
+    position: static !important;
+    background: #fff;
+    color: #111827;
+    padding: 4pt;
+    border: 1px solid #d1d5db;
+    text-align: left;
+    vertical-align: top;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .sbi-report-sheet table thead th {
+    background: #eaf3f0;
+    color: #14532d;
+    font-weight: 700;
+  }
+  .sbi-report-sheet table td.report-source,
+  .sbi-report-sheet a.report-source {
+    color: #1d4ed8;
+  }
+  .sbi-report-sheet table td.report-positive {
+    color: #15803d;
+    font-weight: 700;
+  }
+  .sbi-report-sheet table td.report-negative {
+    color: #b91c1c;
+  }
+  .sbi-report-sheet footer {
+    color: #475569;
+    border-top: 1px solid #d1d5db;
+    margin-top: 10pt;
+    padding-top: 6pt;
+    font-size: 8pt;
+    position: static;
+  }
+}

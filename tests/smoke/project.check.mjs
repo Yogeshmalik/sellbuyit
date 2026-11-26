@@ -529,3 +529,236 @@ test("Stage 5 restores right-aligned desktop nav without overriding the mobile m
     /max-width: 1024px[\s\S]*\.topbar__nav\.is-open/,
   );
 });
+
+test("Stage 6 report preserves server amounts, line-item sources, dates and separated service fees", async () => {
+  const { makeReport, reportTime, reportFilename, reportCsv } =
+    await import("../../src/reports/reportModel.js");
+  const time = new Date("2026-11-26T20:00:00Z");
+  const source = {
+    name: "Official fixture source",
+    url: "https://example.com/source",
+    lastVerified: "2026-11-26",
+  };
+  const data = {
+    transaction: {
+      ruleSet: "example-rule",
+      ruleRevision: "example-revision",
+      sources: [source],
+      warnings: ["Fixture assumption"],
+    },
+    values: { acquisitionCost: "10000.01" },
+    charges: {
+      buyTotal: "10.01",
+      sellTotal: "20.03",
+      total: "30.04",
+      items: [
+        {
+          name: "STT - sell",
+          side: "sell",
+          base: "12000.12",
+          rate: "0.001",
+          amount: "12.00",
+          source,
+          reason: "Fixture reason",
+          rounding: "Nearest rupee",
+        },
+      ],
+    },
+    tax: { totalTax: "400.05" },
+    result: {
+      netProfit: "1570.07",
+      brokerProceeds: "11970.08",
+      afterTaxProceeds: "11570.03",
+    },
+  };
+  const before = JSON.stringify(data);
+  const r = makeReport({
+    kind: "sale",
+    inputs: { broker: "zerodha", quantity: "100" },
+    data,
+    date: time,
+  });
+  const csv = reportCsv(r);
+  assert.equal(JSON.stringify(data), before);
+  assert.equal(reportTime(time).stamp, "2026-11-27_01-30-00-IST");
+  assert.equal(
+    reportFilename("sale", r.time, "pdf"),
+    "SellBuyIt-Stock-Sale-2026-11-27_01-30-00-IST.pdf",
+  );
+  for (const value of [
+    "₹1570.07",
+    "₹11970.08",
+    "₹400.05",
+    "₹12.00",
+    "2026-11-26",
+    "example-revision",
+    source.url,
+    "Fixture assumption",
+    "Government",
+    "Separate account and fund-transfer costs (not included)",
+  ])
+    assert.ok(csv.includes(value), value);
+  assert.equal(
+    makeReport({
+      kind: "sale",
+      data: { ...data, result: { netProfit: "-0.01" } },
+    })
+      .sections.flatMap((s) => s.rows)
+      .some((row) => row.includes("-₹0.01")),
+    true,
+  );
+});
+test("Stage 6 CSV neutralizes spreadsheet formulas and safely quotes Unicode and delimiters", async () => {
+  const { csvCell } = await import("../../src/reports/reportModel.js");
+  for (const value of [
+    "=SUM(1,2)",
+    " +1+2",
+    "@SUM(1,2)",
+    "-1+2",
+    "\t=1",
+    "＝1+2",
+  ])
+    assert.ok(csvCell(value).startsWith("\"'"));
+  assert.equal(csvCell("-123.45"), '"-123.45"');
+  assert.equal(csvCell('हिन्दी, "test"'), '"हिन्दी, ""test"""');
+});
+test("Stage 6 scenarios round-trip locally and shared links exclude private and inactive inputs", async () => {
+  const { makeScenario, parseScenario, scenarioUrl, parseScenarioFragment } =
+    await import("../../src/reports/scenario.js");
+  const { reportTime } = await import("../../src/reports/reportModel.js");
+  const inputs = {
+    broker: "zerodha",
+    exchange: "NSE",
+    holdingType: "short",
+    quantity: "97",
+    shortQuantity: "40",
+    buyPrice: "281.80",
+    sellPrice: "290",
+    transactionDate: "2026-11-26",
+    purchaseDate: "2025-10-01",
+    annualTaxableIncome: "1000000",
+    ltcgUsed: "20000",
+    actualBuyCharges: "25",
+    targetValue: "500",
+    eligibleShortLoss: "10",
+    dpCategory: "female",
+  };
+  const scenario = makeScenario("sale", inputs, reportTime(), {
+    transaction: { ruleSet: "fixture", ruleRevision: "fixture-v1" },
+  });
+  assert.equal(scenario.previousRules[0].ruleRevision, "fixture-v1");
+  assert.equal(
+    parseScenario(JSON.stringify(scenario), "sale").annualTaxableIncome,
+    "1000000",
+  );
+  const link = scenarioUrl("https://sellbuyit.vercel.app", "sale", inputs);
+  const loaded = parseScenarioFragment(new URL(link).hash, "sale");
+  assert.equal(loaded.buyPrice, "281.80");
+  for (const field of [
+    "annualTaxableIncome",
+    "ltcgUsed",
+    "transactionDate",
+    "purchaseDate",
+    "actualBuyCharges",
+    "eligibleShortLoss",
+    "targetValue",
+    "dpCategory",
+    "shortQuantity",
+  ])
+    assert.ok(!Object.hasOwn(loaded, field));
+  assert.throws(() => parseScenario(JSON.stringify(scenario), "maximum"));
+  assert.throws(() => parseScenarioFragment("#scenario=%", "sale"));
+  assert.throws(() => parseScenario("x".repeat(100001), "sale"));
+  assert.throws(() =>
+    parseScenarioFragment("#scenario=" + "x".repeat(4001), "sale"),
+  );
+  const poison = JSON.parse(
+    '{"format":"SellBuyIt scenario","version":1,"kind":"sale","inputs":{"quantity":"100","__proto__":{"polluted":true},"result":{"netProfit":"999"}}}',
+  );
+  const clean = parseScenario(JSON.stringify(poison), "sale");
+  assert.deepEqual(clean, { quantity: "100" });
+  assert.equal({}.polluted, undefined);
+});
+test("Stage 6 planning scenario limits and FIFO report retain allocation detail", async () => {
+  const { makeScenario, parseScenario } =
+    await import("../../src/reports/scenario.js");
+  const { makeReport, reportTime, reportCsv } =
+    await import("../../src/reports/reportModel.js");
+  const lot = {
+    acquisitionDate: "2025-01-10",
+    creditDate: "2025-01-13",
+    quantity: "40",
+    buyValue: "4000",
+    buyCharges: "10",
+    deductibleBuyCharges: "5",
+  };
+  const input = {
+    mode: "wait",
+    lots: [lot],
+    context: { ltcgUsed: "0" },
+    futureContext: { ltcgUsed: "1000" },
+    futureDate: "2026-12-01",
+    futurePrice: "120",
+    quantity: "20",
+  };
+  const saved = makeScenario("planning", input, reportTime());
+  assert.deepEqual(parseScenario(JSON.stringify(saved), "planning"), input);
+  assert.throws(() =>
+    makeScenario(
+      "planning",
+      { ...input, lots: Array(31).fill(lot) },
+      reportTime(),
+    ),
+  );
+  assert.throws(() =>
+    makeScenario(
+      "planning",
+      { ...input, lots: [{ ...lot, acquisitionDate: "2026-02-30" }] },
+      reportTime(),
+    ),
+  );
+  const csv = reportCsv(
+    makeReport({
+      kind: "wait",
+      data: {
+        current: {
+          allocation: [
+            {
+              ...lot,
+              index: 0,
+              sold: 20,
+              remaining: 20,
+              saleValue: "2400.00",
+              sellDeductible: "2.01",
+              capitalGain: "391.99",
+            },
+          ],
+        },
+      },
+    }),
+  );
+  for (const amount of ["₹2400.00", "₹2.01", "₹391.99"])
+    assert.ok(csv.includes(amount));
+});
+test("Stage 6 export controls preserve privacy and are scoped to report printing", () => {
+  const actions = read("src/reports/ReportActions.jsx"),
+    restore = read("src/reports/ScenarioRestore.jsx"),
+    style = read("src/styles/reports.css");
+  assert.match(actions, /\[selected,setSelected\]=useState\(\[\]\)/);
+  assert.match(actions, /\[includeInputs,setIncludeInputs\]=useState\(false\)/);
+  assert.match(actions, /globalThis\.print\(\)/);
+  assert.match(style, /body\.sbi-printing > #root/);
+  assert.match(style, /font-size:18px/);
+  assert.doesNotMatch(
+    actions + restore,
+    /fetch\(|localStorage|dangerouslySetInnerHTML/,
+  );
+  assert.match(restore, /onApply\(candidate\.inputs/);
+  for (const page of [
+    "CalculatorPage",
+    "PlanningPage",
+    "ComparisonPage",
+    "EducationPage",
+  ])
+    assert.match(read(`src/pages/${page}.jsx`), /<ReportActions/);
+});
