@@ -39,10 +39,39 @@
       name="twitter:image"
       content="https://sellbuyit.vercel.app/icons/app-512.png"
     />
+    <link rel="stylesheet" href="/src/styles/page-loader.css" />
     <title>Stock Sale Calculator | SellBuyIt</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main
+        class="page-loading page-loading--startup"
+        aria-label="Loading SellBuyIt"
+      >
+        <div class="page-loader" role="status">
+          <img
+            src="/sellbuyit-mark.svg"
+            alt=""
+            width="56"
+            height="56"
+            class="page-loader__mark"
+          />
+          <span class="page-loader__name" aria-hidden="true"
+            >Sell<span>Buy</span>It</span
+          >
+          <span class="page-loader__track" aria-hidden="true"></span>
+          <span class="page-loader__message">Loading SellBuyIt…</span>
+        </div>
+      </main>
+    </div>
+    <noscript>
+      <style>
+        .page-loading--startup {
+          display: none !important;
+        }
+      </style>
+      <p>Enable JavaScript to use SellBuyIt.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -66,8 +66,7 @@
   }
 }
 
-.trade-insights-loading,
-.page-loading {
+.trade-insights-loading {
   color: #9ca3af;
   padding: 18px;
 }

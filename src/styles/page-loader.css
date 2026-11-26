@@ -1,0 +1,89 @@
+/* Shared by the initial HTML and the React Suspense fallback. */
+body {
+  margin: 0;
+  background: #0b0f14;
+  color: #f3f4f6;
+}
+main.page-loading {
+  display: grid;
+  place-items: center;
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 32px 16px;
+  min-height: 240px;
+}
+main.page-loading--startup {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0b0f14;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.page-loader {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: #f3f7f9;
+  text-align: center;
+}
+.page-loader__mark {
+  display: block;
+  object-fit: contain;
+  animation: loader-breathe 1.8s ease-in-out infinite;
+}
+.page-loader__name {
+  font-size: 1.55rem;
+  font-weight: 850;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+.page-loader__name > span {
+  color: #13d18a;
+}
+.page-loader__track {
+  display: block;
+  width: 104px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #26313d;
+}
+.page-loader__track::after {
+  display: block;
+  content: "";
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: #13d18a;
+  animation: loader-travel 1.5s ease-in-out infinite;
+}
+.page-loader__message {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+@keyframes loader-breathe {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes loader-travel {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader__mark,
+  .page-loader__track::after {
+    animation: none;
+  }
+  .page-loader__track::after {
+    width: 100%;
+  }
+}

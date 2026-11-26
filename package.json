@@ -10,11 +10,12 @@
     "dev:server": "node --watch server/index.js",
     "start": "node server/index.js",
     "build": "vite build",
-    "test": "vitest run",
+    "test": "npm run test:smoke && vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js"
+    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js",
+    "test:smoke": "node --test tests/smoke/project.check.mjs"
   },
   "keywords": [],
   "dependencies": {

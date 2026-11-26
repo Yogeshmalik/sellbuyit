@@ -6,7 +6,7 @@ export default [
   { ignores: ["dist", "node_modules", "coverage"] },
   js.configs.recommended,
   {
-    files: ["src/**/*.{js,jsx}"],
+    files: ["src/**/*.{js,jsx}", "tests/**/*.jsx"],
     languageOptions: {
       globals: { document: "readonly", fetch: "readonly" },
       parserOptions: {

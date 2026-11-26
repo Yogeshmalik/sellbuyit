@@ -1,3 +1,4 @@
+// From the project root: npm test (all checks) or npm run test:watch (Vitest).
 import { describe, expect, it } from "vitest";
 import {
   enrichSale,

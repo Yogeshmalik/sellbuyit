@@ -57,3 +57,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* iOS Safari may magnify small controls when focused. Use an explicit
+   size above its usual 16px threshold before focus, including iPad desktop
+   mode. Keep manual zoom available and allow native keyboard scrolling. */
+@media (max-width: 1024px), (any-pointer: coarse) {
+  .field input,
+  .field select,
+  .field textarea,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 17px;
+    scroll-margin-top: 90px;
+  }
+  .panel,
+  .form-grid,
+  .advanced,
+  .advanced-grid,
+  .target-settings {
+    min-width: 0;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 17px;
+  }
+}

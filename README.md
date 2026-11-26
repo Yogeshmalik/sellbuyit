@@ -1,32 +1,104 @@
-# Equity Ledger
+<div align="center">
+  <a href="https://sellbuyit.vercel.app/">
+    <img src="public/sellbuyit-mark.svg" alt="SellBuyIt logo" width="84" height="84" />
+  </a>
+  <h1>SellBuyIt</h1>
+  <p>Trade smarter. Calculate clearer.</p>
+  <p>Indian equity delivery calculators for trading costs, estimated taxes and net returns.</p>
+  <p><a href="https://sellbuyit.vercel.app/">Open SellBuyIt →</a></p>
+  <p><code>React</code> · <code>Vite</code> · <code>Express</code> · <code>decimal.js</code> · <code>Vercel</code></p>
+</div>
 
-An Indian listed-equity delivery (CNC) sale estimator. It has a React/Vite frontend and a JavaScript Express calculation API. Financial calculations remain server-side and use `decimal.js`; the UI only validates, submits and renders results.
+## Calculators
 
-## Run
+| Calculator                                                    | What it tells you                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Stock Sale](https://sellbuyit.vercel.app/calculator)         | How much you may keep after selling, including estimated charges, tax and break-even price. |
+| [Target Profit](https://sellbuyit.vercel.app/target-profit)   | The minimum selling price for a desired net profit in rupees or percentage.                 |
+| [Maximum Buy](https://sellbuyit.vercel.app/maximum-buy-price) | The highest buying price that may meet your required net return.                            |
+
+Supports Zerodha, Groww, Upstox and Angel One; NSE and BSE; short-term, long-term and mixed holdings. Results include plain-language trade explanations. A mobile-friendly interface, optional device-local input memory, branded loading and error states, and a web app manifest support use on the go. Installation availability depends on the browser; calculations require internet access.
+
+## Run locally
+
+Use Node.js 24 LTS (24.15.0 or newer within the 24.x line recommended) and npm. Node 22.22.2 or newer within 22.x is also compatible with the versions recorded in the previous lockfile. The test dependencies have stricter Node requirements than Vite alone. From the repository root:
 
 ```bash
 npm install
 npm run dev
 ```
 
-The client runs on port 5173 and proxies `/api` to the API on port 3001. Use `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` for verification.
+If a matching `package-lock.json` exists, prefer `npm ci` instead of `npm install` for repeatable installs. Keep a valid lockfile committed; do not regenerate it unnecessarily.
+
+- Frontend: <http://localhost:5173>
+- Express API: <http://localhost:3001/api/health>
+
+Vite proxies `/api` requests to the local Express server. No API key or external account is required for local calculations.
+
+## Tests and verification
+
+Run the complete suite from the project root after installing dependencies:
+
+```bash
+npm test
+```
+
+This runs the dependency-free Node smoke checks first, followed by the full Vitest suite. A successful exit code means both completed successfully; a nonzero exit code means something needs attention.
+
+| Command                                            | Purpose                                                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:smoke`                               | Fast checks for saved inputs, validation, routing configuration, privacy and loader markup; no npm installation required. |
+| `npm test`                                         | All smoke, financial engine, API handler, validation and React component tests.                                           |
+| `npm run test:watch`                               | Vitest watch mode during development (excludes standalone Node smoke checks).                                             |
+| `npm exec -- vitest run tests/unit/engine.test.js` | Run only the original calculation engine tests.                                                                           |
+| `npm run lint`                                     | ESLint checks.                                                                                                            |
+| `npm run typecheck`                                | Existing JavaScript syntax checks on server entry and engine files (not TypeScript type checking).                        |
+| `npm run build`                                    | Create the production build in `dist/`.                                                                                   |
+
+Before release, run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build`. Do not skip failing tests. The tests check configured financial behavior; they do not certify tax compliance or substitute for live contract-note verification.
+
+### Browser release checklist
+
+- Open each calculator directly, refresh, navigate between pages and confirm unknown URLs show the 404 page with recovery links.
+- On a slow connection, confirm the branded loader appears only while the app or lazy page is loading; enable reduced motion and verify the static fallback.
+- On a physical iPhone/iPad using Safari at 100% page zoom, tap every editable field (including advanced and target fields). The viewport should not magnify unexpectedly; the keyboard may still move content into view. Confirm pinch-to-zoom works.
+- Check current Chrome, Edge, Firefox, Safari and other supported browsers at mobile and desktop widths. Verify the sticky header, footer at the bottom on short pages, keyboard navigation and no unintended horizontal overflow.
+- Verify all three APIs, no-store responses, assets and metadata on a Vercel preview before release. Check opt-in input memory and deletion on the device.
+
+Automated component tests use jsdom and are not a substitute for real Safari or deployed-browser testing.
 
 ## Architecture
 
-- `server/rules`: effective-dated statutory market rules and traceability.
-- `server/brokers`: broker-specific brokerage, DP and exchange rules.
-- `server/calculators`: Decimal charge calculators, tax engine and numerical solvers.
-- `server/validation.js`: untrusted-request validation.
-- `src`: accessible, responsive React presentation layer.
+```text
+api/                  Vercel health and calculator handlers
+server/
+  brokers/            Broker brokerage and demat rules
+  rules/              Effective-dated market and tax rules
+  calculators/        Decimal-based charges, tax and price solvers
+  validation.js       Server request validation
+src/
+  components/         Shared UI, loader, insights and recovery
+  pages/              Calculator and 404 pages
+  styles/             Modular CSS
+  utils/              Input validation, formatting and optional saved inputs
+public/               Brand assets, manifest, sitemap and robots.txt
+tests/
+  smoke/              Dependency-free project checks
+  unit/               Engine, API, validation and UI tests
+```
 
-## Scope and assumptions
+The frontend validates, submits and displays results; the backend performs financial calculations using `decimal.js`. Local Express and production Vercel handlers share the calculation engine. SPA rewrites support direct page access without redirecting API requests to HTML.
 
-This release supports resident-individual, listed Indian equity delivery trades only. It assumes one ISIN/day for DP charges. Buy/sell order count, DP tariff category, annual taxable income and LTCG exemption already used are available as inputs because they materially affect estimates. The tax figure is attributable to the transaction, not a final return computation. No loss set-off, rebate, marginal relief, acquisition-date classification or historic purchase-charge reconstruction is performed.
+## Financial scope and assumptions
 
-## Updating rules / adding brokers
+This release supports resident-individual Indian listed-equity delivery (CNC) trades only. The model assumes one ISIN/day for applicable DP charges and equally sized orders when only order counts are available. The estimate uses configured effective-dated rates. The current configured market rule set starts on 1 March 2026. The user selects the applicable holding type; purchase-date classification is not performed. Tax is transaction-level, not a final annual return computation. Loss set-off, rebate, marginal relief and historic purchase-charge reconstruction are outside the current scope.
 
-Add a dated rule to `server/rules/marketRules.js`, including source metadata and status. Add broker pricing in `server/brokers/brokerRules.js`; never put a rate in React. Add test coverage for every new rule boundary. See [TAX_RULES.md](TAX_RULES.md) and [BROKER_RULES.md](BROKER_RULES.md).
+When updating financial rules or adding brokers, verify primary sources and effective dates, update the centralized rules and related tests, and keep [BROKER_RULES.md](BROKER_RULES.md) and [TAX_RULES.md](TAX_RULES.md) aligned. Never duplicate financial rates in React.
+
+## Contributing and privacy
+
+Read [AGENTS.md](AGENTS.md) before modifying the repository. Preserve calculation correctness, security, accessibility, browser compatibility, existing UI and performance. Do not add unnecessary dependencies or unrelated refactors. Trade-input memory is optional and off by default for new users; it stays in browser storage and can be cleared by opting out. Tax details, dates, target values and results are not saved by this feature. No offline financial calculation is provided.
 
 ## Disclaimer
 
-This calculator provides an estimate based on configured broker and Indian tax/market rules. Actual contract-note amounts, tax liability, rounding, surcharge, capital-loss set-off, holding-period classification and applicable rules may vary. Verify final amounts against your broker contract note and applicable tax rules.
+SellBuyIt is an educational decision-support tool, not a broker, investment adviser or tax-filing service. Actual charges and tax may vary with contract-note aggregation, rounding, applicable rules and individual circumstances. Verify final amounts with your broker and applicable tax rules. This application does not provide buy/sell recommendations or guarantee returns.

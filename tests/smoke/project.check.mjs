@@ -1,0 +1,233 @@
+// Run from the project root: npm run test:smoke
+// No npm dependencies required. All checks (including Vitest): npm test
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import {
+  readSavedInputs,
+  saveInputs,
+  forgetInputs,
+} from "../../src/utils/savedInputs.js";
+import {
+  validateClient,
+  toFieldErrors,
+  friendlyNetworkError,
+} from "../../src/utils/calculatorHelpers.js";
+import { initial } from "../../src/utils/initialValues.js";
+import { BSE_CATEGORIES } from "../../src/utils/bseCategories.js";
+import {
+  ruleForDate,
+  bseTransactionRate,
+} from "../../server/rules/marketRules.js";
+
+const read = (path) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const storageKey = "sellbuyit.trade-inputs.v1";
+
+function withStorage(run, blocked = false) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const store = new Map();
+  const storage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+    removeItem: (key) => store.delete(key),
+  };
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      if (blocked) throw new Error("Storage unavailable");
+      return storage;
+    },
+  });
+  try {
+    run(store);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  }
+}
+
+test("saved inputs are off by default and private fields are excluded", () => {
+  withStorage((store) => {
+    assert.equal(readSavedInputs(), null);
+    assert.equal(
+      saveInputs({ ...initial, targetValue: "5", results: { net: 100 } }),
+      true,
+    );
+    const saved = JSON.parse(store.get(storageKey));
+    assert.equal(saved.version, 1);
+    for (const field of [
+      "transactionDate",
+      "ltcgUsed",
+      "annualTaxableIncome",
+      "targetValue",
+      "results",
+    ]) {
+      assert.equal(Object.hasOwn(saved.values, field), false);
+    }
+    assert.equal(readSavedInputs().buyPrice, initial.buyPrice);
+    assert.equal(forgetInputs(), true);
+    assert.equal(readSavedInputs(), null);
+  });
+});
+
+test("corrupted storage, unknown versions and invalid options are safe", () => {
+  withStorage((store) => {
+    store.set(storageKey, "{broken");
+    assert.equal(readSavedInputs(), null);
+    store.set(storageKey, JSON.stringify({ version: 2, values: {} }));
+    assert.equal(readSavedInputs(), null);
+    store.set(
+      storageKey,
+      JSON.stringify({
+        version: 1,
+        values: {
+          broker: "unknown",
+          quantity: "9".repeat(33),
+          exchange: "NSE",
+        },
+      }),
+    );
+    assert.deepEqual(readSavedInputs(), { exchange: "NSE" });
+  });
+});
+
+test("unavailable local storage never prevents calculation", () => {
+  withStorage(() => {
+    assert.equal(readSavedInputs(), null);
+    assert.equal(saveInputs(initial), false);
+    assert.equal(forgetInputs(), false);
+  }, true);
+});
+
+for (const kind of ["sale", "target", "maximum"]) {
+  test(`valid ${kind} inputs pass client validation`, () => {
+    assert.deepEqual(validateClient(initial, kind, "percentage", "5"), {});
+  });
+}
+
+test("client validation rejects invalid quantities, prices and targets", () => {
+  const errors = validateClient(
+    {
+      ...initial,
+      quantity: "1.5",
+      buyPrice: "0",
+      exchange: "BSE",
+      bseGroup: "",
+      ltcgUsed: "125001",
+    },
+    "target",
+    "unknown",
+    "0",
+  );
+  for (const key of [
+    "quantity",
+    "buyPrice",
+    "bseGroup",
+    "ltcgUsed",
+    "targetType",
+    "targetValue",
+  ])
+    assert.ok(errors[key], key);
+});
+
+test("mixed holdings require both share quantities", () => {
+  const errors = validateClient(
+    { ...initial, holdingType: "mixed", shortQuantity: "0", longQuantity: "" },
+    "sale",
+    "percentage",
+    "5",
+  );
+  assert.ok(errors.shortQuantity);
+  assert.ok(errors.longQuantity);
+  assert.equal(errors.quantity, undefined);
+});
+
+test("friendly errors and field messages preserve user-facing information", () => {
+  assert.deepEqual(toFieldErrors({ quantity: ["Enter shares", "other"] }), {
+    quantity: "Enter shares",
+  });
+  assert.equal(friendlyNetworkError(new Error("Try again")), "Try again");
+  assert.match(
+    friendlyNetworkError(new TypeError("network")),
+    /connection|offline/i,
+  );
+});
+
+test("SPA rewrite supports direct calculator routes without swallowing APIs or assets", () => {
+  const config = JSON.parse(read("vercel.json"));
+  const rule = config.rewrites.find(
+    (entry) => entry.destination === "/index.html",
+  );
+  const regex = new RegExp(`^${rule.source}$`);
+  for (const path of [
+    "/",
+    "/calculator",
+    "/target-profit",
+    "/maximum-buy-price",
+    "/missing",
+  ])
+    assert.ok(regex.test(path), path);
+  for (const path of [
+    "/api",
+    "/api/health",
+    "/api/calculations/sale",
+    "/assets/app.js",
+    "/icons/app-192.png",
+    "/manifest.webmanifest",
+    "/robots.txt",
+    "/sitemap.xml",
+  ])
+    assert.equal(regex.test(path), false, path);
+  assert.ok(
+    config.headers.some(
+      (entry) =>
+        entry.source.startsWith("/api/") &&
+        entry.headers.some(
+          (h) => h.key === "Cache-Control" && h.value === "no-store",
+        ),
+    ),
+  );
+});
+
+test("startup and lazy page loading share branded accessible markup", () => {
+  const html = read("index.html");
+  const loader = read("src/components/PageLoader.jsx");
+  for (const source of [html, loader]) {
+    assert.match(source, /role="status"/);
+    assert.match(source, /sellbuyit-mark\.svg/);
+    assert.match(source, /page-loader__track/);
+  }
+  assert.match(read("src/App.jsx"), /fallback=\{<PageLoader\s*\/>\}/);
+  assert.match(
+    read("src/styles/page-loader.css"),
+    /prefers-reduced-motion:\s*reduce/,
+  );
+});
+
+test("mobile zoom safeguards preserve the user's ability to zoom", () => {
+  const viewport = read("index.html").match(/<meta name="viewport"[^>]*>/)?.[0];
+  assert.ok(viewport);
+  assert.doesNotMatch(
+    viewport,
+    /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(?:\.0)?[",]/i,
+  );
+  assert.match(read("src/styles/calculator-layout.css"), /font-size:\s*16px/);
+  assert.match(read("src/styles/responsive-layout.css"), /font-size:\s*17px/);
+});
+
+test("all BSE dropdown categories and legacy groups resolve to the configured rates", () => {
+  const market = ruleForDate("2026-10-08");
+  for (const [id] of BSE_CATEGORIES) {
+    assert.equal(
+      bseTransactionRate(market, id),
+      market.exchanges.BSE.categories[id].rate,
+    );
+  }
+  assert.equal(
+    bseTransactionRate(market, "A"),
+    bseTransactionRate(market, "standard375"),
+  );
+  assert.equal(bseTransactionRate(market, "not-a-group"), undefined);
+  assert.equal(bseTransactionRate(market, "constructor"), undefined);
+});

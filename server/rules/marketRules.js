@@ -121,3 +121,11 @@ export function ruleForDate(date) {
   }
   return rule;
 }
+
+/** Resolve current dropdown category IDs and backward-compatible group codes. */
+export function bseTransactionRate(market, category) {
+  const { categories, groups } = market.exchanges.BSE;
+  if (Object.hasOwn(categories, category)) return categories[category].rate;
+  if (Object.hasOwn(groups, category)) return groups[category];
+  return undefined;
+}

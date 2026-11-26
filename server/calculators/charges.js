@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { D, zero } from "./money.js";
+import { bseTransactionRate } from "../rules/marketRules.js";
 
 const roundPaise = (value) =>
   D(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
@@ -110,7 +111,9 @@ function transactionRule(market, exchange, bseGroup) {
   }
 
   if (exchange === "BSE") {
-    const groupRate = market.exchanges.BSE.groups[bseGroup];
+    // The current UI sends category IDs; older API clients can send legacy
+    // group codes. Both must resolve to the same effective-dated rate table.
+    const groupRate = bseTransactionRate(market, bseGroup);
     if (groupRate == null) {
       throw new Error(
         "We don't have a BSE fee category for that selection. Choose a supported BSE category.",

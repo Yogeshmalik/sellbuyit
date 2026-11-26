@@ -3,6 +3,7 @@ import { Suspense, lazy, useState } from "react";
 import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
+import PageLoader from "./components/PageLoader.jsx";
 
 const CalculatorPage = lazy(() => import("./pages/CalculatorPage.jsx"));
 
@@ -72,13 +73,7 @@ function App() {
         </div>
       </header>
 
-      <Suspense
-        fallback={
-          <main className="page-loading" role="status">
-            Loading calculator…
-          </main>
-        }
-      >
+      <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<CalculatorPage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
