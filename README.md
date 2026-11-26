@@ -103,7 +103,7 @@ Read [AGENTS.md](AGENTS.md) before modifying the repository. Preserve calculatio
 
 SellBuyIt is an educational decision-support tool, not a broker, investment adviser or tax-filing service. Actual charges and tax may vary with contract-note aggregation, rounding, applicable rules and individual circumstances. Verify final amounts with your broker and applicable tax rules. This application does not provide buy/sell recommendations or guarantee returns.
 
-### Stage 2 - languages and everyday controls
+### Stage 2 — languages and everyday controls
 
 - Choose English, हिन्दी or Hinglish in the header. Only the language preference is automatically saved. Original source names, rule IDs and unrecognised server error messages remain in English to preserve their exact meaning.
 - Advanced estimation inputs are collapsed initially. Expanding them reveals optional historical expenses, tax context and tick-size inputs. Collapsing does **not** discard or ignore previously entered values.
@@ -112,3 +112,14 @@ SellBuyIt is an educational decision-support tool, not a broker, investment advi
 - Native purchase/sale date controls and explicit iOS font sizing preserve manual pinch zoom. Verify focus on physical iOS Safari before release.
 
 Run from project root: `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. Stage 2 UI tests: `npm exec -- vitest run tests/unit/stage2-ui.test.jsx`. Run tests on a clean dependency install before deploying.
+
+## Help, sources and policies (Stage 3)
+
+- [How It Works](https://sellbuyit.vercel.app/how-it-works) — calculator guides, money journey, searchable charge glossary and a worked interactive example.
+- [FAQs](https://sellbuyit.vercel.app/faq) — 15 searchable questions with examples and source links.
+- [Sources & Rules](https://sellbuyit.vercel.app/sources) — official references, inherited rule verification dates and separate educational-reference review dates.
+- [Privacy](https://sellbuyit.vercel.app/privacy) and [Terms](https://sellbuyit.vercel.app/terms) — plain-language drafts based on repository behavior; confirm hosting settings, operator contact and legal review before broader release.
+
+The language selector applies to these pages (English, Hindi, Hinglish). Official document titles and URLs retain their original language. The examples are hypothetical and do not reimplement financial formulas. FIFO is explained, not automatically calculated. The guide describes deposit/withdrawal, AMC and other excluded costs without adding them to the engine. Review the source directory whenever rule metadata changes. No new dependencies or services are needed.
+
+Run Stage 3 smoke checks with `npm run test:smoke`, and the component tests with `npm exec -- vitest run tests/unit/stage3-education.test.jsx`. Run the full release checks above before deploying. Open each new route directly and refresh, test language switching, source anchors, FAQ search, keyboard navigation and the horizontally scrollable glossary on mobile.

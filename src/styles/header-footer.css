@@ -374,3 +374,34 @@ footer {
     flex: 1 1 100%;
   }
 }
+
+/* Stage 3 help links stay available without hiding primary calculator routes. */
+.site-footer__resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.site-footer__resources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #b9c5ce;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer__resources a:hover {
+  color: #13d18a;
+}
+@media (min-width: 721px) {
+  .topbar .topbar__nav {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    gap: 0 14px;
+    padding-block: 6px;
+  }
+  .topbar .topbar__nav a {
+    white-space: normal;
+    min-height: 36px;
+  }
+}

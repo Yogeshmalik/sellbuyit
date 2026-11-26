@@ -11,6 +11,35 @@ const sale = {
   path: "/",
 };
 const pages = {
+  "/how-it-works": {
+    title: "How It Works | SellBuyIt",
+    description:
+      "Understand stock trade costs, taxes and how to use the calculators.",
+    path: "/how-it-works",
+  },
+  "/faq": {
+    title: "FAQs | SellBuyIt",
+    description:
+      "Answers about equity delivery, charges, tax, FIFO and settlement.",
+    path: "/faq",
+  },
+  "/sources": {
+    title: "Sources & Rules | SellBuyIt",
+    description:
+      "Official references, configured rule dates and calculation limitations.",
+    path: "/sources",
+  },
+  "/privacy": {
+    title: "Privacy | SellBuyIt",
+    description:
+      "How SellBuyIt processes calculation inputs and local preferences.",
+    path: "/privacy",
+  },
+  "/terms": {
+    title: "Terms | SellBuyIt",
+    description: "Scope, limitations and terms for using SellBuyIt.",
+    path: "/terms",
+  },
   "/": sale,
   "/calculator": sale,
   "/target-profit": {

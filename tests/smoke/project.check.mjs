@@ -335,3 +335,92 @@ test("Stage 2 native date fields, zoom guard and opt-in storage remain intact", 
     /\beval\s*\(|\bfetch\s*\(/,
   );
 });
+
+test("Stage 3 education routes are linked, indexed and supported by SPA routing", () => {
+  const app = read("src/App.jsx"),
+    metadata = read("src/components/PageMetadata.jsx"),
+    sitemap = read("public/sitemap.xml");
+  const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
+    (rule) => rule.destination === "/index.html",
+  );
+  const pattern = new RegExp(`^${rewrite.source}$`);
+  for (const path of [
+    "/how-it-works",
+    "/faq",
+    "/sources",
+    "/privacy",
+    "/terms",
+  ]) {
+    assert.ok(app.includes(`path="${path}"`), path);
+    assert.ok(app.includes(`to="${path}"`), path);
+    assert.ok(metadata.includes(`"${path}"`), path);
+    assert.ok(
+      sitemap.includes(`https://sellbuyit.vercel.app${path}</loc>`),
+      path,
+    );
+    assert.ok(pattern.test(path), path);
+  }
+  assert.doesNotMatch(app, /href="#about"/);
+});
+
+test("Stage 3 content has 15 FAQs, complete language variants and valid source references", async () => {
+  const { faqs, charges, journey, guideCards, example, local } =
+    await import("../../src/content/education.js");
+  const { privacy, terms } = await import("../../src/content/policies.js");
+  const { sourceGroups, sourcePath } =
+    await import("../../src/content/educationSources.js");
+  assert.equal(faqs.length, 15);
+  assert.equal(new Set(faqs.map((f) => f.id)).size, 15);
+  assert.equal(charges.length, 13);
+  assert.equal(journey.length % 2, 0);
+  const tuples = [
+    ...guideCards.map((c) => c.text),
+    ...journey,
+    ...charges.flatMap((c) => c.slice(0, 4)),
+    ...faqs.flatMap((f) => [f.q, f.a]),
+    ...privacy.flat(),
+    ...terms.flat(),
+    example.question,
+    example.explanation,
+  ];
+  for (const tuple of tuples) {
+    assert.equal(tuple.length, 3);
+    for (const language of ["en", "hi", "hinglish"])
+      assert.ok(local(language, tuple).trim());
+  }
+  const known = new Set([...sourceGroups.map((g) => g.id), "privacy", "terms"]);
+  for (const id of [
+    ...faqs.map((f) => f.source),
+    ...charges.map((c) => c[4]),
+  ]) {
+    assert.ok(known.has(id), id);
+    assert.ok(sourcePath(id).startsWith("/"));
+  }
+  for (const group of sourceGroups)
+    for (const link of group.links) {
+      assert.equal(new URL(link.url).protocol, "https:");
+      assert.match(link.lastVerified ?? link.reviewed, /^\d{4}-\d{2}-\d{2}$/);
+    }
+  assert.equal(example.options[example.correct], "₹150");
+  assert.equal(
+    sourceGroups
+      .find((g) => g.id === "exchange")
+      .links.find((l) => l.name.startsWith("BSE")).lastVerified,
+    ruleForDate("2026-10-08").exchanges.BSE.lastVerified,
+  );
+});
+
+test("Stage 3 educational search and examples stay local and accessible", () => {
+  const page = read("src/pages/EducationPage.jsx");
+  assert.match(page, /type="search"/);
+  assert.match(page, /<details/);
+  assert.match(page, /scope="col"/);
+  assert.match(page, /scope="row"/);
+  assert.match(page, /aria-live="polite"/);
+  assert.match(page, /rel="noopener noreferrer"/);
+  assert.doesNotMatch(
+    page,
+    /\b(?:fetch|eval)\s*\(|dangerouslySetInnerHTML|localStorage/,
+  );
+  assert.match(read("src/styles/education.css"), /font-size:\s*18px/);
+});

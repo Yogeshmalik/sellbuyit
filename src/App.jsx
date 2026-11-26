@@ -1,10 +1,12 @@
 import { useLanguage } from "./locales/Language.jsx";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
 import { Suspense, lazy, useState } from "react";
 import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
 import PageLoader from "./components/PageLoader.jsx";
+
+const EducationPage = lazy(() => import("./pages/EducationPage.jsx"));
 
 const CalculatorPage = lazy(() => import("./pages/CalculatorPage.jsx"));
 
@@ -80,9 +82,12 @@ function App() {
             <NavLink to="/maximum-buy-price" onClick={closeMobileNav}>
               {t("Maximum Buy")}
             </NavLink>
-            <a href="#about" onClick={closeMobileNav}>
-              {t("About")}
-            </a>
+            <NavLink to="/how-it-works" onClick={closeMobileNav}>
+              {t("How It Works")}
+            </NavLink>
+            <NavLink to="/faq" onClick={closeMobileNav}>
+              {t("FAQs")}
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -98,6 +103,23 @@ function App() {
           <Route
             path="/maximum-buy-price"
             element={<CalculatorPage key="maximum" kind="maximum" />}
+          />
+          <Route
+            path="/how-it-works"
+            element={<EducationPage key="guide" kind="guide" />}
+          />
+          <Route path="/faq" element={<EducationPage key="faq" kind="faq" />} />
+          <Route
+            path="/sources"
+            element={<EducationPage key="sources" kind="sources" />}
+          />
+          <Route
+            path="/privacy"
+            element={<EducationPage key="privacy" kind="privacy" />}
+          />
+          <Route
+            path="/terms"
+            element={<EducationPage key="terms" kind="terms" />}
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -123,6 +145,17 @@ function App() {
               </span>
             </a>
           </div>
+
+          <nav
+            className="site-footer__resources"
+            aria-label={t("Help and policies")}
+          >
+            <Link to="/how-it-works">{t("How It Works")}</Link>
+            <Link to="/faq">{t("FAQs")}</Link>
+            <Link to="/sources">{t("Sources & Rules")}</Link>
+            <Link to="/privacy">{t("Privacy")}</Link>
+            <Link to="/terms">{t("Terms")}</Link>
+          </nav>
 
           {/* Bottom Row: Disclaimer & Copyright */}
           <div className="site-footer__bottom">
