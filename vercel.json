@@ -1,7 +1,52 @@
 {
+  "buildCommand": "npm run build",
   "rewrites": [
     {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|_vercel(?:/|$)|icons(?:/|$)|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$).*)",
+      "source": "/calculator",
+      "destination": "/seo-pages/calculator.html"
+    },
+    {
+      "source": "/target-profit",
+      "destination": "/seo-pages/target-profit.html"
+    },
+    {
+      "source": "/maximum-buy-price",
+      "destination": "/seo-pages/maximum-buy-price.html"
+    },
+    {
+      "source": "/trade-planning",
+      "destination": "/seo-pages/trade-planning.html"
+    },
+    {
+      "source": "/sell-or-wait",
+      "destination": "/seo-pages/sell-or-wait.html"
+    },
+    {
+      "source": "/compare",
+      "destination": "/seo-pages/compare.html"
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/seo-pages/how-it-works.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/seo-pages/faq.html"
+    },
+    {
+      "source": "/sources",
+      "destination": "/seo-pages/sources.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/seo-pages/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/seo-pages/terms.html"
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|_vercel(?:/|$)|icons(?:/|$)|seo-pages(?:/|$)|favicon\\.svg$|favicon-32\\.png$|apple-touch-icon\\.png$|sellbuyit-logo\\.svg$|sellbuyit-mark\\.svg$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$).*)",
       "destination": "/index.html"
     }
   ],

@@ -1,4 +1,5 @@
 // Local translations. Financial values and API enums are never translated.
+import { reliabilityMessages } from "./reliabilityMessages.js";
 import { reviewMessages } from "./reviewMessages.js";
 import { reportMessages } from "./reportMessages.js";
 import { planningMessages } from "./planningMessages.js";
@@ -10,6 +11,7 @@ export const messages = {
   ...planningMessages,
   ...reportMessages,
   ...reviewMessages,
+  ...reliabilityMessages,
   "Stock Sale": ["शेयर बिक्री", "Stock Sale"],
   "Target Profit": ["लक्ष्य मुनाफ़ा", "Target Profit"],
   "Maximum Buy": ["अधिकतम खरीद भाव", "Maximum Buy"],

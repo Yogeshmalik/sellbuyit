@@ -13,6 +13,7 @@ import {
 import { sourceGroups, sourcePath } from "../content/educationSources.js";
 import { privacy, terms } from "../content/policies.js";
 import "../styles/education.css";
+import { reviewStatus, reviewRows } from "../utils/ruleFreshness.js";
 
 const pageTitles = {
   guide: "How It Works",
@@ -300,6 +301,9 @@ function FAQ() {
 }
 function Sources() {
   const { t } = useLanguage();
+  const due = reviewRows(sourceGroups).filter(
+    (row) => row.state !== "recorded",
+  ).length;
   return (
     <>
       <p className="education-notice">
@@ -307,6 +311,14 @@ function Sources() {
           "Configured rule review dates are inherited from the financial rules. They are not a new certification of every rate. Educational references have separate review dates. Official pages may change; verify before relying on an estimate.",
         )}
       </p>
+      {due > 0 && (
+        <p className="education-notice rule-review-due">
+          {t(
+            "Some sources need a fresh review or have no valid recorded date. This is a maintenance reminder, not a finding that a rate is wrong.",
+          )}{" "}
+          ({due})
+        </p>
+      )}
       <div className="education-source-nav">
         {sourceGroups.map((group) => (
           <a href={`#${group.id}`} key={group.id}>
@@ -347,6 +359,12 @@ function Sources() {
                     </span>
                   )}
                 </div>
+                {reviewStatus(link.lastVerified ?? link.reviewed).state !==
+                  "recorded" && (
+                  <small className="rule-review-due">
+                    {t("Review due or date unavailable")}
+                  </small>
+                )}
                 {link.note && <p>{t(link.note)}</p>}
               </li>
             ))}

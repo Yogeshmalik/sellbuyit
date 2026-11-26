@@ -169,3 +169,54 @@ The money-to-bank panel explains normal settlement and withdrawal steps; it does
 These review inputs remain only in the current page; they are excluded from saved trade inputs, sharing and existing reports. No rate changes, new dependencies or backend work were introduced. Exact minimum profitable quantity, automatic holiday-aware settlement dates and broker-specific statement-file import are deferred until verified models and tests are available.
 
 Run `npm run test:smoke` for dependency-free money-flow, reconciliation, benchmark and calendar checks; `npm test` for the full suite. Before deployment run `npm run lint`, `npm run typecheck` and `npm run build`; check the actual UI and calendar import in Safari/iOS, Chrome and Firefox.
+
+## Stage 8 - reliability, installation and ongoing maintenance
+
+- **Install SellBuyIt** in the footer gives browser-specific manual instructions and offers the native install prompt only if the browser supplies it. Existing app icons and the manifest are used; Trade Planning and Compare shortcuts are added. This is an online web app, not a guaranteed installation or offline calculator. No service worker, analytics or third-party monitoring has been added.
+- **Local scenario history** (three main calculators): explicitly review and save up to five basic drafts per calculator. Nothing is recorded automatically. Entries are limited to allowlisted basic inputs, excluding dates, targets, DP category, annual tax details, results and advanced expenses. A saved-at timestamp is recorded; clear all history independently of the existing Remember trade inputs feature. Applying an entry requires review and re-entry of missing date/target/tax context; it never submits a calculation. Keep shared-device history empty. Privacy remains a draft for operator review.
+- **SEO:** route-specific English HTML metadata shells are generated after Vite builds. Runtime metadata continues to support local language preference. Vercel rewrites the eleven known non-root routes to those shells, then retains the SPA fallback, excluding APIs and static assets. `/calculator` remains canonical to `/`. This improves non-JavaScript link previews, not full server-rendering or guaranteed ranking. Unknown routes still use the client-side 404 and may return HTTP 200. Vercel must run `npm run build` (specified in `vercel.json`). Verify direct links, all assets, and raw response metadata in a preview deployment before promoting to production.
+- **Performance:** existing route-level lazy imports remain. The PNG drawing module now loads only on explicit image export. Run the local gzip-size report after building; compare real measurements rather than claim a speed improvement. No user-performance telemetry is transmitted.
+- **Source review:** `/sources` flags missing/invalid/future dates or references at least 90 calendar days old (IST). This is a maintenance reminder, not proof of incorrect or correct rates. Check official publications and preserve unresolved exceptions. Never refresh a verification date without an actual review. No formula or rate has changed in Stage 8.
+
+### Release checks (Node.js 22, project root)
+
+Use `npm ci` when a matching committed lockfile exists. The supplied project has no lockfile: run `npm install`, review the generated lockfile and commit it after a successful full verification. Do not fabricate or bypass a lockfile if installation fails.
+
+```bash
+npm run test:smoke       # All dependency-free Node checks
+npm test                 # Smoke checks + Vitest unit/UI/financial fixtures
+npm run lint
+npm run typecheck        # Backend JavaScript syntax checks, not TypeScript compilation
+npm run build            # Vite + static HTML metadata generation
+npm run check:bundle     # Raw/gzip asset sizes, not a real-user speed benchmark
+npm run check:rules      # Read-only source/date inventory
+npm run check:rules -- --strict-age  # Nonzero if review is due or dates missing
+npm run check:rules -- --links       # Optional network checks of public source URLs only
+```
+
+Financial identities across supported broker/exchange combinations: `npm exec -- vitest run tests/unit/stage8-financial-invariants.test.js`.
+
+### Optional real-browser integration checks
+
+Use isolated development tooling, not a production dependency. From the root, after installing app dependencies and building:
+
+```bash
+npm install --prefix .browser-tools --no-package-lock --no-audit --no-fund playwright@1.56.1
+```
+
+Install browser engines on Linux/macOS: `.browser-tools/node_modules/.bin/playwright install chromium firefox webkit`. On Windows PowerShell: `& .\.browser-tools\node_modules\.bin\playwright.cmd install chromium firefox webkit`. Linux CI may require `install --with-deps`. Keep the isolated tool version reviewed and update it deliberately.
+
+Open three terminal windows in the project root:
+
+```bash
+# Terminal 1
+npm start
+# Terminal 2
+npm run preview -- --port 4173 --strictPort
+# Terminal 3
+npm run test:browser
+```
+
+The browser runner uses only local servers and synthetic examples. It checks routes, a sale request, local-history lifecycle, mobile navigation/input sizing, installation instructions and the client-side 404 in Chromium, Firefox and WebKit. It does not establish native iOS Safari zoom, device installation, actual printing or a live Vercel rewrite. Verify these manually before release. WebKit automation is not physical Safari certification. Do not use production URLs for automated tests.
+
+GitHub Actions: `Project quality` runs smoke tests, installs dependencies, runs tests/lint/build and local browser checks; `Financial source review reminder` checks review dates weekly and offers an optional manual URL check. Workflows need GitHub Actions enabled and available account quota. No automatic deployments, financial changes or secrets are required. A failing job is a review signal, not a reason to disable tests. No CI success is claimed until jobs actually execute.

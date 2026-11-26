@@ -1,3 +1,4 @@
+import ScenarioHistory from "../components/ScenarioHistory.jsx";
 import ReportActions from "../reports/ReportActions.jsx";
 import ScenarioRestore from "../reports/ScenarioRestore.jsx";
 import { displayValue } from "../reports/reportModel.js";
@@ -282,6 +283,12 @@ function Calculator({ kind = "sale" }) {
         <p>{titles[kind][1]}</p>
       </header>
       <ScenarioRestore kind={kind} onApply={restoreScenario} />
+      <ScenarioHistory
+        key={kind}
+        kind={kind}
+        values={values}
+        onApply={restoreScenario}
+      />
       <div className="workspace">
         <form className="panel" onSubmit={submit} noValidate>
           <h2>{kind === "sale" ? t("Trade details") : t("Required inputs")}</h2>

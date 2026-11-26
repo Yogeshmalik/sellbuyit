@@ -1,0 +1,62 @@
+/* Stage 8 additions only; preserve header, footer and calculator cascade. */
+.stage8-panel {
+  min-width: 0;
+  margin-block: 12px;
+  color: inherit;
+  border: 1px solid #344451;
+  border-radius: 12px;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.stage8-panel summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+}
+.stage8-panel p,
+.stage8-panel li {
+  line-height: 1.55;
+}
+.stage8-panel li {
+  margin-block: 8px;
+}
+.stage8-panel :focus-visible {
+  outline: 2px solid #65c8ef;
+  outline-offset: 3px;
+}
+.stage8-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.stage8-actions button,
+.stage8-panel button {
+  min-height: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.stage8-preview {
+  padding: 10px;
+  border: 1px solid #344451;
+  border-radius: 8px;
+}
+.stage8-preview dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border-bottom: 1px solid #344451;
+  padding-block: 5px;
+}
+.stage8-preview dd {
+  margin: 0;
+}
+.install-app {
+  margin-block: 0;
+  width: 100%;
+}
+.rule-review-due {
+  color: #ffd28a;
+}

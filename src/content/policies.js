@@ -2,6 +2,18 @@
 export const privacy = [
   [
     [
+      "Local scenario history",
+      "स्थानीय परिदृश्य हिस्ट्री",
+      "Local scenario history",
+    ],
+    [
+      "Optional local history stores up to five explicitly saved basic drafts per main calculator in this browser. It excludes trade dates, targets, tax details and results. Nothing is saved automatically. Review entries before applying; use Clear all local history to remove them separately from remembered inputs. Avoid saving on shared devices.",
+      "वैकल्पिक स्थानीय हिस्ट्री हर मुख्य कैलकुलेटर के अधिकतम पाँच ड्राफ्ट इसी ब्राउज़र में रखती है, केवल आपके सेव करने पर। ट्रेड की तारीखें, लक्ष्य, टैक्स विवरण और नतीजे शामिल नहीं होते। लागू करने से पहले देखें; इन्हें हटाने के लिए पूरी स्थानीय हिस्ट्री साफ़ करें। साझा डिवाइस पर सेव न करें।",
+      "Optional local history har main calculator ke maximum paanch basic drafts isi browser mein rakhti hai, sirf jab aap save karein. Trade dates, targets, tax details aur results nahi hote. Apply karne se pehle review karein; Clear all local history se alag se delete karein. Shared device par save na karein.",
+    ],
+  ],
+  [
+    [
       "Trade review and reminders",
       "ट्रेड समीक्षा और रिमाइंडर",
       "Trade review aur reminders",

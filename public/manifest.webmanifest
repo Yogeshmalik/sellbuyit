@@ -2,7 +2,7 @@
   "id": "/",
   "name": "SellBuyIt – Indian Stock Calculators",
   "short_name": "SellBuyIt",
-  "description": "Estimate equity trading charges, taxes, target profit and maximum buy prices.",
+  "description": "Plan Indian equity delivery trades and compare estimated charges, tax and net proceeds.",
   "lang": "en-IN",
   "start_url": "/",
   "scope": "/",
@@ -38,6 +38,16 @@
       "name": "Maximum Buy Price",
       "short_name": "Maximum Buy",
       "url": "/maximum-buy-price"
+    },
+    {
+      "name": "Trade Planning",
+      "short_name": "Plan trades",
+      "url": "/trade-planning"
+    },
+    {
+      "name": "Compare Brokers",
+      "short_name": "Compare",
+      "url": "/compare"
     }
   ]
 }

@@ -36,3 +36,7 @@ This is an independent source review, not regulatory approval. The rule date is 
 
 - [Income Tax Department - capital gains](https://www.incometaxindia.gov.in/w/capital-gain) explains FIFO, holding dates and corporate-action cost rules. [Circular 768](https://wmstatic-prd.incometaxindia.gov.in/web/guest/w/768-circular-no.-768-dated-24-6-1998-1) search extract confirms demat FIFO; full page blocked (403). Scope remains one security/account, using supplied credit order and acquisition dates. Corporate actions need verified manual inputs.
 - No configured statutory rates or broker tariffs were changed/re-certified. Full annual return and marginal relief, automatic corporate actions, historic charges, settlement exceptions and broker-contract reconciliation remain outside scope. Future scenarios are hypothetical and retain the configured rule versions.
+
+## Stage 8 - ongoing review workflow (not a rate review)
+
+`npm run check:rules` inventories the existing recorded review dates and source URLs. The optional `--strict-age` flags missing, invalid, future or 90-day-old dates; `--links` makes bounded network requests to public source URLs, with blocked/failed requests marked for manual check. The public Sources page and weekly GitHub workflow use the same date logic. Human review of current authoritative documents and applicable dates is required before updating a rate or its verification date. Stage 8 does not change or re-certify any configured tariff, tax rule or unresolved exception.

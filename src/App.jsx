@@ -5,6 +5,7 @@ import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
 import PageLoader from "./components/PageLoader.jsx";
+import InstallApp from "./components/InstallApp.jsx";
 
 const PlanningPage = lazy(() => import("./pages/PlanningPage.jsx"));
 
@@ -176,6 +177,8 @@ function App() {
             <Link to="/privacy">{t("Privacy")}</Link>
             <Link to="/terms">{t("Terms")}</Link>
           </nav>
+
+          <InstallApp />
 
           {/* Bottom Row: Disclaimer & Copyright */}
           <div className="site-footer__bottom">

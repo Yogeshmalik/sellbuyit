@@ -338,7 +338,7 @@ test("Stage 2 native date fields, zoom guard and opt-in storage remain intact", 
 
 test("Stage 3 education routes are linked, indexed and supported by SPA routing", () => {
   const app = read("src/App.jsx"),
-    metadata = read("src/components/PageMetadata.jsx"),
+    metadata = read("src/content/pageMetadata.js"),
     sitemap = read("public/sitemap.xml");
   const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
     (rule) => rule.destination === "/index.html",
@@ -429,7 +429,7 @@ test("Stage 4 route and endpoint are included without changing SPA rewrites", ()
   const app = read("src/App.jsx");
   assert.match(app, /path="\/compare"/);
   assert.match(app, /to="\/compare"/);
-  assert.match(read("src/components/PageMetadata.jsx"), /"\/compare"/);
+  assert.match(read("src/content/pageMetadata.js"), /"\/compare"/);
   assert.match(read("public/sitemap.xml"), /sellbuyit\.vercel\.app\/compare/);
   const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
     (r) => r.destination === "/index.html",
@@ -494,7 +494,7 @@ test("Stage 5 date boundaries and FIFO credit order are deterministic", async ()
 });
 test("Stage 5 routes, shared endpoint and private input safeguards", () => {
   const app = read("src/App.jsx"),
-    meta = read("src/components/PageMetadata.jsx"),
+    meta = read("src/content/pageMetadata.js"),
     sitemap = read("public/sitemap.xml");
   const rewrite = JSON.parse(read("vercel.json")).rewrites.find(
     (r) => r.destination === "/index.html",

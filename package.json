@@ -9,13 +9,17 @@
     "dev:client": "vite",
     "dev:server": "node --watch server/index.js",
     "start": "node server/index.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-seo.mjs",
     "test": "npm run test:smoke && vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js && node --check server/calculators/planning.js && node --check server/calculators/planningDates.js && node --check server/validation.js",
-    "test:smoke": "node --test tests/smoke/project.check.mjs"
+    "test:smoke": "node --test tests/smoke/*.mjs",
+    "check:bundle": "node scripts/bundle-report.mjs",
+    "check:rules": "node scripts/check-financial-sources.mjs",
+    "test:browser": "node --test tests/browser/browser.check.mjs",
+    "preview": "vite preview --host 127.0.0.1"
   },
   "keywords": [],
   "dependencies": {
