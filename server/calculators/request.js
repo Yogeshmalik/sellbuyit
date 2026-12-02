@@ -1,3 +1,4 @@
+import { readCalculationBody } from "./requestBody.js";
 import {
   planningSchema,
   comparisonSchema,
@@ -47,20 +48,11 @@ export function handleCalculation(req, res, calculation) {
       code: "NOT_FOUND",
       message: "The requested calculator service was not found.",
     });
-  const contentType = req.headers?.["content-type"];
-  if (contentType && !/^application\/json(?:\s*;|$)/i.test(contentType))
-    return send(res, 415, {
+  const input = readCalculationBody(req);
+  if (!input.ok)
+    return send(res, input.status, {
       code: "INVALID_REQUEST",
-      message: "Send a JSON request.",
-    });
-  const body = req.body;
-  if (
-    Number(req.headers?.["content-length"]) > 20480 ||
-    (body && Buffer.byteLength(JSON.stringify(body), "utf8") > 20480)
-  )
-    return send(res, 413, {
-      code: "INVALID_REQUEST",
-      message: "The request is too large.",
+      message: input.message,
     });
   const parsed = (
     calculation === "planning"
@@ -68,7 +60,7 @@ export function handleCalculation(req, res, calculation) {
       : calculation === "compare"
         ? comparisonSchema
         : schemaForCalculation(calculation)
-  ).safeParse(body ?? {});
+  ).safeParse(input.body);
   if (!parsed.success)
     return send(res, 400, {
       code: "INVALID_REQUEST",

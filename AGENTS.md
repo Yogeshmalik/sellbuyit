@@ -22,7 +22,7 @@ The established stack is JavaScript (ES modules), React, React Router, Vite, Exp
 | Area                        | Files / responsibility                                                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Application entry           | `index.html`, `src/main.jsx`, `src/App.jsx`, `src/components/PageLoader.jsx`, `src/styles/page-loader.css` - app shell, routing, navigation, loading and recovery |
-| Calculators                 | `src/pages/CalculatorPage.jsx`, `src/components/TradeInputs.jsx`, `FormField.jsx`, `PageGuide.jsx`, `Results.jsx`, `ResultRows.jsx`, `TradeReview.jsx`          |
+| Calculators                 | `src/pages/CalculatorPage.jsx`, `src/components/TradeInputs.jsx`, `FormField.jsx`, `PageGuide.jsx`, `Results.jsx`, `ResultRows.jsx`, `TradeReview.jsx`            |
 | Presentation utilities      | `src/utils/calculatorHelpers.js`, `formatters.js`, `initialValues.js`, `bseCategories.js`, `savedInputs.js`                                                       |
 | Branding and error pages    | `src/components/Brand.jsx`, `AppErrorBoundary.jsx`, `PageMetadata.jsx`, `src/pages/NotFoundPage.jsx`, `public/` assets                                            |
 | Financial engine            | `server/calculators/engine.js`, `charges.js`, `money.js`, `request.js`                                                                                            |
@@ -80,7 +80,7 @@ Keep `src/styles.css` as the CSS entry point and retain deliberate import order.
 | Stylesheet                         | Ownership                                                                         |
 | ---------------------------------- | --------------------------------------------------------------------------------- |
 | `src/styles/calculator-layout.css` | Global foundation, root/page layout, form controls, calculator panels and results |
-| `src/styles/trade-review.css`    | Consolidated result explanation                                                            |
+| `src/styles/trade-review.css`      | Consolidated result explanation                                                   |
 | `src/styles/branding.css`          | Shared brand styling                                                              |
 | `src/styles/responsive-layout.css` | Responsive calculator/layout adjustments                                          |
 | `src/styles/header-footer.css`     | Sticky header, mobile navigation, footer and their breakpoints                    |
@@ -234,7 +234,7 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - Existing lazy routes and on-demand PNG module should stay split. Use `npm run check:bundle` after build; measure before performance claims. Do not add monitoring/analytics that transmits user data without separate approval.
 - Stage 8 authorizes additive tests and CI. Preserve all existing coverage; metadata path checks may follow moved canonical registry. Run `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run check:bundle`, `npm run check:rules`; optional local browser integration via README. CI browser tools are isolated from production dependencies. No dependency upgrades or fabricated lockfiles; commit a reviewed generated lockfile once registry access and full verification are available. GitHub workflows have read-only repository permissions and never deploy or change rates. Record any blocked checks, unverified deployment/device behavior, and unresolved financial/legal scope honestly.
 
-## Stage 9 — financial correctness audit (2026-12-02)
+## Stage 9 - financial correctness audit (2026-12-02)
 
 - Simple mode applies the documented default order counts, tax assumptions and purchase-fee estimation; opening Advanced applies its custom values. Preserve advanced drafts while closed but never submit their hidden values in simple mode. Invalidate prior results when switching modes. Omit inactive quantity fields from requests. Keep client validation and request data on the same effective values.
 - The holding classification and FIFO eligibility display share a calendar-date function. Reject impossible dates, invalid FIFO quantities and impossible order counts at the engine boundary as well as the API. Do not invent historical acquisition charges or tax basis.
@@ -242,7 +242,7 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - The 2 December targeted review confirmed the configured ordinary delivery rates and standard broker pricing reviewed in `docs/FINANCIAL_SOURCES.md`. No rate changes, full BSE exception certification, historical tariff extension, annual-tax completion or global solver guarantee were authorized by this review. Keep older verification dates for unchecked sources and preserve the existing estimation boundaries.
 - Run `npm run test:smoke` and `npm test`; formatting-sensitive source assertions must tolerate whitespace without dropping their actual checks. The uploaded baseline passed 37/44 smoke checks; after fixing seven formatting-sensitive assertions and adding five checks, 49/49 pass. The new Vitest financial fixtures are not executed here because dependencies cannot be installed. Do not report a full pass or remove assertions to manufacture one. Stage 10–13 are separate approvals.
 
-## Stage 10 — UI standardisation (2026-12-02)
+## Stage 10 - UI standardisation (2026-12-02)
 
 - The canonical editable-control styling is in `src/styles/calculator-layout.css`: 18 CSS px, 46px single-line height, minimum widths, and 92px minimum multiline height. Do not duplicate this in feature styles; preserve purposeful file, date, checkbox, table and search sizing. No viewport zoom restrictions or JavaScript zoom hacks.
 - `FormField.jsx` owns labels, errors, hints and help. All shared form grids align label/control/feedback rows using CSS subgrid with a fallback; retain min-width zero, translated label wrapping, and single-column narrow layout. Avoid clipping results; keep table scrolling within their named regions.
@@ -250,17 +250,25 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - Keep primary navigation right-aligned above 1024px and the language selector alongside it; the responsive menu closes on navigation or Escape and indicates active calculator aliases. Preserve all routes, sticky header, bottom-aligned footer and creator credit. No Stage 11 removals or Stage 12 copy rewrite in this patch.
 - `npm run test:smoke` now includes Stage 10 checks; `npm exec -- vitest run tests/unit/stage10-ui.test.jsx` exercises the shared field/tooltip; `npm run test:browser` includes the full-app layout and interaction checks across three browser engines and languages. Real iOS/iPadOS focus-zoom testing remains required. Chromium representative fixtures passed 117 layout combinations (13 widths, 3 languages, 3 layouts); this is not a full React app or native Safari test.
 
-## Stage 11 — simplicity and removal boundaries
+## Stage 11 - simplicity and removal boundaries
 
 - Never reintroduce scenario link generation, scenario JSON import/export or local scenario history without explicit approval. `retiredScenarioData.js` removes only the retired history key and old fragment on startup, tolerating unavailable browser storage/history. Never parse or apply old scenario content. Do not claim all historical browser copies are erased. Keep ordinary direct routes, opt-in Remember trade inputs and language.
 - `TradeReview.jsx` is the single Explain my result panel. Keep main results and material financial warnings visible; details, sources and advanced review tools remain accessible through native disclosures. Do not remove financial information, FIFO, reconciliation, reminders or the original engine calculations just to shorten the screen.
 - Keep local print/Save as PDF, CSV and optional PNG. Commit the print portal before invoking native print; no direct PDF generation claim. No default financial figures in share images. Do not send statement or benchmark inputs to the API or reports.
 - Remove only obsolete modules, styles and translations and replace tests for retired behavior with absence/migration/privacy checks. Preserve financial tests and Stage 10 input sizing, alignment and hover/focus/tap help. Stage 12 language rewriting and Stage 13 production verification remain separate.
 
-## Stage 12 — language and readable content
+## Stage 12 - language and readable content
 
 - Keep stable message keys used by the application, reports and known backend messages. Concise three-language display copy lives in `src/locales/plainLanguageMessages.js`; do not duplicate migrated entries in other dictionaries. `translate.js` leaves unknown text and numeric values unchanged. Never silently change an API enum, financial value, rate, source date or legal meaning to improve wording.
 - Prefer brief field labels and one or two sentences of help. Keep decision-critical assumptions and warnings visible, and put optional examples, explanations, full charges and sources behind accessible native disclosure controls. Use hover/focus/tap help as established in Stage 10.
 - Explain purchase cost, broker proceeds before income tax, tax to set aside and estimated profit/loss distinctly. Keep FIFO scope, annual tax limits, solver limitations and broker verification caveats. Avoid marketing claims and guarantees.
 - Educational pages retain the 15 FAQs, charge glossary, examples and source links. The guide links to the current Trade Planning and Sell Today or Wait tools. Preserve legal draft caveats and exact official-source references.
 - Run `npm run test:smoke` and the existing Vitest suite; Stage 12 adds coverage for translations, equivalent labels, education content and disclosures. Static translation coverage does not replace native-language or actual browser review. Stage 13 is a separate approval.
+
+## Stage 13 - release gate and security
+
+- Use the latest supported Node 24 LTS (at least 24.15.0 for the committed test lock), `npm ci`, and `npm run verify`. Keep lockfile and manifest dependency declarations in sync. Do not bypass failing tests, regenerate the lock to hide install failures, or claim a successful audit when the registry is unreachable.
+- The shared `server/calculators/requestBody.js` handles the existing 20 KiB JSON boundary consistently for local Express and Vercel. Preserve request validation, no-store, error envelopes, no financial-input logging and same-origin access. No financial formula is changed by this boundary.
+- Use `npm run check:build` only against real built files for release evidence. The smoke fixture tests the checker itself, not a production build. Use the local browser runner on Chromium, Firefox and WebKit, and the manual device/deployment checklist in `docs/RELEASE_CHECKLIST.md`. Do not treat automated WebKit as native iOS certification.
+- The quality and rule-review workflows must remain committed under `.github/workflows/`. Review dependency advisories without automatic upgrades; changes to dependency versions need deliberate regression verification. Keep print and image generation local, installation online-only, and scenario features retired.
+- Do not remove public branding assets solely because they have no internal references; existing bookmarks and external consumers may depend on them. Do not introduce speculative performance refactors, strict CSP, rate-limiting or telemetry without checking their impact and verifying the deployment. Document measured results, blockers and remaining financial/legal review in the release checklist.

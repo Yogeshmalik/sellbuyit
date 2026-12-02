@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { translate } from "../../src/locales/translate.js";
+const t = (key) => translate("en", key);
 const base = process.env.SBI_TEST_URL || "http://127.0.0.1:4173";
 const url = new URL(base);
 if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
@@ -44,8 +46,8 @@ async function ready() {
 }
 for (const engine of ["chromium", "firefox", "webkit"]) {
   test(
-    `${engine}: production preview routes, calculation, history and responsive controls`,
-    { timeout: 150000 },
+    `${engine}: production preview routes, calculations, exports, retired history and responsive controls`,
+    { timeout: 210000 },
     async () => {
       await ready();
       const browser = await playwright[engine].launch({ headless: true });
@@ -63,29 +65,95 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           assert.match(await page.title(), /SellBuyIt/);
           assert.ok(await page.locator("header.topbar").isVisible());
           assert.ok(await page.locator("footer.site-footer").isVisible());
+          const links = await page
+            .locator('a[href^="/"]:not([href^="//"])')
+            .evaluateAll((nodes) =>
+              nodes.map((node) => new URL(node.href).pathname),
+            );
+          for (const link of links)
+            assert.ok(
+              routes.includes(link),
+              `${path} unknown internal link ${link}`,
+            );
         }
-        await page.goto(`${base}/calculator`);
+        for (const [route, endpoint] of [
+          ["/target-profit", "target-profit"],
+          ["/maximum-buy-price", "maximum-buy-price"],
+          ["/calculator", "sale"],
+        ]) {
+          await page.goto(`${base}${route}`);
+          await page
+            .getByRole("button", { name: t("Load example"), exact: true })
+            .click();
+          await page.locator("#transactionDate").fill("2026-12-02");
+          const calculation = page.waitForResponse(
+            (r) =>
+              r.url().endsWith(`/api/calculations/${endpoint}`) &&
+              r.request().method() === "POST",
+          );
+          await page
+            .getByRole("button", { name: t("Calculate"), exact: true })
+            .click();
+          const result = await calculation;
+          assert.ok(result.ok(), `${endpoint} HTTP ${result.status()}`);
+          assert.equal((await result.json()).success, true);
+          assert.equal(result.headers()["cache-control"], "no-store");
+          await page
+            .getByRole("button", {
+              name: t("Reports and sharing"),
+              exact: true,
+            })
+            .waitFor({ state: "visible" });
+        }
+        // Exercise the print component without opening an OS dialog. Native PDF saving is a manual check.
+        await page.evaluate(() => {
+          globalThis.print = () => {
+            const sheet = document.querySelector(".sbi-report-sheet");
+            if (!sheet || !document.body.classList.contains("sbi-printing"))
+              throw new Error("Missing print sheet");
+            document.body.dataset.testPrint = sheet.textContent.includes(
+              "SellBuyIt",
+            )
+              ? "ready"
+              : "bad";
+            globalThis.dispatchEvent(new Event("afterprint"));
+          };
+        });
         await page
-          .getByRole("heading", { name: "Stock Sale Calculator", exact: true })
-          .waitFor();
-        await page
-          .getByRole("button", { name: "Load example", exact: true })
+          .getByRole("button", { name: t("Reports and sharing"), exact: true })
           .click();
-        await page.locator("#transactionDate").fill("2026-11-27");
-        const calculation = page.waitForResponse(
-          (r) =>
-            r.url().includes("/api/calculations/sale") &&
-            r.request().method() === "POST",
+        await page
+          .getByRole("button", { name: t("Print / Save as PDF"), exact: true })
+          .click();
+        assert.equal(
+          await page.locator("body").getAttribute("data-test-print"),
+          "ready",
         );
+        assert.equal(await page.locator("body.sbi-printing").count(), 0);
+        const csv = page.waitForEvent("download");
         await page
-          .getByRole("button", { name: "Calculate", exact: true })
+          .getByRole("button", { name: t("Download CSV"), exact: true })
           .click();
-        const result = await calculation;
-        assert.ok(result.ok(), `API HTTP ${result.status()}`);
-        assert.equal((await result.json()).success, true);
+        assert.match((await csv).suggestedFilename(), /SellBuyIt.*\.csv$/i);
+        await page.locator(".report-image-options summary").click();
+        const fields = page.locator(
+          ".report-image-options input[type=checkbox]",
+        );
+        assert.ok(await fields.count());
+        assert.equal(
+          await page.locator(".report-image-options input:checked").count(),
+          0,
+        );
+        await fields.first().check();
         await page
-          .getByRole("button", { name: "Reports and sharing", exact: true })
-          .waitFor({ state: "visible" });
+          .getByRole("button", { name: t("Prepare image"), exact: true })
+          .click();
+        await page.locator(".report-card-image").waitFor({ state: "visible" });
+        const image = page.waitForEvent("download");
+        await page
+          .getByRole("button", { name: t("Download image"), exact: true })
+          .click();
+        assert.match((await image).suggestedFilename(), /SellBuyIt.*\.png$/i);
         // An upgrade removes old history and ignores old scenario URLs.
         await page.evaluate(() => {
           localStorage.setItem("sellbuyit.scenario-history.v1", "obsolete");
@@ -136,6 +204,9 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
             .evaluate((node) => getComputedStyle(node).position),
           "sticky",
         );
+        const manifest = await page.request.get(`${base}/manifest.webmanifest`);
+        assert.ok(manifest.ok());
+        assert.equal((await manifest.json()).start_url, "/");
         await page.locator(".install-app summary").click();
         assert.ok(
           await page
@@ -173,10 +244,14 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
         const help = page.locator(".field-help").first();
         await help.waitFor({ state: "visible" });
         const tipId = await help.getAttribute("aria-describedby");
-        const tooltip = page
-          .locator("[role=tooltip]")
-          .filter({ hasText: /Choose the broker/ });
         assert.ok(tipId);
+        const tooltip = page.locator(`[role="tooltip"][id="${tipId}"]`);
+        assert.equal(
+          await tooltip.textContent(),
+          t(
+            "Choose the broker whose charges should be used. Brokerage and demat charges can differ between brokers.",
+          ),
+        );
         await help.hover();
         await tooltip.waitFor({ state: "visible" });
         await page.keyboard.press("Escape");

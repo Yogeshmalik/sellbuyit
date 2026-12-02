@@ -50,6 +50,7 @@ export default [
         localStorage: "readonly",
         getComputedStyle: "readonly",
         document: "readonly",
+        location: "readonly",
       },
     },
   },

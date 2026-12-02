@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Optional source link reachability check
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_links }}
         run: npm run check:rules -- --links

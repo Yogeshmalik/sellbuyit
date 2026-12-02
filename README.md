@@ -21,14 +21,14 @@ Supports Zerodha, Groww, Upstox, Angel One and FYERS (coverage from 27 Nov 2026)
 
 ## Run locally
 
-Use Node.js 24 LTS (24.15.0 or newer within the 24.x line recommended) and npm. Node 22.22.2 or newer within 22.x is also compatible with the versions recorded in the previous lockfile. The test dependencies have stricter Node requirements than Vite alone. From the repository root:
+Use the latest supported Node.js 24 LTS release (at least 24.15.0 for the locked test dependencies) and npm. The project pins the 24.x major line in `package.json` and `.nvmrc` so local development, CI and Vercel use the same runtime family. From the repository root:
 
 ```bash
 npm install
 npm run dev
 ```
 
-If a matching `package-lock.json` exists, prefer `npm ci` instead of `npm install` for repeatable installs. Keep a valid lockfile committed; do not regenerate it unnecessarily.
+Use the committed `package-lock.json` with `npm ci` for repeatable installs. Keep it committed; do not regenerate it unnecessarily.
 
 - Frontend: <http://localhost:5173>
 - Express API: <http://localhost:3001/api/health>
@@ -175,9 +175,9 @@ Run `npm run test:smoke` for dependency-free money-flow, reconciliation, benchma
 - **Performance:** existing route-level lazy imports remain. The PNG drawing module now loads only on explicit image export. Run the local gzip-size report after building; compare real measurements rather than claim a speed improvement. No user-performance telemetry is transmitted.
 - **Source review:** `/sources` flags missing/invalid/future dates or references at least 90 calendar days old (IST). This is a maintenance reminder, not proof of incorrect or correct rates. Check official publications and preserve unresolved exceptions. Never refresh a verification date without an actual review. No formula or rate has changed in Stage 8.
 
-### Release checks (Node.js 22, project root)
+### Release checks (Node.js 24 LTS, project root)
 
-Use `npm ci` when a matching committed lockfile exists. The supplied project has no lockfile: run `npm install`, review the generated lockfile and commit it after a successful full verification. Do not fabricate or bypass a lockfile if installation fails.
+The current project includes a matching `package-lock.json`. Run `npm ci`; do not regenerate or bypass the lockfile merely to make an install succeed.
 
 ```bash
 npm run test:smoke       # All dependency-free Node checks
@@ -218,7 +218,7 @@ The browser runner uses only local servers and synthetic examples. It checks rou
 
 GitHub Actions: `Project quality` runs smoke tests, installs dependencies, runs tests/lint/build and local browser checks; `Financial source review reminder` checks review dates weekly and offers an optional manual URL check. Workflows need GitHub Actions enabled and available account quota. No automatic deployments, financial changes or secrets are required. A failing job is a review signal, not a reason to disable tests. No CI success is claimed until jobs actually execute.
 
-### Stage 9 — financial verification and simple-mode consistency
+### Stage 9 - financial verification and simple-mode consistency
 
 - Simple mode uses one buy and sell order, full unused annual qualifying LTCG allowance and no custom advanced tax inputs. Expand advanced inputs to apply your saved draft values; changing mode clears the previous result. Only the relevant share quantities are submitted.
 - Date classification and FIFO checks share the same calendar calculation. Manual statement review separates purchase and sale differences. See [the financial source register](docs/FINANCIAL_SOURCES.md) for the 2 December 2026 targeted source review and remaining exceptions.
@@ -234,7 +234,7 @@ npm run check:rules
 
 For the Stage 9 financial regression file only, run `npm exec -- vitest run tests/unit/stage9-financial.test.js`. All 49 dependency-free smoke checks passed in the review environment. Full Vitest execution and production build remain unverified; real broker contract-note fixtures are still required. The Stage 9 patch did not include later UI cleanup.
 
-### Stage 10 — shared UI and responsive controls
+### Stage 10 - shared UI and responsive controls
 
 - Forms share 18px editable text, 46px single-line controls, consistent spacing and label/control/feedback alignment. Native selects/date fields are retained; manual zoom is not disabled.
 - Help appears on mouse hover or keyboard focus and on tap for touch devices. Press Escape to dismiss it. Desktop navigation remains right-aligned; mobile navigation closes on route change or Escape.
@@ -242,7 +242,7 @@ For the Stage 9 financial regression file only, run `npm exec -- vitest run test
 - Run `npm run test:smoke` (53 checks), `npm exec -- vitest run tests/unit/stage10-ui.test.jsx`, and the existing `npm run test:browser` after building and starting the API/preview. The browser runner checks the real app in Chromium, Firefox and WebKit; physical iPhone/iPad verification is still required.
 - The review environment passed 117 representative Chromium CSS-layout cases (320–1920px, three languages and three layouts). Full React execution, Vitest and production build remain unverified because required npm packages are unavailable locally.
 
-## Stage 11 — simpler results and exports
+## Stage 11 - simpler results and exports
 
 - Scenario links, JSON import/export and draft history are retired. Legacy local history is removed on a best-effort basis on startup; old `#scenario=` fragments are ignored and removed where possible. No other storage keys are cleared. Previously downloaded files or browser-history copies are not erased. Ordinary page URLs and optional Remember trade inputs still work.
 - Results keep the main figures and warnings visible. Expand Explain my result for the money flow, and Advanced tools for statement matching, optional inflation comparison and calendar reminders. The full line-item table and sources remain available.
@@ -261,3 +261,19 @@ node --test tests/smoke/stage12.check.mjs
 ```
 
 For interactive tests and a production build, install the locked dependencies and use the existing `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` commands. Review the three languages in a real browser before release.
+
+## Stage 13 - release verification
+
+From the repository root, with the latest Node 24 LTS installed:
+
+```bash
+npm ci
+npm run verify
+npm audit --audit-level=high
+```
+
+`verify` stops at the first failed command: smoke and Vitest tests, ESLint, backend syntax checks, production build, generated route/static-asset validation, bundle-size reporting and financial source inventory. It does not silently skip failed checks. `npm run check:build` inspects built files, while `npm run check:bundle` reports asset sizes rather than real-user timing. The existing dependency versions remain locked; no advisory clearance is implied until the registry audit succeeds.
+
+Then install the isolated Playwright tools as described above, start the local API and preview, and run `npm run test:browser`. The browser tests exercise all three main calculators, internal links, translated responsive layouts, retired-history removal, print preparation, CSV/PNG downloads and installation instructions. They do not open a native print dialog or install the app.
+
+Before public release, follow [the release and legal review checklist](docs/RELEASE_CHECKLIST.md). Do not treat the smoke suite, a successful build or an official-source timestamp as certification of financial accuracy. Confirm the Vercel project uses Node 24.x and verify deployed routes and headers with synthetic inputs.

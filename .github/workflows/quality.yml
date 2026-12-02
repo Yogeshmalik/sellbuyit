@@ -13,22 +13,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Dependency-free regression checks
         run: npm run test:smoke
-      - name: Install application dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            echo '::warning::No committed npm lockfile. Dependency resolution is not reproducible.'
-            npm install --no-audit --no-fund
-          fi
-      - run: npm test
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm run check:bundle
+      - name: Install locked application dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify release
+        run: npm run verify
+      - name: Check published dependency advisories
+        run: npm audit --audit-level=high
       - name: Install isolated browser test tools
         run: |
           npm install --prefix .browser-tools --no-package-lock --no-audit --no-fund playwright@1.56.1

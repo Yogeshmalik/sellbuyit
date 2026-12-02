@@ -14,12 +14,14 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js && node --check server/calculators/planning.js && node --check server/calculators/planningDates.js && node --check server/validation.js",
+    "typecheck": "node --check server/index.js && node --check server/calculators/engine.js && node --check server/calculators/charges.js && node --check server/calculators/planning.js && node --check server/calculators/planningDates.js && node --check server/validation.js && node --check server/calculators/requestBody.js && node --check server/calculators/request.js",
     "test:smoke": "node --test tests/smoke/*.mjs",
     "check:bundle": "node scripts/bundle-report.mjs",
     "check:rules": "node scripts/check-financial-sources.mjs",
     "test:browser": "node --test tests/browser/browser.check.mjs",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "check:build": "node scripts/check-build.mjs",
+    "verify": "npm run test && npm run lint && npm run typecheck && npm run build && npm run check:build && npm run check:bundle && npm run check:rules"
   },
   "keywords": [],
   "dependencies": {
@@ -44,5 +46,8 @@
     "prettier": "^3.9.9",
     "vite": "^8.3.3",
     "vitest": "^5.0.3"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
