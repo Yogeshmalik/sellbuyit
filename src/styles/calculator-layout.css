@@ -4,6 +4,9 @@
   color: #f3f4f6;
   background: #0b0f14;
   font-synthesis: none;
+  --control-height: 46px;
+  --field-gap: 7px;
+  --focus-color: #65c8ef;
 }
 html {
   scroll-behavior: smooth;
@@ -31,14 +34,46 @@ select,
 textarea {
   font: inherit;
 }
-/* Keep editable controls at least 16px before focus, even on iPads
-   with a mouse/trackpad or browsers using desktop-site mode. */
+/* A single editable-control baseline for every page. Keep 18 CSS px before
+   focus (including iPad desktop mode); do not restrict manual zoom. */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
-  font-size: 16px;
+  font-size: 18px;
+  line-height: 1.35;
   min-width: 0;
   max-width: 100%;
+  width: 100%;
+  min-height: var(--control-height);
+  background: #0b0f14;
+  color: #f3f4f6;
+  border: 1px solid #344250;
+  border-radius: 5px;
+  padding: 9px 11px;
+  scroll-margin-top: 125px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select {
+  height: var(--control-height);
+}
+textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #13d18a;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.2em;
+}
+input:focus,
+select:focus,
+textarea:focus,
+summary:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
 }
 main {
   flex: 1 0 auto;
@@ -65,9 +100,11 @@ main {
 }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(315px, 440px) minmax(0, 1fr);
+  grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
   gap: 24px;
   margin-top: 32px;
+  min-width: 0;
+  align-items: start;
 }
 .panel,
 .results,
@@ -76,79 +113,77 @@ main {
   border: 1px solid #26313d;
   border-radius: 8px;
   padding: 24px;
+  min-width: 0;
 }
 .panel h2 {
   margin: 0 0 20px;
   font-size: 1rem;
 }
-.form-grid {
+/* Shared field rows. Subgrid aligns labels, controls and feedback across
+   each row, including longer Hindi/Hinglish labels and validation errors.
+   Browsers without subgrid retain a two-line label reserve. */
+.form-grid,
+.advanced-grid,
+.target-settings,
+.review-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  min-width: 0;
+  align-items: start;
 }
 .field {
   display: grid;
-  gap: 7px;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--field-gap);
+  min-width: 0;
   color: #d6dbe2;
   font-size: 0.82rem;
+  align-content: start;
+}
+.field-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.field-label label {
+  flex: 1;
+  min-width: 0;
+  padding-block: 3px;
+}
+:is(.form-grid, .advanced-grid, .target-settings, .review-fields)
+  > .field
+  > .field-label {
+  min-height: 2.8em;
+}
+.field-feedback {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.field-feedback:empty {
+  min-height: 0;
 }
 .field small {
-  color: #85909d;
-  font-size: 0.72rem;
-  line-height: 1.35;
+  color: #aab6c2;
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
-input,
-select {
-  width: 100%;
-  background: #0b0f14;
-  color: #f3f4f6;
-  border: 1px solid #344250;
-  border-radius: 5px;
-  padding: 10px 11px;
-  outline: none;
-}
-input:focus,
-select:focus,
-summary:focus,
-.tip:focus {
-  outline: 2px solid #65c8ef;
-  outline-offset: 2px;
-}
-.tip {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  margin-left: 5px;
-  border: 1px solid #607080;
-  border-radius: 50%;
-  color: #9ca3af;
-  font-size: 10px;
-  font-weight: 800;
-  cursor: help;
-  position: relative;
-}
-.tip::after {
-  content: attr(data-tip);
-  display: none;
-  position: absolute;
-  z-index: 5;
-  top: 21px;
-  left: 0;
-  width: min(230px, 75vw);
-  padding: 8px;
-  background: #26313d;
-  border: 1px solid #445565;
-  border-radius: 4px;
-  color: #f3f4f6;
-  font-size: 0.72rem;
-  font-weight: 400;
-  line-height: 1.4;
-  white-space: normal;
-}
-.tip:hover::after,
-.tip:focus::after {
-  display: block;
+@supports (grid-template-rows: subgrid) {
+  :is(.form-grid, .advanced-grid, .target-settings, .review-fields) > .field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  :is(.form-grid, .advanced-grid, .target-settings, .review-fields)
+    > .field
+    > .field-label {
+    min-height: 0;
+  }
 }
 .advanced {
   grid-column: 1/-1;
@@ -161,9 +196,6 @@ summary:focus,
   cursor: pointer;
 }
 .advanced-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
   margin-top: 14px;
 }
 button {
@@ -174,10 +206,13 @@ button {
   color: #061117;
   border-radius: 5px;
   padding: 12px;
+  min-height: var(--control-height);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-weight: 750;
   cursor: pointer;
 }
-button:hover {
+button:where(:hover:not(:disabled)) {
   background: #65c8ef;
 }
 .error {
@@ -222,7 +257,7 @@ button:hover {
 }
 .summary {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   padding: 20px 0;
 }
@@ -277,11 +312,13 @@ thead {
   padding-top: 18px;
 }
 .field.has-error input,
-.field.has-error select {
+.field.has-error select,
+.field.has-error textarea {
   border-color: #ef4444;
 }
 .field.has-error input:focus,
-.field.has-error select:focus {
+.field.has-error select:focus,
+.field.has-error textarea:focus {
   outline-color: #ef4444;
 }
 .field-error {
@@ -295,17 +332,11 @@ thead {
   margin: 16px 0 0;
 }
 .target-settings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
   margin-bottom: 16px;
 }
 button:disabled {
   opacity: 0.6;
-  cursor: wait;
-}
-button:disabled:hover {
-  background: #2d92b8;
+  cursor: not-allowed;
 }
 .page-guide strong {
   color: #f3f4f6;

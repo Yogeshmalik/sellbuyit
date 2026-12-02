@@ -176,3 +176,158 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     },
   );
 }
+
+// Stage 10: test the actual built application, not just CSS source patterns.
+for (const engine of ["chromium", "firefox", "webkit"]) {
+  test(
+    `${engine}: aligned controls, translations, hover/focus help and navigation`,
+    { timeout: 180000 },
+    async () => {
+      await ready();
+      const browser = await playwright[engine].launch({ headless: true });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 900 },
+        });
+        await page.goto(`${base}/calculator`);
+        const help = page.locator(".field-help").first();
+        await help.waitFor({ state: "visible" });
+        const tipId = await help.getAttribute("aria-describedby");
+        const tooltip = page
+          .locator("[role=tooltip]")
+          .filter({ hasText: /Choose the broker/ });
+        assert.ok(tipId);
+        await help.hover();
+        await tooltip.waitFor({ state: "visible" });
+        await page.keyboard.press("Escape");
+        await tooltip.waitFor({ state: "hidden" });
+        await page.mouse.move(0, 0);
+        await help.focus();
+        await tooltip.waitFor({ state: "visible" });
+        await page.keyboard.press("Escape");
+        await tooltip.waitFor({ state: "hidden" });
+        for (const route of [
+          "/calculator",
+          "/target-profit",
+          "/maximum-buy-price",
+          "/trade-planning",
+          "/compare",
+          "/faq",
+        ]) {
+          await page.goto(`${base}${route}`);
+          await page.locator("main h1").first().waitFor({ state: "visible" });
+          for (const language of ["en", "hi", "hinglish"]) {
+            await page.locator(".language-switch").selectOption(language);
+            for (const width of [320, 390, 768, 1024, 1025, 1440]) {
+              await page.setViewportSize({ width, height: 900 });
+              const layout = await page.evaluate(() => {
+                const visible = (el) => el.getClientRects().length > 0;
+                const controls = [
+                  ...document.querySelectorAll(
+                    "input:not([type=checkbox]):not([type=radio]), select, textarea",
+                  ),
+                ].filter(visible);
+                const undersized = controls
+                  .filter(
+                    (el) =>
+                      parseFloat(getComputedStyle(el).fontSize) < 18 ||
+                      el.getBoundingClientRect().height < 45,
+                  )
+                  .map((el) => el.id || el.tagName);
+                const misaligned = [];
+                for (const group of document.querySelectorAll(
+                  ".form-grid, .advanced-grid, .target-settings, .review-fields",
+                )) {
+                  const fields = [...group.children].filter(
+                    (el) => el.classList.contains("field") && visible(el),
+                  );
+                  for (let i = 0; i < fields.length; i++)
+                    for (let j = i + 1; j < fields.length; j++) {
+                      const a = fields[i],
+                        b = fields[j];
+                      if (
+                        Math.abs(
+                          a.getBoundingClientRect().top -
+                            b.getBoundingClientRect().top,
+                        ) > 1
+                      )
+                        continue;
+                      const ac = a.querySelector("input, select, textarea"),
+                        bc = b.querySelector("input, select, textarea");
+                      if (
+                        ac &&
+                        bc &&
+                        Math.abs(
+                          ac.getBoundingClientRect().top -
+                            bc.getBoundingClientRect().top,
+                        ) > 1
+                      )
+                        misaligned.push([ac.id, bc.id]);
+                    }
+                }
+                return {
+                  overflow:
+                    document.documentElement.scrollWidth >
+                    globalThis.innerWidth + 2,
+                  undersized,
+                  misaligned,
+                };
+              });
+              assert.equal(
+                layout.overflow,
+                false,
+                `${engine} ${route} ${language} ${width} overflow`,
+              );
+              assert.deepEqual(
+                layout.undersized,
+                [],
+                `${engine} ${route} ${language} ${width} controls`,
+              );
+              assert.deepEqual(
+                layout.misaligned,
+                [],
+                `${engine} ${route} ${language} ${width} alignment`,
+              );
+            }
+          }
+        }
+        await page.goto(`${base}/`);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator(".mobile-nav-toggle").click();
+        assert.equal(
+          await page
+            .locator('#primary-navigation a[href="/calculator"]')
+            .getAttribute("aria-current"),
+          "page",
+        );
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await page
+            .locator(".mobile-nav-toggle")
+            .getAttribute("aria-expanded"),
+          "false",
+        );
+        const touch = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          hasTouch: true,
+        });
+        try {
+          const mobile = await touch.newPage();
+          await mobile.goto(`${base}/calculator`);
+          const trigger = mobile.locator(".field-help").first();
+          await trigger.tap();
+          await mobile.locator("[role=tooltip]:visible").waitFor();
+          await trigger.tap();
+          assert.equal(
+            await mobile.locator("[role=tooltip]:visible").count(),
+            0,
+          );
+        } finally {
+          await touch.close();
+        }
+      } finally {
+        await browser.close();
+      }
+    },
+  );
+}

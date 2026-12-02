@@ -120,19 +120,10 @@
   gap: 12px;
   margin: 12px 0;
 }
-.review-section input,
-.review-section select {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 18px;
-  min-height: 44px;
-}
 .review-section button {
   margin: 8px 0;
   width: auto;
   max-width: 100%;
-  min-height: 44px;
   white-space: normal;
 }
 .review-table {

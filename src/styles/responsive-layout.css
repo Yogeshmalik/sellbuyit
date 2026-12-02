@@ -1,45 +1,13 @@
-/* Responsive calculator layout and touch-friendly form controls. */
-
-@media (max-width: 850px) {
+/* Responsive layout only; shared editable-control sizing lives in calculator-layout.css. */
+@media (max-width: 980px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
   main {
     padding: 32px 16px;
   }
-  .results {
-    overflow: hidden;
-  }
-  table {
-    display: block;
-    overflow-x: auto;
-  }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-/* Keep fields and their grid tracks within touch/tablet viewports.
-   The minimum input font size is defined in calculator-layout.css. */
-
-@media (max-width: 1024px), (any-pointer: coarse) {
-  .field {
-    min-width: 0;
-  }
-  .form-grid,
-  .advanced-grid,
-  .target-settings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 460px) {
-  .tip::after {
-    left: auto;
-    right: 0;
-  }
   .panel,
   .results,
   .empty {
@@ -48,64 +16,28 @@
   .workspace {
     margin-top: 22px;
   }
-  .summary {
-    grid-template-columns: 1fr;
-  }
+  .summary,
   .form-grid,
   .advanced-grid,
   .target-settings {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* iOS Safari may magnify small controls when focused. Use an explicit
-   size above its usual 16px threshold before focus, including iPad desktop
-   mode. Keep manual zoom available and allow native keyboard scrolling. */
-@media (max-width: 1024px), (any-pointer: coarse) {
-  .field input,
-  .field select,
-  .field textarea,
-  input:not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea {
-    font-size: 17px;
-    scroll-margin-top: 90px;
-  }
-  .panel,
-  .form-grid,
-  .advanced,
-  .advanced-grid,
-  .target-settings {
-    min-width: 0;
+  :is(.form-grid, .advanced-grid, .target-settings, .review-fields)
+    > .field
+    > .field-label {
+    min-height: 0;
   }
 }
-
+/* Safari-specific native date width correction; retains the native picker. */
 @supports (-webkit-touch-callout: none) {
-  .field input,
-  .field select,
-  .field textarea {
-    font-size: 17px;
-  }
-}
-
-/* Explicit iOS focus sizing; do not disable manual zoom. Native date controls
-   must fit inside the grid, including Safari's intrinsic minimum size. */
-@supports (-webkit-touch-callout: none) {
-  #root input:not([type="checkbox"]):not([type="radio"]),
-  #root select,
-  #root textarea {
-    font-size: 18px;
+  input[type="date"] {
     min-width: 0;
     max-width: 100%;
-    -webkit-text-size-adjust: 100%;
-  }
-  #root input[type="date"] {
     width: 100%;
-    -webkit-appearance: none;
-    appearance: none;
   }
-  #root input[type="date"]::-webkit-date-and-time-value {
-    text-align: left;
-    min-height: 1.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

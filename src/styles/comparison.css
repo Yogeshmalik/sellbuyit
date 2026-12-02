@@ -17,7 +17,8 @@
   margin: 20px 0 0;
 }
 .comparison-tabs button {
-  min-height: 44px;
+  width: auto;
+  margin: 0;
 }
 .comparison-tabs [aria-pressed="true"] {
   border-color: #13d18a;
@@ -26,14 +27,6 @@
 .comparison-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   margin: 18px 0;
-}
-.comparison-grid input,
-.comparison-grid select {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 18px;
-  min-height: 44px;
 }
 .comparison-table {
   overflow-x: auto;
@@ -152,10 +145,6 @@
   font-weight: 700;
 }
 
-.comparison-tabs button {
-  width: auto;
-  margin: 0;
-}
 .comparison-tax-context {
   border: 1px solid #344250;
   border-radius: 6px;

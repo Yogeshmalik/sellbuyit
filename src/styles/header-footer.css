@@ -5,19 +5,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(16px, 3vw, 40px);
+  gap: clamp(10px, 1.5vw, 24px);
   width: 100%;
   max-width: 1440px;
   min-height: 76px;
   margin: 0 auto;
-}
-
-footer {
-  justify-content: space-between;
-}
-
-.topbar nav::-webkit-scrollbar {
-  display: none;
 }
 
 .topbar {
@@ -41,24 +33,21 @@ footer {
   font-size: clamp(1.18rem, 1.7vw, 1.45rem);
 }
 
-.topbar .topbar__nav {
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  white-space: nowrap;
-  overflow-y: hidden;
-  overflow-x: auto;
-  flex-wrap: nowrap;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: clamp(8px, 1.6vw, 24px);
-  min-width: 0;
+/* Shared header controls; desktop navigation wraps instead of clipping. */
+.language-switch {
+  width: auto;
+  flex: 0 0 auto;
+  max-width: 140px;
   margin-left: auto;
 }
-
+.topbar .topbar__nav {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0 14px;
+}
 .topbar .topbar__nav a {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -68,7 +57,8 @@ footer {
   font-size: 0.88rem;
   font-weight: 550;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transition: color 160ms ease;
 }
 
@@ -99,9 +89,10 @@ footer {
   display: none;
   align-items: center;
   justify-content: center;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+  flex: 0 0 var(--control-height);
+  width: var(--control-height);
+  height: var(--control-height);
+  min-height: var(--control-height);
   margin: 0;
   padding: 0;
   border: 1px solid #2b3946;
@@ -162,7 +153,8 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: nowrap; /* Ensures logo and credit stay on one line */
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .brand--footer .brand__mark {
@@ -176,12 +168,18 @@ footer {
 
 .brand--footer .brand__tagline {
   font-size: 0.46rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.site-footer__top .brand {
+  flex: 0 1 auto;
 }
 
 .site-footer__credit {
   justify-content: flex-end;
   margin-left: auto;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -189,7 +187,9 @@ footer {
   font-size: 0.85rem;
   text-decoration: none;
   transition: color 160ms ease;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .site-footer__credit:hover {
@@ -200,6 +200,7 @@ footer {
   display: block;
   width: 20px;
   height: 20px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -259,12 +260,6 @@ footer {
   .topbar {
     padding-inline: 20px;
   }
-  .topbar .topbar__nav {
-    gap: 16px;
-  }
-  .topbar .topbar__nav a {
-    font-size: 0.82rem;
-  }
   .site-footer {
     padding-inline: 20px;
   }
@@ -287,7 +282,7 @@ footer {
   }
   .mobile-nav-toggle {
     display: inline-flex;
-    margin-left: auto;
+    margin-left: 0;
   }
   .topbar .topbar__nav {
     position: absolute;
@@ -305,13 +300,18 @@ footer {
     border-radius: 0 0 16px 16px;
     background: #101922;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
+    max-height: 70vh;
+    max-height: 70dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .topbar .topbar__nav.is-open {
     display: flex;
   }
   .topbar .topbar__nav a {
+    flex-shrink: 0;
     min-height: 46px;
-    padding: 0 12px;
+    padding: 8px 12px;
     border-radius: 9px;
     font-size: 0.92rem;
   }
@@ -359,19 +359,6 @@ footer {
   }
 }
 
-.brand--footer {
-  white-space: nowrap;
-}
-
-@media (max-width: 620px) {
-  .topbar .topbar__nav {
-    flex: 1 1 0;
-  }
-  .site-footer__credit svg {
-    flex: 0 0 auto;
-  }
-}
-
 @media (max-width: 420px) {
   .site-footer__copyright {
     flex: 1 1 100%;
@@ -403,14 +390,6 @@ footer {
     flex-wrap: wrap;
     white-space: normal;
     overflow: visible;
-    gap: 0 14px;
     padding-block: 6px;
-  }
-  .topbar .language-switch {
-    margin-left: auto;
-  }
-  .topbar .topbar__nav a {
-    white-space: normal;
-    min-height: 36px;
   }
 }

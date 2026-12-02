@@ -235,4 +235,12 @@ npm run typecheck
 npm run check:rules
 ```
 
-For the Stage 9 financial regression file only, run `npm exec -- vitest run tests/unit/stage9-financial.test.js`. All 49 dependency-free smoke checks passed in the review environment. Full Vitest execution and production build remain unverified; real broker contract-note fixtures are still required. No Stage 10–13 UI cleanup has been applied by this patch.
+For the Stage 9 financial regression file only, run `npm exec -- vitest run tests/unit/stage9-financial.test.js`. All 49 dependency-free smoke checks passed in the review environment. Full Vitest execution and production build remain unverified; real broker contract-note fixtures are still required. The Stage 9 patch did not include later UI cleanup.
+
+### Stage 10 - shared UI and responsive controls
+
+- Forms share 18px editable text, 46px single-line controls, consistent spacing and label/control/feedback alignment. Native selects/date fields are retained; manual zoom is not disabled.
+- Help appears on mouse hover or keyboard focus and on tap for touch devices. Press Escape to dismiss it. Desktop navigation remains right-aligned; mobile navigation closes on route change or Escape.
+- Stage 10 does not change the engine, tariffs, tax rules, scenario features or calculation requests.
+- Run `npm run test:smoke` (53 checks), `npm exec -- vitest run tests/unit/stage10-ui.test.jsx`, and the existing `npm run test:browser` after building and starting the API/preview. The browser runner checks the real app in Chromium, Firefox and WebKit; physical iPhone/iPad verification is still required.
+- The review environment passed 117 representative Chromium CSS-layout cases (320–1920px, three languages and three layouts). Full React execution, Vitest and production build remain unverified because required npm packages are unavailable locally.

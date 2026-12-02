@@ -1,10 +1,4 @@
 /* Stage 2 controls: shared tokens and the existing dark theme. */
-.language-switch {
-  width: auto;
-  flex: 0 0 auto;
-  max-width: 125px;
-  min-height: 42px;
-}
 .draft-actions {
   display: flex;
   flex-wrap: wrap;
@@ -19,61 +13,61 @@
   background: #17232d;
   border: 1px solid #344250;
   font-size: 0.85rem;
+  min-height: var(--control-height);
 }
-.secondary-action:hover {
+.secondary-action:hover:not(:disabled) {
   background: #263b46;
 }
-.field-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.field-label label {
-  flex: 1;
-}
+/* Compact help trigger and viewport-clamped portal from FormField.jsx. */
 .field-help {
-  position: relative;
-  color: #a9c0ce;
-  font-size: 0.8rem;
-}
-.field-help summary {
-  cursor: pointer;
-  list-style: none;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   border: 1px solid #607080;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-}
-.field-help summary::-webkit-details-marker {
-  display: none;
-}
-.field-help > span {
-  display: block;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 10;
-  width: min(235px, 65vw);
-  padding: 10px;
-  background: #26313d;
-  border: 1px solid #445565;
-  border-radius: 5px;
-  color: #f3f4f6;
-  font-weight: 400;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-caption .field-help {
-  display: inline-block;
+  color: #d6e2eb;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: help;
   vertical-align: middle;
 }
-caption .field-help > span {
-  right: auto;
-  left: 0;
+.field-help:hover,
+.field-help:focus-visible {
+  background: #26313d;
+  color: #fff;
+}
+.field-tooltip {
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 1px solid #607080;
+  border-radius: 6px;
+  background: #26313d;
+  color: #f3f4f6;
+  box-shadow: 0 8px 22px #0006;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+.field-tooltip[hidden] {
+  display: none;
+}
+@media print {
+  .field-tooltip {
+    display: none !important;
+  }
 }
 .money-steps {
   display: grid;
@@ -155,36 +149,6 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 950px) {
-  .topbar__inner {
-    gap: 10px;
-  }
-}
-@media (max-width: 1024px) {
-  .language-switch {
-    margin-left: auto;
-  }
-  .mobile-nav-toggle {
-    margin-left: 0;
-  }
-  .topbar .topbar__nav {
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-}
-@media (max-width: 460px) {
-  .field-help > span {
-    position: static;
-    width: auto;
-    min-width: 0;
-  }
-  .field-label {
-    flex-wrap: wrap;
-  }
-  .field-help[open] {
-    flex-basis: 100%;
-  }
-}
 .advanced-note {
   grid-column: 1/-1;
   margin: 0;
@@ -198,6 +162,11 @@ summary:focus-visible {
 }
 .result-table-scroll table {
   display: table;
+  min-width: 430px;
+}
+.result-table-scroll th:first-child,
+.result-table-scroll td:first-child {
+  white-space: normal;
 }
 .result-table-scroll:focus-visible {
   outline: 2px solid #65c8ef;

@@ -1,6 +1,12 @@
 import { useLanguage } from "./locales/Language.jsx";
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
-import { Suspense, lazy, useState } from "react";
+import {
+  BrowserRouter,
+  Link,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
+import { Suspense, lazy, useRef, useState } from "react";
 import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PageMetadata from "./components/PageMetadata.jsx";
@@ -37,71 +43,90 @@ function MenuIcon({ open }) {
   );
 }
 
-function App() {
+const navigation = [
+  ["/calculator", "Stock Sale", ["/"]],
+  ["/target-profit", "Target Profit"],
+  ["/maximum-buy-price", "Maximum Buy"],
+  ["/trade-planning", "Trade Planning", ["/sell-or-wait"]],
+  ["/compare", "Compare"],
+  ["/how-it-works", "How It Works"],
+  ["/faq", "FAQs"],
+];
+function SiteHeader() {
   const { t, language, setLanguage } = useLanguage();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
-  const closeMobileNav = () => setMobileNavOpen(false);
-
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
+  const [menu, setMenu] = useState({ key: location.key, open: false });
+  const mobileNavOpen = menu.key === location.key && menu.open;
+  // Reset route-scoped menu state on navigation, including history traversal.
+  if (menu.key !== location.key) setMenu({ key: location.key, open: false });
+  const menuButton = useRef(null);
+  const closeMobileNav = () => setMenu({ key: location.key, open: false });
+  function handleHeaderKey(event) {
+    if (event.key === "Escape" && mobileNavOpen) {
+      closeMobileNav();
+      menuButton.current?.focus();
+    }
+  }
+  return (
+    <header className="topbar" onKeyDown={handleHeaderKey}>
+      <div className="topbar__inner">
+        <Brand onClick={closeMobileNav} />
+        <select
+          className="language-switch"
+          aria-label="Language / भाषा"
+          value={language}
+          onChange={(event) => setLanguage(event.target.value)}
+        >
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="hinglish">Hinglish</option>
+        </select>
+        <button
+          className="mobile-nav-toggle"
+          ref={menuButton}
+          type="button"
+          aria-label={
+            mobileNavOpen
+              ? t("Close navigation menu")
+              : t("Open navigation menu")
+          }
+          aria-controls="primary-navigation"
+          aria-expanded={mobileNavOpen}
+          onClick={() => setMenu({ key: location.key, open: !mobileNavOpen })}
+        >
+          <MenuIcon open={mobileNavOpen} />
+        </button>
+        <nav
+          id="primary-navigation"
+          className={`topbar__nav${mobileNavOpen ? " is-open" : ""}`}
+          aria-label={t("Main navigation")}
+        >
+          {navigation.map(([path, label, aliases = []]) => {
+            const current = pathname === path || aliases.includes(pathname);
+            return (
+              <Link
+                key={path}
+                to={path}
+                onClick={closeMobileNav}
+                className={current ? "active" : undefined}
+                aria-current={current ? "page" : undefined}
+              >
+                {t(label)}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+  );
+}
+function App() {
+  const { t } = useLanguage();
   return (
     <BrowserRouter>
       <PageMetadata />
-      <header className="topbar">
-        <div className="topbar__inner">
-          <Brand />
-          <select
-            className="language-switch"
-            aria-label="Language / भाषा"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-          >
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-            <option value="hinglish">Hinglish</option>
-          </select>
-          <button
-            className="mobile-nav-toggle"
-            type="button"
-            aria-label={
-              mobileNavOpen
-                ? t("Close navigation menu")
-                : t("Open navigation menu")
-            }
-            aria-controls="primary-navigation"
-            aria-expanded={mobileNavOpen}
-            onClick={() => setMobileNavOpen((open) => !open)}
-          >
-            <MenuIcon open={mobileNavOpen} />
-          </button>
-          <nav
-            id="primary-navigation"
-            className={`topbar__nav${mobileNavOpen ? " is-open" : ""}`}
-            aria-label={t("Main navigation")}
-          >
-            <NavLink to="/calculator" onClick={closeMobileNav}>
-              {t("Stock Sale")}
-            </NavLink>
-            <NavLink to="/target-profit" onClick={closeMobileNav}>
-              {t("Target Profit")}
-            </NavLink>
-            <NavLink to="/maximum-buy-price" onClick={closeMobileNav}>
-              {t("Maximum Buy")}
-            </NavLink>
-            <NavLink to="/trade-planning" onClick={closeMobileNav}>
-              {t("Trade Planning")}
-            </NavLink>
-            <NavLink to="/compare" onClick={closeMobileNav}>
-              {t("Compare")}
-            </NavLink>
-            <NavLink to="/how-it-works" onClick={closeMobileNav}>
-              {t("How It Works")}
-            </NavLink>
-            <NavLink to="/faq" onClick={closeMobileNav}>
-              {t("FAQs")}
-            </NavLink>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <Suspense fallback={<PageLoader />}>
         <Routes>

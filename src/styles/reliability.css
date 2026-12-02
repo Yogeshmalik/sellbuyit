@@ -33,7 +33,6 @@
 }
 .stage8-actions button,
 .stage8-panel button {
-  min-height: 44px;
   white-space: normal;
   max-width: 100%;
 }
