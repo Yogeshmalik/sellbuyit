@@ -1,5 +1,6 @@
 .comparison-page {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .comparison-panel {
   margin-top: 24px;
@@ -25,11 +26,14 @@
   color: #13d18a;
 }
 .comparison-grid {
+  width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   margin: 18px 0;
 }
 .comparison-table {
   overflow-x: auto;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   margin-top: 16px;
 }
@@ -124,11 +128,6 @@
 .comparison-notice {
   margin: 24px 0;
 }
-@media (max-width: 620px) {
-  .comparison-panel {
-    padding: 16px;
-  }
-}
 .comparison-statutory {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
@@ -146,6 +145,8 @@
 }
 
 .comparison-tax-context {
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid #344250;
   border-radius: 6px;
   padding: 12px;
@@ -155,4 +156,35 @@
   cursor: pointer;
   color: #d6dbe2;
   min-height: 36px;
+}
+
+/* Narrow comparison forms do not need multi-column subgrid alignment.
+   Explicit tracks avoid auto-fit/intrinsic native-control sizing in WebKit.
+   Keep the page fluid; only the comparison table scrolls horizontally. */
+@media (max-width: 620px) {
+  .comparison-panel {
+    padding: 16px;
+  }
+  .comparison-panel form {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .comparison-grid,
+  .comparison-statutory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison-grid > .field {
+    grid-row: auto;
+    grid-template-rows: auto auto 1fr;
+  }
+  .comparison-grid > .field > .field-label {
+    min-height: 0;
+  }
+  /* Long option labels and date picker internals must not size the grid. */
+  .comparison-grid > .field > :is(select, input[type="date"]) {
+    contain: inline-size;
+  }
+  .comparison-statutory > div {
+    min-width: 0;
+  }
 }
