@@ -45,26 +45,15 @@ describe("Stage 6 report controls", () => {
       expect(document.body).toHaveClass("sbi-printing");
     });
     show();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Reports and sharing" }),
-    );
-    expect(
-      screen.queryByRole("button", { name: "Create link" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Save scenario file" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("Shareable image").closest("details").open).toBe(
-      false,
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Reports and sharing" }));
+    expect(screen.queryByRole("button", { name: "Create link" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save scenario file" })).not.toBeInTheDocument();
+    expect(screen.getByText("Shareable image").closest("details").open).toBe(false);
     fireEvent.click(screen.getByText("Shareable image"));
-    for (const box of screen.getAllByRole("checkbox"))
-      expect(box).not.toBeChecked();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Print / Save as PDF" }),
-    );
+    for (const box of screen.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Print / Save as PDF" }));
     expect(print).toHaveBeenCalledOnce();
-    globalThis.dispatchEvent(new Event("afterprint"));
+    globalThis.dispatchEvent(new globalThis.Event("afterprint"));
     expect(document.body).not.toHaveClass("sbi-printing");
   });
   it("localizes the export controls", () => {

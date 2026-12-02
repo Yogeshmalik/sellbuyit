@@ -537,8 +537,16 @@ export function makeReport({
 // Prevent spreadsheet formula execution. Pure signed numbers remain numeric.
 export function csvCell(value) {
   const text = String(value ?? "");
+  // Ignore leading whitespace and ASCII controls when detecting formula prefixes.
+  let start = 0;
+  while (
+    start < text.length &&
+    (text.charCodeAt(start) <= 31 || /\s/.test(text[start]))
+  ) {
+    start += 1;
+  }
   const safe =
-    (/^[\s\u0000-\u001f\ufeff]*[=+\-@＝＋－＠]/.test(text) ||
+    (/^[=+\-@＝＋－＠]/.test(text.slice(start)) ||
       /^[\t\r\n]/.test(text)) &&
     !numeric.test(text)
       ? `'${text}`

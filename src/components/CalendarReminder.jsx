@@ -18,7 +18,7 @@ export default function CalendarReminder({ eligibilityDates = [] }) {
   function download() {
     try {
       downloadFile(
-        new Blob([calendarEvent(date, type)], {
+        new globalThis.Blob([calendarEvent(date, type)], {
           type: "text/calendar;charset=utf-8",
         }),
         `SellBuyIt-Reminder-${date}.ics`,

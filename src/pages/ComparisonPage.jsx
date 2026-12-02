@@ -160,7 +160,6 @@ export default function ComparisonPage() {
   const field = (key, type = "text", inputMode = "decimal") => ({
     ...(type === "select" ? {} : { type }),
     value: draft[key],
-    onChange: (e) => update(key, e.target.value),
     ...(type === "text" ? { inputMode, maxLength: 18 } : {}),
   });
   const submit = async (e) => {
@@ -312,13 +311,22 @@ export default function ComparisonPage() {
           <form onSubmit={submit}>
             <div className="form-grid comparison-grid">
               <Field label={t("Average buy price")}>
-                <input required {...field("buyPrice")} />
+                <input
+                  required {...field("buyPrice")}
+                  onChange={(e) => update("buyPrice", e.target.value)}
+                />
               </Field>
               <Field label={t("Selling price")}>
-                <input required {...field("sellPrice")} />
+                <input
+                  required {...field("sellPrice")}
+                  onChange={(e) => update("sellPrice", e.target.value)}
+                />
               </Field>
               <Field label={t("Holding type")}>
-                <select {...field("holdingType", "select")}>
+                <select
+                  {...field("holdingType", "select")}
+                  onChange={(e) => update("holdingType", e.target.value)}
+                >
                   <option value="short">{t("Short Term")}</option>
                   <option value="long">{t("Long Term")}</option>
                   <option value="mixed">{t("Short + Long Term")}</option>
@@ -330,25 +338,36 @@ export default function ComparisonPage() {
                     <input
                       required
                       {...field("shortQuantity", "text", "numeric")}
+                      onChange={(e) => update("shortQuantity", e.target.value)}
                     />
                   </Field>
                   <Field label={t("Long-term shares")}>
                     <input
                       required
                       {...field("longQuantity", "text", "numeric")}
+                      onChange={(e) => update("longQuantity", e.target.value)}
                     />
                   </Field>
                 </>
               ) : (
                 <Field label={t("Number of shares")}>
-                  <input required {...field("quantity", "text", "numeric")} />
+                  <input
+                    required {...field("quantity", "text", "numeric")}
+                    onChange={(e) => update("quantity", e.target.value)}
+                  />
                 </Field>
               )}
               <Field label={t("Sale / expected sale date")}>
-                <input required {...field("transactionDate", "date")} />
+                <input
+                  required {...field("transactionDate", "date")}
+                  onChange={(e) => update("transactionDate", e.target.value)}
+                />
               </Field>
               <Field label={t("DP tariff category")}>
-                <select {...field("dpCategory", "select")}>
+                <select
+                  {...field("dpCategory", "select")}
+                  onChange={(e) => update("dpCategory", e.target.value)}
+                >
                   <option value="male">{t("Male")}</option>
                   <option value="female">{t("Female")}</option>
                 </select>
@@ -359,7 +378,10 @@ export default function ComparisonPage() {
                   "Leave unselected for NSE only. Confirm that your security is eligible to trade on both exchanges at the assumed price.",
                 )}
               >
-                <select {...field("bseCategory", "select")}>
+                <select
+                  {...field("bseCategory", "select")}
+                  onChange={(e) => update("bseCategory", e.target.value)}
+                >
                   <option value="">
                     {t("NSE only - no BSE category selected")}
                   </option>
@@ -371,10 +393,16 @@ export default function ComparisonPage() {
                 </select>
               </Field>
               <Field label={t("Buy orders")}>
-                <input required {...field("buyOrders", "text", "numeric")} />
+                <input
+                  required {...field("buyOrders", "text", "numeric")}
+                  onChange={(e) => update("buyOrders", e.target.value)}
+                />
               </Field>
               <Field label={t("Sell orders")}>
-                <input required {...field("sellOrders", "text", "numeric")} />
+                <input
+                  required {...field("sellOrders", "text", "numeric")}
+                  onChange={(e) => update("sellOrders", e.target.value)}
+                />
               </Field>
               <Field
                 label={t("Independent round trips per year")}
@@ -385,15 +413,22 @@ export default function ComparisonPage() {
                 <input
                   required
                   {...field("tradesPerYear", "text", "numeric")}
+                  onChange={(e) => update("tradesPerYear", e.target.value)}
                 />
               </Field>
               <Field label={t("LTCG exemption already used")}>
-                <input {...field("ltcgUsed")} />
+                <input
+                  {...field("ltcgUsed")}
+                  onChange={(e) => update("ltcgUsed", e.target.value)}
+                />
               </Field>
               <Field
                 label={t("Annual taxable income before this sale (optional)")}
               >
-                <input {...field("annualTaxableIncome")} />
+                <input
+                  {...field("annualTaxableIncome")}
+                  onChange={(e) => update("annualTaxableIncome", e.target.value)}
+                />
               </Field>
             </div>
             <details className="comparison-tax-context">
@@ -412,7 +447,10 @@ export default function ComparisonPage() {
                   ],
                 ].map(([label, key]) => (
                   <Field key={key} label={t(label)}>
-                    <input {...field(key)} />
+                    <input
+                      {...field(key)}
+                      onChange={(e) => update(key, e.target.value)}
+                    />
                   </Field>
                 ))}
               </div>
