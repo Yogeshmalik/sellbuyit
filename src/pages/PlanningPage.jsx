@@ -1,5 +1,4 @@
 import ReportActions from "../reports/ReportActions.jsx";
-import ScenarioRestore from "../reports/ScenarioRestore.jsx";
 import { displayValue } from "../reports/reportModel.js";
 import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -125,7 +124,7 @@ function TradeResult({ title, data }) {
           ["Return", c.result.returnPercentage, pct],
         ]}
       />
-      <details open>
+      <details>
         <summary>{t("FIFO allocation and remaining shares")}</summary>
         <div
           className="planning-table"
@@ -177,6 +176,11 @@ function TradeResult({ title, data }) {
           </table>
         </div>
       </details>
+      <ul>
+        {c.transaction.warnings.map((w) => (
+          <li key={w}>{t(w)}</li>
+        ))}
+      </ul>
       <details>
         <summary>{t("View full breakdown")}</summary>
         <Figures
@@ -189,11 +193,6 @@ function TradeResult({ title, data }) {
             ["Cess", c.tax.cess, rupees],
           ]}
         />
-        <ul>
-          {c.transaction.warnings.map((w) => (
-            <li key={w}>{t(w)}</li>
-          ))}
-        </ul>
         <Sources items={c.transaction.sources} />
       </details>
     </section>
@@ -557,26 +556,6 @@ export default function PlanningPage({ initialMode = "fifo" }) {
     if (isFuture) setFutureContext(value);
     else setContext(value);
   };
-  function restoreScenario(inputs) {
-    invalidate();
-    const {
-      mode: nextMode,
-      lots: nextLots,
-      context: tax,
-      futureContext: futureTax,
-      prices,
-      ...fields
-    } = inputs;
-    setMode(nextMode);
-    setDraft({ ...fresh(), ...fields, prices: prices?.join(", ") ?? "" });
-    setLots(
-      nextLots.length
-        ? nextLots.map((l) => ({ ...blankLot(nextId.current++), ...l }))
-        : [blankLot(nextId.current++)],
-    );
-    setContext({ ...emptyContext(), ...tax });
-    setFutureContext({ ...emptyContext(), ...futureTax });
-  }
   function reset() {
     invalidate();
     setDraft(fresh());
@@ -701,7 +680,6 @@ export default function PlanningPage({ initialMode = "fifo" }) {
           )}
         </p>
       </header>
-      <ScenarioRestore kind="planning" onApply={restoreScenario} />
       <section className="panel planning-panel">
         <form onSubmit={submit}>
           <Field label={t("Choose a planning tool")}>
@@ -712,11 +690,20 @@ export default function PlanningPage({ initialMode = "fifo" }) {
                 setMode(e.target.value);
               }}
             >
-              {modes.map(([id, label]) => (
-                <option key={id} value={id}>
-                  {t(label)}
-                </option>
-              ))}
+              <optgroup label={t("Trade Planning")}>
+                {modes.slice(0, 3).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {t(label)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t("Advanced tools")}>
+                {modes.slice(3).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {t(label)}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </Field>
           <div className="form-grid planning-grid">
@@ -1024,7 +1011,7 @@ export default function PlanningPage({ initialMode = "fifo" }) {
         <ReportActions
           key={`${mode}-${language}`}
           kind={report.mode}
-          scenarioKind="planning"
+
           inputs={submitted}
           data={report}
           metrics={[

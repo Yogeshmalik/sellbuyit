@@ -3,6 +3,9 @@ import { LanguageProvider } from "./locales/Language.jsx";
 import App from "./App.jsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import "./styles.css";
+import { clearRetiredScenarioData } from "./utils/retiredScenarioData.js";
+
+clearRetiredScenarioData();
 
 const rootElement = document.getElementById("root");
 

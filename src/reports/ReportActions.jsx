@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useLanguage } from "../locales/Language.jsx";
 import {
   makeReport,
@@ -8,7 +8,6 @@ import {
   reportNames,
   reportTime,
 } from "./reportModel.js";
-import { makeScenario, routes, scenarioUrl } from "./scenario.js";
 import { downloadFile, makeCard } from "./browserFiles.js";
 import "../styles/reports.css";
 
@@ -122,7 +121,6 @@ export default function ReportActions({
   inputs,
   data,
   extraSections,
-  scenarioKind,
   metrics = [],
 }) {
   const { t, language } = useLanguage();
@@ -130,8 +128,6 @@ export default function ReportActions({
     [report, setReport] = useState(null),
     [status, setStatus] = useState(""),
     [selected, setSelected] = useState([]),
-    [includeInputs, setIncludeInputs] = useState(false),
-    [link, setLink] = useState(""),
     [card, setCard] = useState(null),
     [busy, setBusy] = useState(false);
   const cleanup = useRef(null),
@@ -155,7 +151,10 @@ export default function ReportActions({
   const onPrint = () => {
     try {
       cleanup.current?.();
-      cleanup.current = printReport(report);
+      const next = build();
+      // Commit the print portal before invoking the browser dialog.
+      flushSync(() => setReport(next));
+      cleanup.current = printReport(next);
       setStatus("Choose Save as PDF in your browser print dialog.");
     } catch {
       setStatus("Printing is unavailable in this browser. Try CSV instead.");
@@ -171,42 +170,6 @@ export default function ReportActions({
       setStatus("CSV download requested.");
     } catch {
       setStatus("Export failed. Please try again.");
-    }
-  };
-  const onScenario = () => {
-    try {
-      const time = reportTime(),
-        s = makeScenario(scenarioKind, inputs, time, data);
-      downloadFile(
-        new globalThis.Blob([JSON.stringify(s, null, 2)], {
-          type: "application/json",
-        }),
-        reportFilename(kind, time, "json"),
-      );
-      setStatus("Scenario download requested.");
-    } catch {
-      setStatus("Export failed. Please try again.");
-    }
-  };
-  const getLink = () => {
-    try {
-      const origin = globalThis.location.origin;
-      const url =
-        includeInputs && ["sale", "target", "maximum"].includes(scenarioKind)
-          ? scenarioUrl(origin, scenarioKind, inputs)
-          : `${origin}${(kind === "wait" ? "/sell-or-wait" : routes[scenarioKind]) ?? (kind === "guide" ? "/how-it-works" : kind === "tariffs" ? "/compare" : kind === "wait" ? "/sell-or-wait" : "/trade-planning")}`;
-      setLink(url);
-      setStatus("Link ready. Review before sharing.");
-    } catch {
-      setStatus("Export failed. Please try again.");
-    }
-  };
-  const copyLink = async () => {
-    try {
-      await globalThis.navigator.clipboard.writeText(link);
-      setStatus("Copied");
-    } catch {
-      setStatus("Select and copy the displayed link manually.");
     }
   };
   const createCard = async () => {
@@ -262,10 +225,8 @@ export default function ReportActions({
           setOpen((v) => !v);
           setReport(null);
           setStatus("");
-          setLink("");
           setCard(null);
           setSelected([]);
-          setIncludeInputs(false);
           cleanup.current?.();
           cleanup.current = null;
           generation.current++;
@@ -276,187 +237,90 @@ export default function ReportActions({
       </button>
       {open && (
         <div className="report-actions-body">
-          <h3>{t("Download or share")}</h3>
           <p>
             {t(
               "Reports include your inputs and detailed results. Files are created on this device; anyone you send them to can read them.",
             )}
-            {scenarioKind && inputs && (
-              <>
-                {" "}
-                {t(
-                  "Scenario files contain your submitted inputs, including any tax details you entered. Keep them private.",
-                )}
-              </>
-            )}
           </p>
           <div className="report-buttons">
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={() => {
-                try {
-                  setReport(build());
-                  setStatus("Report ready.");
-                } catch {
-                  setStatus("Export failed. Please try again.");
-                }
-              }}
-            >
-              {t("Prepare PDF")}
+            <button type="button" className="primary-action" onClick={onPrint}>
+              {t("Print / Save as PDF")}
             </button>
             <button type="button" className="secondary-action" onClick={onCsv}>
               {t("Download CSV")}
             </button>
-            {scenarioKind && inputs && (
-              <button
-                type="button"
-                className="secondary-action"
-                onClick={onScenario}
-              >
-                {t("Save scenario file")}
-              </button>
-            )}
           </div>
-          {report && (
-            <div className="report-ready">
-              <p>
-                {report.title} · {report.time.label}
-              </p>
-              <small>{reportFilename(kind, report.time, "pdf")}</small>
-              <button
-                type="button"
-                className="primary-action"
-                onClick={onPrint}
-              >
-                {t("Print / Save as PDF")}
-              </button>
-              <small>
-                {t(
-                  "The browser controls the final filename and PDF saving options.",
-                )}
-              </small>
-              {createPortal(
-                <PrintSheet report={report} t={t} />,
-                document.body,
-              )}
-            </div>
-          )}
-          <fieldset>
-            <legend>{t("Share a link")}</legend>
-            {["sale", "target", "maximum"].includes(scenarioKind) && inputs && (
-              <label className="report-check">
-                <input
-                  type="checkbox"
-                  checked={includeInputs}
-                  onChange={(e) => {
-                    setIncludeInputs(e.target.checked);
-                    setLink("");
-                  }}
-                />
-                {t(
-                  "Include basic trade inputs (public to anyone with the link)",
-                )}
-              </label>
-            )}
-            <p>
-              {t(
-                "Dates, tax details and targets are excluded from shared links. A link is not encrypted; it can remain in browser history.",
-              )}
-            </p>
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={getLink}
-            >
-              {t("Create link")}
-            </button>
-            {link && (
-              <>
-                <input
-                  type="text"
-                  readOnly
-                  aria-label={t("Share a link")}
-                  value={link}
-                  onFocus={(e) => e.target.select()}
-                />
+          {report &&
+            createPortal(<PrintSheet report={report} t={t} />, document.body)}
+          {metrics.length > 0 && (
+            <details className="report-image-options">
+              <summary>{t("Shareable image")}</summary>
+              <fieldset aria-label={t("Shareable image")}>
+                <p>
+                  {t(
+                    "No financial figures are included unless you select them. Review the image before sharing.",
+                  )}
+                </p>
+                {metrics.map(([label, value]) => (
+                  <label key={label} className="report-check">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(label)}
+                      disabled={
+                        busy ||
+                        (!selected.includes(label) && selected.length >= 5)
+                      }
+                      onChange={(e) => {
+                        setSelected((s) =>
+                          e.target.checked
+                            ? [...s, label]
+                            : s.filter((x) => x !== label),
+                        );
+                        setCard(null);
+                      }}
+                    />
+                    {t(label)} - {value}
+                  </label>
+                ))}
                 <button
                   type="button"
                   className="secondary-action"
-                  onClick={copyLink}
+                  disabled={busy}
+                  onClick={createCard}
                 >
-                  {t("Copy link")}
+                  {t(busy ? "Preparing image…" : "Prepare image")}
                 </button>
-              </>
-            )}
-          </fieldset>
-          <fieldset>
-            <legend>{t("Shareable image")}</legend>
-            <p>
-              {t(
-                "No financial figures are included unless you select them. Review the image before sharing.",
-              )}
-            </p>
-            {metrics.map(([label, value]) => (
-              <label key={label} className="report-check">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(label)}
-                  disabled={
-                    busy || (!selected.includes(label) && selected.length >= 5)
-                  }
-                  onChange={(e) => {
-                    setSelected((s) =>
-                      e.target.checked
-                        ? [...s, label]
-                        : s.filter((x) => x !== label),
-                    );
-                    setCard(null);
-                  }}
-                />
-                {t(label)} - {value}
-              </label>
-            ))}
-            <button
-              type="button"
-              className="secondary-action"
-              disabled={busy}
-              onClick={createCard}
-            >
-              {t(busy ? "Preparing image…" : "Prepare image")}
-            </button>
-            {card && (
-              <>
-                <img
-                  className="report-card-image"
-                  src={card.url}
-                  alt={t("Shareable image")}
-                />
-                <div className="report-buttons">
-                  <button
-                    type="button"
-                    className="secondary-action"
-                    onClick={() => downloadFile(card.blob, card.filename)}
-                  >
-                    {t("Download image")}
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary-action"
-                    onClick={shareCard}
-                  >
-                    {t("Share image")}
-                  </button>
-                </div>
-              </>
-            )}
-          </fieldset>
+                {card && (
+                  <>
+                    <img
+                      className="report-card-image"
+                      src={card.url}
+                      alt={t("Shareable image")}
+                    />
+                    <div className="report-buttons">
+                      <button
+                        type="button"
+                        className="secondary-action"
+                        onClick={() => downloadFile(card.blob, card.filename)}
+                      >
+                        {t("Download image")}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-action"
+                        onClick={shareCard}
+                      >
+                        {t("Share image")}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </fieldset>
+            </details>
+          )}
           <p role="status" aria-live="polite">
             {t(status)}
           </p>
-          <small>
-            {t("Export language")}: {language}
-          </small>
         </div>
       )}
     </section>

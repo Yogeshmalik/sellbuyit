@@ -69,21 +69,6 @@
     display: none !important;
   }
 }
-.money-steps {
-  display: grid;
-  gap: 0;
-  padding-left: 20px;
-}
-.money-steps li {
-  padding: 10px 0;
-  border-bottom: 1px solid #263b46;
-}
-.money-steps li strong {
-  display: block;
-  margin-top: 5px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
 .quick-calculator {
   margin-top: 24px;
   max-width: 440px;

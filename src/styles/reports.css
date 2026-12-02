@@ -1,6 +1,5 @@
 /* Screen actions and local print sheet. Never change application styles outside this feature. */
-.report-actions,
-.scenario-restore {
+.report-actions {
   margin: 1rem 0;
   min-width: 0;
   max-width: 100%;
@@ -15,8 +14,7 @@
   min-width: 0;
 }
 .report-actions-body h3,
-.report-actions-body p,
-.scenario-restore p {
+.report-actions-body p {
   margin: 0;
 }
 .report-buttons {
@@ -24,12 +22,6 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
-}
-.report-ready {
-  display: grid;
-  gap: 0.6rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .report-actions-body fieldset {
   margin: 0;
@@ -63,32 +55,13 @@
   height: auto;
   border-radius: 8px;
 }
-.scenario-restore > button {
-  margin-right: 0.5rem;
-  margin-bottom: 0.4rem;
+.report-image-options > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
 }
-.scenario-preview {
-  max-height: 22rem;
-  overflow: auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.scenario-preview h4 {
-  margin: 0.5rem 0;
-}
-.scenario-preview dl {
-  margin: 0;
-}
-.scenario-preview dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.5rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line, #334155);
-}
-.scenario-preview dd {
-  margin: 0;
-  text-align: right;
+.report-image-options fieldset {
+  margin-top: 8px;
 }
 .sbi-report-sheet {
   display: none;

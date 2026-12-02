@@ -1,8 +1,6 @@
 // Stage 7: interface strings only. Actual financial amounts and dates are unchanged.
 export const reviewMessages = {
-  "Money check": ["रकम की जाँच", "Money check"],
-  "MONEY CHECK": ["रकम की जाँच", "MONEY CHECK"],
-  "Where did my money go?": ["मेरी रकम कहाँ गई?", "Mera paisa kahan gaya?"],
+  "Advanced tools": ["अतिरिक्त टूल", "Advanced tools"],
   "Follow the money from your original purchase to the amount left after selling. The tax reserve is an estimate, not a broker deduction or payment.":
     [
       "मूल खरीद से बिक्री के बाद बची रकम तक का हिसाब देखें। टैक्स के लिए अलग रखने की रकम अनुमान है, ब्रोकर की कटौती या भुगतान नहीं।",
@@ -55,15 +53,6 @@ export const reviewMessages = {
     [
       "इस अनुमान से बाहर के बैंक शुल्क या खाता रखरखाव जैसे खर्च शामिल नहीं हैं।",
       "Current estimate ke bahar bank fees ya account maintenance jaise costs included nahi hain.",
-    ],
-  "How much tax should I keep aside?": [
-    "टैक्स के लिए कितनी रकम अलग रखूँ?",
-    "Tax ke liye kitna paisa alag rakhun?",
-  ],
-  "This reserve is based on the calculation you submitted. Your actual annual tax and payment dates depend on your circumstances. No tax has been paid or withheld by this tool.":
-    [
-      "यह अनुमान आपकी गणना पर आधारित है। वास्तविक सालाना टैक्स और भुगतान की तारीखें आपकी स्थिति पर निर्भर हैं। इस टूल से टैक्स न दिया गया है, न काटा गया है।",
-      "Ye reserve aapki calculation par based hai. Actual annual tax aur payment dates aapki situation par depend hain. Tool ne koi tax pay ya deduct nahi kiya.",
     ],
   "When can I move the money to my bank?": [
     "बैंक में रकम कब भेज सकता हूँ?",

@@ -281,10 +281,6 @@ export const messages = {
   "Effective net return": ["शुद्ध रिटर्न", "Net return"],
   "Total charges": ["कुल शुल्क", "Total charges"],
   "Estimated tax": ["अनुमानित कर", "Estimated tax"],
-  "Preparing trade insights…": [
-    "नतीजे की व्याख्या तैयार हो रही है…",
-    "Result samjha rahe hain…",
-  ],
   "Calculation breakdown": ["पूरा हिसाब", "Poora hisaab"],
   "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.":
     [
@@ -529,78 +525,11 @@ export const messages = {
   "Clear calculator": ["कैलकुलेटर साफ़ करें", "Calculator clear karein"],
   "Delete digit": ["अंक हटाएँ", "Digit delete karein"],
   "Copy result": ["नतीजा कॉपी करें", "Result copy karein"],
-  "Estimated selling price": ["अनुमानित बिक्री भाव", "Estimated sell price"],
-  "Estimated maximum buying price": [
-    "अनुमानित अधिकतम खरीद भाव",
-    "Estimated maximum buy price",
-  ],
-  "You would make a loss": [
-    "आपको अनुमानित घाटा होगा",
-    "Aapko estimated loss hoga",
-  ],
-  "You would make a profit": [
-    "आपको अनुमानित मुनाफ़ा होगा",
-    "Aapko estimated profit hoga",
-  ],
-  "You would roughly break even": [
-    "लगभग न मुनाफ़ा न घाटा",
-    "Lagbhag na profit na loss",
-  ],
-  "What you paid for the shares": [
-    "शेयरों के लिए दी गई रकम",
-    "Shares ke liye di hui amount",
-  ],
-  "What the shares would sell for": [
-    "शेयर बेचने से मिलने वाली कुल रकम",
-    "Shares bechne ki total amount",
-  ],
-  "Buying and selling fees reduce your profit": [
-    "खरीद और बिक्री शुल्क से मुनाफ़ा घटता है",
-    "Buy aur sell charges se profit kam hota hai",
-  ],
-  "What the broker would pay before income tax": [
-    "आयकर से पहले ब्रोकर से मिलने वाली अनुमानित रकम",
-    "Income tax se pehle broker se estimated amount",
-  ],
-  "Keep this estimated amount aside for income tax; it is usually not taken by the broker on an ordinary resident sale.":
-    [
-      "आयकर के लिए यह अनुमानित रकम अलग रखें। सामान्य निवासी बिक्री में ब्रोकर इसे आम तौर पर नहीं काटता।",
-      "Income tax ke liye ye estimated amount alag rakhein. Normal resident sale mein broker usually ise nahi kaatta.",
-    ],
-  "Money left after the estimated tax reserve": [
-    "अनुमानित कर अलग रखने के बाद बची रकम",
-    "Estimated tax alag rakhne ke baad bachi amount",
-  ],
-  "After recovering your full purchase cost including fees, this is your estimated profit or loss.":
-    [
-      "शुल्क सहित पूरी खरीद लागत वापस निकालने के बाद यह अनुमानित मुनाफ़ा या घाटा है।",
-      "Fees samet poori buy cost recover karne ke baad ye estimated profit ya loss hai.",
-    ],
-  "Trade insights": ["ट्रेड का आसान हिसाब", "Trade ka aasaan hisaab"],
-  "TRADE INSIGHTS": ["ट्रेड का आसान हिसाब", "TRADE INSIGHTS"],
-  "Your broker's profit and the money you keep can be different. These are estimates, not advice to buy or sell.":
-    [
-      "ब्रोकर का दिखाया मुनाफ़ा और आपके पास बची रकम अलग हो सकती हैं। ये अनुमान हैं, खरीदने या बेचने की सलाह नहीं।",
-      "Broker ka dikhaya profit aur aapke paas bachi amount alag ho sakti hai. Ye estimates hain, buy/sell advice nahi.",
-    ],
   "Explain my result": ["मेरा नतीजा समझाएँ", "Mera result samjhaayein"],
   "This price was checked against your target after estimated fees and tax. It is not a market prediction or a guaranteed best price.":
     [
       "इस भाव को अनुमानित शुल्क और कर के बाद लक्ष्य के लिए जाँचा गया। यह बाज़ार का पूर्वानुमान या सर्वोत्तम भाव की गारंटी नहीं है।",
       "Ye price estimated fees aur tax ke baad target ke liye check hua hai. Market prediction ya guaranteed best price nahi hai.",
-    ],
-  "Net return on your full purchase cost": [
-    "कुल खरीद लागत पर शुद्ध रिटर्न",
-    "Total buy cost par net return",
-  ],
-  "Estimated price per share to recover your costs without a loss": [
-    "बिना घाटे लागत वापस पाने का अनुमानित प्रति शेयर भाव",
-    "Bina loss costs recover karne ka estimated per-share price",
-  ],
-  "Your actual annual income tax may be different. Check your broker statement and tax rules.":
-    [
-      "आपका असली वार्षिक आयकर अलग हो सकता है। ब्रोकर स्टेटमेंट और कर नियम जाँचें।",
-      "Actual annual income tax alag ho sakta hai. Broker statement aur tax rules check karein.",
     ],
   "Resident individual, qualifying listed equity delivery only. One security; equal order values; one sell day; no corporate action or special account adjustments.":
     [

@@ -1,11 +1,8 @@
 // Project root: npm test; this suite: npm exec -- vitest run tests/unit/stage6-reports-ui.test.jsx
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "../../src/locales/Language.jsx";
 import ReportActions from "../../src/reports/ReportActions.jsx";
-import ScenarioRestore from "../../src/reports/ScenarioRestore.jsx";
-import { scenarioUrl } from "../../src/reports/scenario.js";
 import { translate } from "../../src/locales/translate.js";
 afterEach(() => {
   cleanup();
@@ -34,55 +31,41 @@ function show() {
         kind="sale"
         inputs={inputs}
         data={data}
-        scenarioKind="sale"
         metrics={[["Net profit / loss", "₹1000.01"]]}
       />
     </LanguageProvider>,
   );
 }
 describe("Stage 6 report controls", () => {
-  it("defaults to no financial information in links or image and prepares a print sheet from the result", () => {
+  it("prints the originating report directly and keeps image fields opt-in", () => {
+    const print = vi.spyOn(globalThis, "print").mockImplementation(() => {
+      const sheet = document.body.querySelector(".sbi-report-sheet");
+      expect(sheet).toHaveTextContent("₹1000.01");
+      expect(sheet).toHaveTextContent("test-v1");
+      expect(document.body).toHaveClass("sbi-printing");
+    });
     show();
     fireEvent.click(
       screen.getByRole("button", { name: "Reports and sharing" }),
     );
+    expect(
+      screen.queryByRole("button", { name: "Create link" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save scenario file" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Shareable image").closest("details").open).toBe(
+      false,
+    );
+    fireEvent.click(screen.getByText("Shareable image"));
     for (const box of screen.getAllByRole("checkbox"))
       expect(box).not.toBeChecked();
-    fireEvent.click(screen.getByRole("button", { name: "Create link" }));
-    expect(
-      screen.getByRole("textbox", { name: "Share a link" }).value,
-    ).not.toContain("#scenario=");
-    fireEvent.click(screen.getByRole("button", { name: "Prepare PDF" }));
-    expect(document.body.querySelector(".sbi-report-sheet")).toHaveTextContent(
-      "₹1000.01",
-    );
-    expect(document.body.querySelector(".sbi-report-sheet")).toHaveTextContent(
-      "test-v1",
-    );
-  });
-  it("requires explicit review and apply before using a shared scenario", () => {
-    const apply = vi.fn();
-    const url = new URL(
-      scenarioUrl("https://sellbuyit.vercel.app", "sale", inputs),
-    );
-    render(
-      <MemoryRouter initialEntries={[url.pathname + url.hash]}>
-        <LanguageProvider>
-          <ScenarioRestore kind="sale" onApply={apply} />
-        </LanguageProvider>
-      </MemoryRouter>,
-    );
-    expect(apply).not.toHaveBeenCalled();
     fireEvent.click(
-      screen.getByRole("button", { name: "Review shared inputs" }),
+      screen.getByRole("button", { name: "Print / Save as PDF" }),
     );
-    expect(apply).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Apply inputs" }));
-    expect(apply).toHaveBeenCalledWith(
-      expect.objectContaining({ buyPrice: "100" }),
-      { shared: true },
-    );
-    expect(apply.mock.calls[0][0]).not.toHaveProperty("annualTaxableIncome");
+    expect(print).toHaveBeenCalledOnce();
+    globalThis.dispatchEvent(new Event("afterprint"));
+    expect(document.body).not.toHaveClass("sbi-printing");
   });
   it("localizes the export controls", () => {
     globalThis.localStorage.setItem("sellbuyit.language.v1", "hi");

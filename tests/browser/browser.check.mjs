@@ -86,44 +86,24 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
         await page
           .getByRole("button", { name: "Reports and sharing", exact: true })
           .waitFor({ state: "visible" });
-        await page.locator(".local-history summary").click();
-        await page
-          .getByRole("button", { name: "Review current inputs to save" })
-          .click();
-        await page
-          .getByRole("button", { name: "Save basic draft", exact: true })
-          .click();
-        assert.equal(await page.locator(".local-history ol li").count(), 1);
-        const saved = await page.evaluate(() =>
-          JSON.parse(localStorage.getItem("sellbuyit.scenario-history.v1")),
-        );
-        assert.ok(saved.entries.sale.length === 1);
-        assert.ok(
-          !Object.hasOwn(saved.entries.sale[0].inputs, "transactionDate"),
-        );
+        // An upgrade removes old history and ignores old scenario URLs.
+        await page.evaluate(() => {
+          localStorage.setItem("sellbuyit.scenario-history.v1", "obsolete");
+        });
+        await page.goto(`${base}/calculator#scenario=%7B%7D`);
         await page.reload();
-        await page.locator(".local-history summary").click();
-        await page.getByRole("button", { name: "Review saved draft" }).click();
-        await page
-          .locator(".local-history")
-          .getByRole("button", { name: "Apply inputs" })
-          .click();
-        assert.equal(await page.locator("#transactionDate").inputValue(), "");
-        await page
-          .locator(".local-history")
-          .getByRole("button", { name: "Clear all local history" })
-          .click();
-        await page
-          .locator(".local-history")
-          .getByRole("button", { name: "Clear all local history" })
-          .last()
-          .click();
+        await page.locator("#buyPrice").waitFor();
+        assert.equal(
+          await page.locator(".local-history, .scenario-restore").count(),
+          0,
+        );
         assert.equal(
           await page.evaluate(() =>
             localStorage.getItem("sellbuyit.scenario-history.v1"),
           ),
           null,
         );
+        assert.equal(await page.evaluate(() => location.hash), "");
         await page.setViewportSize({ width: 390, height: 844 });
         await page.locator(".mobile-nav-toggle").waitFor({ state: "visible" });
         await page.locator(".mobile-nav-toggle").click();

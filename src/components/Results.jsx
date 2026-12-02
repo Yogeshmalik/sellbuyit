@@ -5,7 +5,6 @@ import { Tip } from "./FormField.jsx";
 import ResultRows from "./ResultRows.jsx";
 
 const TradeReview = lazy(() => import("./TradeReview.jsx"));
-const TradeInsights = lazy(() => import("./TradeInsights.jsx"));
 
 function Results({ data, kind }) {
   const { t } = useLanguage();
@@ -42,8 +41,8 @@ function Results({ data, kind }) {
             <b>{rupees(calculation.tax.totalTax)}</b>
             <span>{t("Money left after tax reserve")}</span>
             <b>{rupees(calculation.result.afterTaxProceeds)}</b>
-            <span>{t("Profit before tax")}</span>
-            <b>{rupees(calculation.values.profitBeforeTax)}</b>
+            <span>{t("Total charges")}</span>
+            <b>{rupees(calculation.charges.total)}</b>
             <span>{t("Break-even selling price")}</span>
             <b>
               {calculation.result.breakEvenPrice == null
@@ -89,48 +88,45 @@ function Results({ data, kind }) {
           <small>{t(warning)}</small>
         </p>
       ))}
-      <Suspense
-        fallback={
-          <div className="trade-insights-loading" aria-live="polite">
-            {t("Preparing trade insights…")}
-          </div>
-        }
-      >
-        <TradeInsights calculation={calculation} kind={kind} />
-      </Suspense>
-
       <Suspense fallback={null}>
-        <TradeReview calculation={calculation} allowStatement={isSale} />
+        <TradeReview
+          calculation={calculation}
+          allowStatement={isSale}
+          kind={kind}
+        />
       </Suspense>
 
-      <div
-        className="result-table-scroll"
-        tabIndex={0}
-        role="region"
-        aria-label={t("Calculation breakdown")}
-      >
-        <table>
-          <caption>
-            {t("Calculation breakdown")}{" "}
-            <Tip>
-              {t(
-                "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.",
-              )}
-            </Tip>
-          </caption>
-          <thead>
-            <tr>
-              <th>{t("Component")}</th>
-              <th>{t("Rate")}</th>
-              <th>{t("Base")}</th>
-              <th>{t("Amount")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <ResultRows calculation={calculation} />
-          </tbody>
-        </table>
-      </div>
+      <details className="audit result-breakdown">
+        <summary>{t("Calculation breakdown")}</summary>
+        <div
+          className="result-table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label={t("Calculation breakdown")}
+        >
+          <table>
+            <caption>
+              {t("Calculation breakdown")}{" "}
+              <Tip>
+                {t(
+                  "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.",
+                )}
+              </Tip>
+            </caption>
+            <thead>
+              <tr>
+                <th>{t("Component")}</th>
+                <th>{t("Rate")}</th>
+                <th>{t("Base")}</th>
+                <th>{t("Amount")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ResultRows calculation={calculation} />
+            </tbody>
+          </table>
+        </div>
+      </details>
 
       <details className="audit">
         <summary>{t("How this was calculated")}</summary>
@@ -139,9 +135,7 @@ function Results({ data, kind }) {
             "Profit before tax equals gross profit less configured charges. The tax estimate then applies the selected short/long-term treatment, the available annual LTCG threshold, eligible user-entered adjustments and indicative surcharge. STT is not deducted from capital gains. Return uses total purchase cost including fees. Tax is not normally withheld from ordinary resident broker sale proceeds. This is not an annual income-tax return.",
           )}
         </p>
-      </details>
-      <details className="audit">
-        <summary>{t("Sources, assumptions & verification dates")}</summary>
+        <h3>{t("Sources, assumptions & verification dates")}</h3>
         <p>
           {t("Sale rules:")} {calculation.transaction.ruleSet}
           {t(". Purchase rules:")} {calculation.transaction.purchaseRuleSet}

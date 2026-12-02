@@ -294,6 +294,7 @@ export default function TradeReview({
   eligibilityDates = [],
   allowStatement = true,
   allowBenchmark = true,
+  kind = "sale",
 }) {
   const { t } = useLanguage();
   const review = moneyReview(calculation);
@@ -304,11 +305,15 @@ export default function TradeReview({
     ["After-tax proceeds", review.after, "remaining"],
   ];
   return (
-    <section className="trade-review" aria-label={t("Money check")}>
-      <div className="review-heading">
-        <span className="eyebrow">{t("MONEY CHECK")}</span>
-        <h3>{t("Where did my money go?")}</h3>
-      </div>
+    <details className="trade-review" aria-label={t("Explain my result")}>
+      <summary>{t("Explain my result")}</summary>
+      {kind !== "sale" && (
+        <p>
+          {t(
+            "This price was checked against your target after estimated fees and tax. It is not a market prediction or a guaranteed best price.",
+          )}
+        </p>
+      )}
       <p>
         {t(
           "Follow the money from your original purchase to the amount left after selling. The tax reserve is an estimate, not a broker deduction or payment.",
@@ -320,7 +325,6 @@ export default function TradeReview({
           ["Gross profit / loss before all costs", rupees(review.gross)],
           ["Purchase charges", rupees(review.buyFees)],
           ["Selling charges", rupees(review.sellFees)],
-          ["Estimated tax reserve", rupees(review.reserve)],
           ["Net profit / loss", rupees(review.net)],
         ]}
       />
@@ -396,22 +400,6 @@ export default function TradeReview({
         </small>
       </details>
       <details className="review-section">
-        <summary>{t("How much tax should I keep aside?")}</summary>
-        <Figures
-          items={[
-            ["Estimated tax reserve", rupees(review.reserve)],
-            ["Broker proceeds", rupees(review.proceeds)],
-            ["After-tax proceeds", rupees(review.after)],
-          ]}
-        />
-        <p>
-          {t(
-            "This reserve is based on the calculation you submitted. Your actual annual tax and payment dates depend on your circumstances. No tax has been paid or withheld by this tool.",
-          )}
-        </p>
-        <Link to="/sources">{t("Sources & Rules")}</Link>
-      </details>
-      <details className="review-section">
         <summary>{t("When can I move the money to my bank?")}</summary>
         <ol>
           <li>
@@ -438,9 +426,12 @@ export default function TradeReview({
         </ol>
         <Link to="/sources">{t("Sources & Rules")}</Link>
       </details>
-      {allowStatement && <StatementCheck calculation={calculation} />}
-      {allowBenchmark && <PurchasingPower review={review} />}
-      <CalendarReminder eligibilityDates={eligibilityDates} />
-    </section>
+      <details className="review-section">
+        <summary>{t("Advanced tools")}</summary>
+        {allowStatement && <StatementCheck calculation={calculation} />}
+        {allowBenchmark && <PurchasingPower review={review} />}
+        <CalendarReminder eligibilityDates={eligibilityDates} />
+      </details>
+    </details>
   );
 }

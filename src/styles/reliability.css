@@ -25,32 +25,9 @@
   outline: 2px solid #65c8ef;
   outline-offset: 3px;
 }
-.stage8-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 10px;
-}
-.stage8-actions button,
 .stage8-panel button {
   white-space: normal;
   max-width: 100%;
-}
-.stage8-preview {
-  padding: 10px;
-  border: 1px solid #344451;
-  border-radius: 8px;
-}
-.stage8-preview dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  border-bottom: 1px solid #344451;
-  padding-block: 5px;
-}
-.stage8-preview dd {
-  margin: 0;
 }
 .install-app {
   margin-block: 0;

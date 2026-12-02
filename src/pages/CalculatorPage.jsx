@@ -1,6 +1,4 @@
-import ScenarioHistory from "../components/ScenarioHistory.jsx";
 import ReportActions from "../reports/ReportActions.jsx";
-import ScenarioRestore from "../reports/ScenarioRestore.jsx";
 import { displayValue } from "../reports/reportModel.js";
 import { useLanguage } from "../locales/Language.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -125,38 +123,6 @@ function Calculator({ kind = "sale" }) {
       setStorageError(
         saveInputs(undo.values) ? "" : "Could not save changes on this device.",
       );
-  };
-
-  const restoreScenario = (inputs, { shared } = {}) => {
-    // Never persist imported financial data implicitly, even with a previous opt-in.
-    if (rememberInputs && !forgetInputs())
-      throw new Error("Could not clear saved inputs.");
-    setRememberInputs(false);
-    setStorageError("");
-    setUndo({ values, targetType, targetValue, advanced });
-    invalidate();
-    setError("");
-    setFieldErrors({});
-    const {
-      targetType: importedType,
-      targetValue: importedTarget,
-      targetPercent,
-      ...trade
-    } = inputs;
-    const next = {
-      ...initial,
-      quantity: "",
-      shortQuantity: "",
-      longQuantity: "",
-      buyPrice: "",
-      sellPrice: "",
-      ...(shared ? { transactionDate: "" } : {}),
-      ...trade,
-    };
-    setValues(next);
-    setTargetType(importedType || "percentage");
-    setTargetValue(importedTarget ?? targetPercent ?? "");
-    setAdvanced(true);
   };
 
   const toggleRememberInputs = (event) => {
@@ -286,13 +252,6 @@ function Calculator({ kind = "sale" }) {
         <h1>{titles[kind][0]}</h1>
         <p>{titles[kind][1]}</p>
       </header>
-      <ScenarioRestore kind={kind} onApply={restoreScenario} />
-      <ScenarioHistory
-        key={kind}
-        kind={kind}
-        values={values}
-        onApply={restoreScenario}
-      />
       <div className="workspace">
         <form className="panel" onSubmit={submit} noValidate>
           <h2>{kind === "sale" ? t("Trade details") : t("Required inputs")}</h2>
@@ -467,7 +426,7 @@ function Calculator({ kind = "sale" }) {
         <ReportActions
           key={`${kind}-${language}`}
           kind={kind}
-          scenarioKind={kind}
+
           inputs={submitted}
           data={data}
           metrics={[

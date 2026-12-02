@@ -338,9 +338,6 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.page-guide strong {
-  color: #f3f4f6;
-}
 .page-guide p {
   margin: 8px 0 0;
 }

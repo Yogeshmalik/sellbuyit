@@ -2,28 +2,17 @@
 export const reportMessages = {
   "Reports and sharing": ["रिपोर्ट और शेयर करें", "Reports aur sharing"],
   "Close exports": ["रिपोर्ट विकल्प बंद करें", "Export options band karein"],
-  "Download or share": ["डाउनलोड या शेयर करें", "Download ya share karein"],
   "Reports include your inputs and detailed results. Files are created on this device; anyone you send them to can read them.":
     [
       "रिपोर्ट में आपकी भरी जानकारी और विस्तृत नतीजे होते हैं। फ़ाइल इसी डिवाइस पर बनती है; जिसे भेजेंगे वह पढ़ सकेगा।",
       "Reports mein inputs aur detailed results hain. File isi device par banti hai; jise bhejenge woh padh sakega.",
     ],
-  "Scenario files contain your submitted inputs, including any tax details you entered. Keep them private.":
-    [
-      "परिदृश्य फ़ाइल में भरी जानकारी और टैक्स विवरण शामिल हैं। इन्हें निजी रखें।",
-      "Scenario file mein submitted inputs aur entered tax details hain. Inhe private rakhein.",
-    ],
-  "Prepare PDF": ["PDF तैयार करें", "PDF taiyar karein"],
   "Print / Save as PDF": ["प्रिंट / PDF सेव करें", "Print / PDF save karein"],
   "The browser controls the final filename and PDF saving options.": [
     "अंतिम फ़ाइल नाम और PDF सेव करने के विकल्प ब्राउज़र तय करता है।",
     "Final filename aur PDF saving options browser decide karta hai.",
   ],
   "Download CSV": ["CSV डाउनलोड करें", "CSV download karein"],
-  "Save scenario file": [
-    "परिदृश्य फ़ाइल सेव करें",
-    "Scenario file save karein",
-  ],
   "Choose Save as PDF in your browser print dialog.": [
     "ब्राउज़र के प्रिंट विकल्प में Save as PDF चुनें।",
     "Browser print dialog mein Save as PDF select karein.",
@@ -32,38 +21,13 @@ export const reportMessages = {
     "इस ब्राउज़र में प्रिंट उपलब्ध नहीं है। CSV आज़माएँ।",
     "Is browser mein printing available nahi. CSV try karein.",
   ],
-  "Report ready.": ["रिपोर्ट तैयार है।", "Report taiyar hai."],
   "CSV download requested.": [
     "CSV डाउनलोड शुरू करने का अनुरोध भेजा गया।",
     "CSV download request bheji gayi.",
   ],
-  "Scenario download requested.": [
-    "परिदृश्य डाउनलोड का अनुरोध भेजा गया।",
-    "Scenario download request bheji gayi.",
-  ],
   "Export failed. Please try again.": [
     "फ़ाइल नहीं बन पाई। फिर कोशिश करें।",
     "Export nahi hua. Phir try karein.",
-  ],
-  "Share a link": ["लिंक शेयर करें", "Link share karein"],
-  "Include basic trade inputs (public to anyone with the link)": [
-    "मूल ट्रेड जानकारी शामिल करें (लिंक वाले किसी भी व्यक्ति को दिखेगी)",
-    "Basic trade inputs include karein (link wale sabhi dekh sakte hain)",
-  ],
-  "Dates, tax details and targets are excluded from shared links. A link is not encrypted; it can remain in browser history.":
-    [
-      "शेयर किए लिंक में तारीखें, टैक्स विवरण और लक्ष्य नहीं होते। लिंक एन्क्रिप्ट नहीं है; ब्राउज़र हिस्ट्री में रह सकता है।",
-      "Shared links mein dates, tax details aur targets nahi hote. Link encrypted nahi hai; browser history mein reh sakta hai.",
-    ],
-  "Create link": ["लिंक बनाएँ", "Link banayein"],
-  "Copy link": ["लिंक कॉपी करें", "Link copy karein"],
-  "Link ready. Review before sharing.": [
-    "लिंक तैयार है। शेयर करने से पहले जाँचें।",
-    "Link taiyar hai. Share karne se pehle check karein.",
-  ],
-  "Select and copy the displayed link manually.": [
-    "दिखाया गया लिंक चुनकर कॉपी करें।",
-    "Displayed link select karke copy karein.",
   ],
   "Shareable image": ["शेयर करने योग्य तस्वीर", "Shareable image"],
   "No financial figures are included unless you select them. Review the image before sharing.":
@@ -91,57 +55,7 @@ export const reportMessages = {
     "अनुमान है, निवेश सलाह नहीं।",
     "Estimate hai, investment advice nahi.",
   ],
-  "Export language": ["रिपोर्ट की भाषा", "Export language"],
-  "Open saved scenario": ["सेव परिदृश्य खोलें", "Saved scenario kholein"],
-  "Close scenario import": [
-    "परिदृश्य आयात बंद करें",
-    "Scenario import band karein",
-  ],
-  "Review shared inputs": [
-    "शेयर की गई जानकारी देखें",
-    "Shared inputs review karein",
-  ],
-  "Open a scenario from this calculator. Imported data is untrusted and never calculated automatically. Current rules will be used when you submit again.":
-    [
-      "इसी कैलकुलेटर की परिदृश्य फ़ाइल खोलें। आयातित जानकारी को सत्यापित नहीं माना जाता और स्वतः गणना नहीं होती। दोबारा गणना करने पर वर्तमान नियम लागू होंगे।",
-      "Isi calculator ka scenario kholein. Imported data verified nahi maana jata aur automatic calculation nahi hoti. Dobara calculate karne par current rules lagenge.",
-    ],
-  "Select scenario JSON file": [
-    "परिदृश्य JSON फ़ाइल चुनें",
-    "Scenario JSON file select karein",
-  ],
-  "Review imported inputs before applying.": [
-    "लागू करने से पहले आयातित जानकारी जाँचें।",
-    "Apply karne se pehle imported inputs check karein.",
-  ],
-  "Invalid or unsupported scenario file or link.": [
-    "अमान्य या असमर्थित परिदृश्य फ़ाइल या लिंक।",
-    "Invalid ya unsupported scenario file ya link.",
-  ],
-  "Shared inputs omit dates, tax information and targets. Enter the missing values yourself.":
-    [
-      "शेयर की गई जानकारी में तारीख, टैक्स विवरण और लक्ष्य नहीं हैं। बाकी जानकारी खुद भरें।",
-      "Shared inputs mein dates, tax info aur targets nahi hain. Missing values khud enter karein.",
-    ],
-  "This replaces the current draft. Review every imported field.": [
-    "इससे मौजूदा जानकारी बदल जाएगी। हर आयातित फ़ील्ड जाँचें।",
-    "Isse current draft replace hoga. Har imported field check karein.",
-  ],
-  "Applying inputs turns off Remember trade inputs and clears previously saved trade inputs.":
-    [
-      "जानकारी लागू करने से ट्रेड मेमोरी बंद होगी और पहले से सेव ट्रेड जानकारी हट जाएगी।",
-      "Inputs apply karne par Remember trade inputs off hoga aur pehle saved trade inputs clear honge.",
-    ],
-  "Apply inputs": ["जानकारी लागू करें", "Inputs apply karein"],
   Cancel: ["रद्द करें", "Cancel"],
-  "Inputs loaded. Review assumptions and calculate again.": [
-    "जानकारी भर दी गई है। अनुमान जाँचें और फिर गणना करें।",
-    "Inputs load ho gaye. Assumptions check karein aur dobara calculate karein.",
-  ],
-  "Could not load scenario.": [
-    "परिदृश्य नहीं खुल पाया।",
-    "Scenario load nahi hua.",
-  ],
   "Stock Sale Report": ["शेयर बिक्री रिपोर्ट", "Stock Sale Report"],
   "Target Profit Report": ["लक्ष्य मुनाफ़ा रिपोर्ट", "Target Profit Report"],
   "Maximum Buy Report": ["अधिकतम खरीद रिपोर्ट", "Maximum Buy Report"],

@@ -1,7 +1,6 @@
 /* SellBuyIt stylesheet entry point.
    Keep this import order to preserve the existing CSS cascade. */
 @import "./styles/calculator-layout.css";
-@import "./styles/trade-insights.css";
 @import "./styles/branding.css";
 @import "./styles/responsive-layout.css";
 @import "./styles/header-footer.css";

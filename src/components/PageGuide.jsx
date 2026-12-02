@@ -13,10 +13,10 @@ function PageGuide({ kind }) {
     ),
   };
   return (
-    <section className="page-guide">
-      <strong>{t("How this calculator works")}</strong>
+    <details className="page-guide">
+      <summary>{t("How this calculator works")}</summary>
       <p>{explanations[kind]}</p>
-    </section>
+    </details>
   );
 }
 

@@ -1,14 +1,10 @@
 // From root: npm run test:smoke (all Node checks, no dependencies)
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { clearRetiredScenarioData } from "../../src/utils/retiredScenarioData.js";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  readHistory,
-  saveHistory,
-  clearHistory,
-} from "../../src/utils/scenarioHistory.js";
 import {
   reviewStatus,
   indiaDate,
@@ -40,76 +36,18 @@ function storage(run, blocked = false) {
     else delete globalThis.localStorage;
   }
 }
-test("Stage 8 history is bounded, private, opt-in, per-kind and clearable", () =>
+test("Stage 11 retires old local history without touching unrelated preferences", () =>
   storage((store) => {
-    assert.deepEqual(readHistory("sale"), []);
-    for (let i = 1; i <= 7; i++)
-      assert.equal(
-        saveHistory("sale", {
-          quantity: String(i),
-          broker: "zerodha",
-          buyPrice: "100",
-          sellPrice: "120",
-          annualTaxableIncome: "500000",
-          purchaseDate: "2024-01-01",
-          transactionDate: "2026-11-27",
-          targetValue: "10",
-          results: { net: "100" },
-          dpCategory: "female",
-        }),
-        true,
-      );
-    assert.equal(readHistory("sale").length, 5);
-    assert.equal(readHistory("sale")[0].inputs.quantity, "7");
-    assert.deepEqual(Object.keys(readHistory("sale")[0].inputs).sort(), [
-      "broker",
-      "buyPrice",
-      "quantity",
-      "sellPrice",
-    ]);
-    assert.deepEqual(readHistory("target"), []);
-    assert.equal(
-      saveHistory("target", { buyPrice: "10", sellPrice: "11", quantity: "1" }),
-      true,
-    );
-    assert.equal(
-      Object.hasOwn(readHistory("target")[0].inputs, "sellPrice"),
-      false,
-    );
-    assert.equal(clearHistory("sale"), true);
-    assert.equal(readHistory("target").length, 1);
-    assert.equal(clearHistory(), true);
-    assert.equal(store.size, 0);
+    store.set("sellbuyit.scenario-history.v1", "private old data");
+    store.set("sellbuyit.language.v1", "hi");
+    store.set("unrelated", "keep");
+    clearRetiredScenarioData();
+    assert.equal(store.has("sellbuyit.scenario-history.v1"), false);
+    assert.equal(store.get("sellbuyit.language.v1"), "hi");
+    assert.equal(store.get("unrelated"), "keep");
   }));
-test("Stage 8 unavailable and tampered local history fails safely", () => {
-  storage(() => {
-    assert.deepEqual(readHistory("sale"), []);
-    assert.equal(saveHistory("sale", { quantity: "10" }), false);
-    assert.equal(clearHistory(), false);
-  }, true);
-  storage((store) => {
-    store.set(
-      "sellbuyit.scenario-history.v1",
-      JSON.stringify({
-        version: 1,
-        entries: {
-          sale: [
-            { savedAt: "bad", inputs: { quantity: "10" } },
-            { savedAt: "2026-11-27", inputs: { broker: "unknown" } },
-            {
-              savedAt: "2026-11-27",
-              inputs: { quantity: "1", targetValue: "500", tax: "5" },
-            },
-          ],
-        },
-      }),
-    );
-    assert.deepEqual(
-      readHistory("sale").map((x) => x.inputs),
-      [{ quantity: "1" }],
-    );
-  });
-});
+test("Stage 11 blocked storage does not stop startup", () =>
+  storage(() => assert.doesNotThrow(clearRetiredScenarioData), true));
 test("Stage 8 freshness uses IST, valid dates and the exact 90-day review boundary", () => {
   assert.equal(indiaDate(new Date("2026-11-26T19:00:00Z")), "2026-11-27");
   assert.deepEqual(reviewStatus("2026-08-30", "2026-11-27"), {

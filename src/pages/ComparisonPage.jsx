@@ -1,5 +1,4 @@
 import ReportActions from "../reports/ReportActions.jsx";
-import ScenarioRestore from "../reports/ScenarioRestore.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../locales/Language.jsx";
@@ -256,18 +255,6 @@ export default function ComparisonPage() {
       ? Number(sortValue(b, sort)) - Number(sortValue(a, sort))
       : Number(sortValue(a, sort)) - Number(sortValue(b, sort));
   });
-  const restoreScenario = (inputs) => {
-    invalidate();
-    const { trade, bseCategory, tradesPerYear } = inputs;
-    setDraft({
-      ...fresh(),
-      ...trade,
-      bseCategory: bseCategory ?? "",
-      tradesPerYear: tradesPerYear ?? "12",
-    });
-    setView("trade");
-    resetFilters();
-  };
   const resetFilters = () => {
     setBroker("all");
     setExchange("all");
@@ -314,9 +301,6 @@ export default function ComparisonPage() {
           {t("Compare pricing")}
         </button>
       </div>
-      {view === "trade" && (
-        <ScenarioRestore kind="comparison" onApply={restoreScenario} />
-      )}
       {view === "trade" && (
         <section className="panel comparison-panel">
           <h2>{t("Trade details")}</h2>
@@ -796,7 +780,7 @@ export default function ComparisonPage() {
             coverage,
           ])}
           kind="comparison"
-          scenarioKind="comparison"
+
           inputs={submitted}
           data={{ ...report, rows }}
           metrics={rows
