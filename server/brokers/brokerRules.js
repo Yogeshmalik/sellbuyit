@@ -1,4 +1,4 @@
-const source = (name, url) => ({ name, url, lastVerified: "2026-11-26" });
+const source = (name, url) => ({ name, url, lastVerified: "2026-12-02" });
 
 export const BROKERS = {
   zerodha: {
@@ -20,7 +20,7 @@ export const BROKERS = {
     effectiveFrom: "2026-03-01",
     source: source(
       "Groww pricing",
-      "https://groww.in/help/stocks/sx-reports/what-are-the-different-charges-mentioned-in-the-report",
+      "https://groww.in/help/stocks%2C-f%26o%2C-ipo-%26-mtf/discoverable/what-are-the-different-charges-mentioned-in-the-report",
     ),
     brokerage: {
       kind: "percentage-capped-minimum",
@@ -76,7 +76,7 @@ export const BROKERS = {
     source: {
       name: "FYERS charges list",
       url: "https://fyers.in/charges-list",
-      lastVerified: "2026-11-27",
+      lastVerified: "2026-12-02",
     },
     brokerage: {
       kind: "percentage-capped-minimum",
@@ -88,7 +88,7 @@ export const BROKERS = {
     dpSource: {
       name: "FYERS daily DP fee",
       url: "https://support.fyers.in/portal/en/kb/articles/how-are-dp-charges-levied-in-fyers",
-      lastVerified: "2026-11-27",
+      lastVerified: "2026-12-02",
     },
   },
 };

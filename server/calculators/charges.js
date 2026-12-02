@@ -104,7 +104,7 @@ function transactionRule(market, exchange, bseGroup) {
       source: {
         name: "NSE cash-market transaction charges",
         url: market.exchanges.NSE.sourceUrl,
-        lastVerified: market.lastVerified,
+        lastVerified: market.exchanges.NSE.lastVerified ?? market.lastVerified,
       },
       effectiveFrom: market.effectiveFrom,
     };

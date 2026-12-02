@@ -6,6 +6,7 @@ import {
   taxReference,
   TICK_SOURCE,
 } from "../rules/marketRules.js";
+import { firstLongTermDate, validDate } from "./planningDates.js";
 import { brokerById } from "../brokers/brokerRules.js";
 
 const sum = (values) =>
@@ -27,12 +28,11 @@ export const shareQuantity = (input) =>
 // Listed equity becomes long-term only AFTER 12 calendar months. A single
 // date cannot certify multiple lots, corporate actions or other tax conditions.
 export function holdingForDates(purchaseDate, saleDate) {
+  if (!validDate(purchaseDate) || !validDate(saleDate))
+    throw new Error("Choose valid purchase and sale dates.");
   if (purchaseDate > saleDate)
     throw new Error("Choose a purchase date no later than the sale date.");
-  const [year, month, day] = purchaseDate.split("-").map(Number);
-  const lastDay = new Date(Date.UTC(year + 1, month, 0)).getUTCDate();
-  const anniversary = `${String(year + 1).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
-  return saleDate > anniversary ? "long" : "short";
+  return saleDate >= firstLongTermDate(purchaseDate) ? "long" : "short";
 }
 
 function taxForGroups({
@@ -170,6 +170,8 @@ export function estimateTaxFromGains(shortGain, longGain, market, input) {
 export function calculateSale(input, fifoGroups = null) {
   if ((!fifoGroups && !input.buyPrice) || !input.sellPrice)
     throw new Error("Enter both the buying and selling prices.");
+  if (!validDate(input.transactionDate))
+    throw new Error("Choose a valid transaction date.");
   const market = ruleForDate(input.transactionDate);
   const broker = brokerById(input.broker, input.transactionDate);
   const actual =
@@ -178,6 +180,8 @@ export function calculateSale(input, fifoGroups = null) {
     actual &&
     (input.deductibleBuyCharges == null ||
       input.deductibleBuyCharges === "" ||
+      !D(input.actualBuyCharges).isFinite() ||
+      !D(input.deductibleBuyCharges).isFinite() ||
       D(input.deductibleBuyCharges).lt(0) ||
       D(input.actualBuyCharges).lt(input.deductibleBuyCharges))
   )
@@ -229,6 +233,19 @@ export function calculateSale(input, fifoGroups = null) {
     )
   )
     throw new Error("Enter prices between zero and ₹1 crore.");
+  for (const orders of [input.buyOrders ?? 1, input.sellOrders ?? 1]) {
+    const count = D(orders);
+    if (
+      !count.isFinite() ||
+      !count.isInteger() ||
+      count.lt(1) ||
+      count.gt(10000) ||
+      count.gt(quantity)
+    )
+      throw new Error(
+        "Enter at most 10,000 orders and no more orders than shares.",
+      );
+  }
   const buyValue = fifoGroups
       ? sum(fifoGroups.map((g) => g.buyValue))
       : rupee(quantity.times(buyPrice)),

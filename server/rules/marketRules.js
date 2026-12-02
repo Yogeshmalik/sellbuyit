@@ -51,10 +51,10 @@ export const BSE_GROUP_MAPPINGS = {
   // Do not infer a tariff from their group codes.
 };
 
-const source = (name, url) => ({
+const source = (name, url, lastVerified = "2026-11-26") => ({
   name,
   url,
-  lastVerified: "2026-11-26",
+  lastVerified,
 });
 
 export const MARKET_RULES = [
@@ -67,6 +67,7 @@ export const MARKET_RULES = [
     source: source(
       "NSE - STT, SEBI fees and other levies",
       "https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies",
+      "2026-12-02",
     ),
     sttRate: "0.001",
     stampDutyRate: "0.00015",
@@ -85,6 +86,7 @@ export const MARKET_RULES = [
     },
     exchanges: {
       NSE: {
+        lastVerified: "2026-12-02",
         transactionRate: "0.000030699",
         ipftRate: "0.000000001",
         sourceUrl:
@@ -136,12 +138,12 @@ export function taxReference(date) {
     ? {
         name: "Income-tax Act, 1961 (111A / 112A)",
         url: "https://www.incometaxindia.gov.in/en/sale-of-shares",
-        lastVerified: "2026-11-26",
+        lastVerified: "2026-12-02",
       }
     : {
         name: "Income-tax Act, 2025 (196 / 198)",
         url: "https://wm.incometaxindia.gov.in/w/determination-of-tax-in-certain-special-cases",
-        lastVerified: "2026-11-26",
+        lastVerified: "2026-12-02",
       };
 }
 export const GST_SOURCE = {

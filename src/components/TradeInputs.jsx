@@ -119,7 +119,7 @@ function Inputs({
           <Field
             label={t("Long-term shares")}
             tip={t(
-              "Enter how many shares in this sale are long-term. This matters because long-term gains use different tax treatment and the Section 112A allowance can apply.",
+              "Enter the number of long-term shares sold. The annual qualifying LTCG allowance may apply.",
             )}
             error={error("longQuantity")}
           >
@@ -202,7 +202,7 @@ function Inputs({
 
       <p className="advanced-note">
         {t(
-          "Simple mode keeps advanced values in the estimate. Expand to review or change them.",
+          "Simple mode assumes one buy and one sell order, the full unused LTCG allowance and no extra tax adjustments. Open advanced inputs to use your own values.",
         )}
       </p>
       <details

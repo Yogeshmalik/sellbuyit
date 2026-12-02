@@ -22,7 +22,7 @@ export const sourceGroups = [
       {
         name: "NSE - transaction fees and IPFT",
         url: market.exchanges.NSE.sourceUrl,
-        lastVerified: market.lastVerified,
+        lastVerified: market.exchanges.NSE.lastVerified ?? market.lastVerified,
         effectiveFrom: market.effectiveFrom,
       },
       {
@@ -43,7 +43,7 @@ export const sourceGroups = [
       {
         name: "Income Tax Department - sale of shares and FIFO",
         url: "https://www.incometaxindia.gov.in/en/sale-of-shares",
-        reviewed: "2026-11-27",
+        reviewed: "2026-12-02",
       },
       {
         name: "Income Tax Department - capital gains guidance (FIFO and corporate actions)",

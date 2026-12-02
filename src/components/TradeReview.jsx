@@ -161,6 +161,26 @@ function StatementCheck({ calculation }) {
               ["Difference for entered lines", rupees(check.difference)],
             ]}
           />
+          <Figures
+            items={[
+              ...(check.bySide.buy.count
+                ? [
+                    [
+                      "Purchase charge difference",
+                      rupees(check.bySide.buy.difference),
+                    ],
+                  ]
+                : []),
+              ...(check.bySide.sell.count
+                ? [
+                    [
+                      "Sale charge difference",
+                      rupees(check.bySide.sell.difference),
+                    ],
+                  ]
+                : []),
+            ]}
+          />
           <small>
             {t(
               check.complete

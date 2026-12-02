@@ -19,6 +19,7 @@ import {
   toFieldErrors,
   friendlyNetworkError,
   validateClient,
+  effectiveTradeInputs,
 } from "../utils/calculatorHelpers.js";
 
 function Calculator({ kind = "sale" }) {
@@ -179,7 +180,8 @@ function Calculator({ kind = "sale" }) {
     setError("");
     setFieldErrors({});
 
-    const clientErrors = validateClient(values, kind, targetType, targetValue);
+    const active = effectiveTradeInputs(values, advanced);
+    const clientErrors = validateClient(active, kind, targetType, targetValue);
     if (Object.keys(clientErrors).length) {
       setFieldErrors(clientErrors);
       setError("Please correct the highlighted fields.");
@@ -198,34 +200,36 @@ function Calculator({ kind = "sale" }) {
             : "maximum-buy-price";
 
       const body = {
-        broker: values.broker,
-        exchange: values.exchange,
-        bseGroup: values.bseGroup,
-        holdingType: values.holdingType,
-        quantity: values.quantity,
-        shortQuantity: values.shortQuantity,
-        longQuantity: values.longQuantity,
-        transactionDate: values.transactionDate,
-        dpCategory: values.dpCategory,
-        buyOrders: values.buyOrders,
-        sellOrders: values.sellOrders,
-        ltcgUsed: values.ltcgUsed || "0",
-        annualTaxableIncome: values.annualTaxableIncome,
+        broker: active.broker,
+        exchange: active.exchange,
+        bseGroup: active.bseGroup,
+        holdingType: active.holdingType,
+        quantity: active.holdingType !== "mixed" ? active.quantity : undefined,
+        shortQuantity:
+          active.holdingType === "mixed" ? active.shortQuantity : undefined,
+        longQuantity:
+          active.holdingType === "mixed" ? active.longQuantity : undefined,
+        transactionDate: active.transactionDate,
+        dpCategory: active.dpCategory,
+        buyOrders: active.buyOrders,
+        sellOrders: active.sellOrders,
+        ltcgUsed: active.ltcgUsed || "0",
+        annualTaxableIncome: active.annualTaxableIncome,
         purchaseDate:
-          values.holdingType !== "mixed" ? values.purchaseDate : undefined,
+          active.holdingType !== "mixed" ? active.purchaseDate : undefined,
         actualBuyCharges:
-          kind !== "maximum" ? values.actualBuyCharges : undefined,
+          kind !== "maximum" ? active.actualBuyCharges : undefined,
         deductibleBuyCharges:
-          kind !== "maximum" ? values.deductibleBuyCharges : undefined,
-        eligibleShortLoss: values.eligibleShortLoss,
-        eligibleLongLoss: values.eligibleLongLoss,
-        basicExemptionShort: values.basicExemptionShort,
-        basicExemptionLong: values.basicExemptionLong,
-        tickSize: values.tickSize || undefined,
+          kind !== "maximum" ? active.deductibleBuyCharges : undefined,
+        eligibleShortLoss: active.eligibleShortLoss,
+        eligibleLongLoss: active.eligibleLongLoss,
+        basicExemptionShort: active.basicExemptionShort,
+        basicExemptionLong: active.basicExemptionLong,
+        tickSize: active.tickSize || undefined,
       };
 
-      if (kind !== "maximum") body.buyPrice = values.buyPrice;
-      if (kind !== "target") body.sellPrice = values.sellPrice;
+      if (kind !== "maximum") body.buyPrice = active.buyPrice;
+      if (kind !== "target") body.sellPrice = active.sellPrice;
       if (kind === "target") {
         body.targetType = targetType;
         body.targetValue = targetValue;
@@ -420,7 +424,14 @@ function Calculator({ kind = "sale" }) {
             targetMode={kind}
             fieldErrors={fieldErrors}
             advanced={advanced}
-            setAdvanced={setAdvanced}
+            setAdvanced={(open) => {
+              if (open !== advanced) {
+                invalidate();
+                setError("");
+                setFieldErrors({});
+                setAdvanced(open);
+              }
+            }}
           />
 
           <div className="remember-inputs">

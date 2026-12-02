@@ -178,7 +178,7 @@ test("Stage 8 installation remains optional and online; image rendering is defer
   assert.match(install, /Internet is still required/);
   assert.match(
     await read("src/reports/browserFiles.js"),
-    /await import\('\.\/cardImage\.js'\)/,
+    /await import\(["']\.\/cardImage\.js["']\)/,
   );
   assert.doesNotMatch(await read("src/main.jsx"), /serviceWorker\.register/);
   const manifest = JSON.parse(await read("public/manifest.webmanifest"));

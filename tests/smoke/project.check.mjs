@@ -328,7 +328,7 @@ test("Stage 2 native date fields, zoom guard and opt-in storage remain intact", 
   assert.match(read("src/styles/responsive-layout.css"), /font-size:\s*18px/);
   assert.match(
     read("src/pages/CalculatorPage.jsx"),
-    /rememberInputs\) setStorageError\(saveInputs/,
+    /rememberInputs\)\s*setStorageError\(\s*saveInputs/,
   );
   assert.doesNotMatch(
     read("src/utils/quickMath.js"),
@@ -471,7 +471,7 @@ test("Stage 4 filters and requests preserve privacy and mobile controls", () => 
   assert.match(page, /scope="col"/);
   assert.match(page, /scope="row"/);
   assert.doesNotMatch(page, /localStorage|dangerouslySetInnerHTML/);
-  assert.match(read("src/styles/comparison.css"), /font-size:18px/);
+  assert.match(read("src/styles/comparison.css"), /font-size:\s*18px/);
   assert.match(read("server/validation.js"), /3650/);
 });
 
@@ -513,7 +513,7 @@ test("Stage 5 routes, shared endpoint and private input safeguards", () => {
   assert.match(page, /AbortController/);
   assert.match(page, /\/api\/calculations\/planning/);
   assert.doesNotMatch(page, /localStorage|dangerouslySetInnerHTML/);
-  assert.match(read("src/styles/planning.css"), /font-size:18px/);
+  assert.match(read("src/styles/planning.css"), /font-size:\s*18px/);
 });
 test("Stage 5 restores right-aligned desktop nav without overriding the mobile menu", () => {
   assert.doesNotMatch(
@@ -522,7 +522,7 @@ test("Stage 5 restores right-aligned desktop nav without overriding the mobile m
   );
   assert.match(
     read("src/styles/header-footer.css"),
-    /min-width:1025px[\s\S]*justify-content:flex-end/,
+    /min-width:\s*1025px[\s\S]*justify-content:\s*flex-end/,
   );
   assert.match(
     read("src/styles/header-footer.css"),
@@ -744,11 +744,14 @@ test("Stage 6 export controls preserve privacy and are scoped to report printing
   const actions = read("src/reports/ReportActions.jsx"),
     restore = read("src/reports/ScenarioRestore.jsx"),
     style = read("src/styles/reports.css");
-  assert.match(actions, /\[selected,setSelected\]=useState\(\[\]\)/);
-  assert.match(actions, /\[includeInputs,setIncludeInputs\]=useState\(false\)/);
+  assert.match(actions, /\[selected,\s*setSelected\]\s*=\s*useState\(\[\]\)/);
+  assert.match(
+    actions,
+    /\[includeInputs,\s*setIncludeInputs\]\s*=\s*useState\(false\)/,
+  );
   assert.match(actions, /globalThis\.print\(\)/);
   assert.match(style, /body\.sbi-printing > #root/);
-  assert.match(style, /font-size:18px/);
+  assert.match(style, /font-size:\s*18px/);
   assert.doesNotMatch(
     actions + restore,
     /fetch\(|localStorage|dangerouslySetInnerHTML/,
@@ -909,7 +912,7 @@ test("Stage 7: review is result-only, private, translated and mobile-friendly", 
     /fetch\(|localStorage|sessionStorage|dangerouslySetInnerHTML/,
   );
   assert.match(read("src/components/Results.jsx"), /<TradeReview/);
-  assert.match(read("src/pages/PlanningPage.jsx"), /remaining>0/);
+  assert.match(read("src/pages/PlanningPage.jsx"), /remaining\s*>\s*0/);
   assert.match(read("src/styles/trade-review.css"), /font-size: 18px/);
   assert.match(read("src/locales/messages.js"), /\.\.\.reviewMessages/);
   assert.match(read("src/content/policies.js"), /Manual statement amounts/);

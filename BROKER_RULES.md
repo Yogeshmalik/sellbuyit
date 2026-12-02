@@ -54,3 +54,7 @@ Standard broker tariff sources were reviewed on 2026-11-26; BSE retains its prio
 ## Stage 4 comparison
 
 The same engine calculates each supported broker/exchange alternative independently. Pricing references, annual trading-charge projections and transfer/AMC notes are separate from transaction-level income tax. See `src/content/comparisonTariffs.js` for scoped source links, review dates and unknown fees. Dhan is reference-only because published DP instruction aggregation and stamp rounding need separate modelling; 5paisa is reference-only pending a plan-specific tariff reconciliation. Other pricing plans are not enabled. No complete recertification of existing broker or statutory rates was performed for Stage 4.
+
+### Stage 9 review (2026-12-02)
+
+Current standard published delivery rates were spot-checked for the five configured brokers; no monetary tariff changes were necessary for that scope. The source register records each reviewed source and unresolved BSE/historical/plan-specific exceptions. Simple mode assumes one order per side; open advanced inputs to apply other order counts or actual purchase expenses. Manual contract-note/funds-statement comparison now distinguishes purchase and sale discrepancies. No real broker statements were supplied, so exact broker reconciliation remains unverified.

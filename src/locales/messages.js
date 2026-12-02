@@ -73,7 +73,7 @@ export const messages = {
       "Kitne shares short-term hain? Dono holding types ka tax alag hai.",
     ],
   "Long-term shares": ["दीर्घकालिक शेयर", "Long-term shares"],
-  "Enter how many shares in this sale are long-term. This matters because long-term gains use different tax treatment and the Section 112A allowance can apply.":
+  "Enter the number of long-term shares sold. The annual qualifying LTCG allowance may apply.":
     [
       "बताएँ कितने शेयर दीर्घकालिक हैं। योग्य लाभ पर वार्षिक LTCG छूट लागू हो सकती है।",
       "Kitne shares long-term hain? Eligible gains par annual LTCG allowance lag sakta hai.",
@@ -512,10 +512,10 @@ export const messages = {
     "पिछली जानकारी वापस लाएँ",
     "Pichhle inputs wapas laayein",
   ],
-  "Simple mode keeps advanced values in the estimate. Expand to review or change them.":
+  "Simple mode assumes one buy and one sell order, the full unused LTCG allowance and no extra tax adjustments. Open advanced inputs to use your own values.":
     [
-      "सरल मोड में भी विस्तृत विकल्पों की रकम गणना में रहती है। जाँचने या बदलने के लिए खोलें।",
-      "Simple mode mein bhi advanced values calculation mein rehti hain. Check ya change karne ke liye kholein.",
+      "सरल मोड में एक खरीद और एक बिक्री ऑर्डर, पूरी अप्रयुक्त LTCG छूट और कोई अतिरिक्त कर समायोजन नहीं माना जाता है। अपनी जानकारी के लिए विस्तृत विकल्प खोलें।",
+      "Simple mode mein ek buy aur ek sell order, poori bachi LTCG allowance aur koi extra tax adjustment nahi maana jata. Apni values ke liye advanced inputs kholein.",
     ],
   "Open quick calculator": [
     "साधारण कैलकुलेटर खोलें",
@@ -855,5 +855,13 @@ export const messages = {
   "Select and copy the displayed number manually.": [
     "दिखाई गई संख्या चुनकर कॉपी करें।",
     "Displayed number select karke manually copy karein.",
+  ],
+  "Purchase charge difference": [
+    "खरीद शुल्क का अंतर",
+    "Buy charges ka difference",
+  ],
+  "Sale charge difference": [
+    "बिक्री शुल्क का अंतर",
+    "Sell charges ka difference",
   ],
 };

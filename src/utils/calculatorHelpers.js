@@ -1,3 +1,4 @@
+import { initial } from "./initialValues.js";
 import { MARKET_RULES } from "../../server/rules/marketRules.js";
 const ltcgThreshold = Number(MARKET_RULES.at(-1).tax.ltcgExemption);
 function toFieldErrors(issues = {}) {
@@ -147,3 +148,28 @@ function validateClient(values, kind, targetType, targetValue) {
 }
 
 export { toFieldErrors, friendlyNetworkError, validateClient };
+
+// Simple mode is a separate estimation policy, not just a collapsed panel.
+// Preserve advanced drafts for later use but never submit them while hidden.
+export function effectiveTradeInputs(values, advanced) {
+  const result = { ...values };
+  if (!advanced) {
+    for (const key of [
+      "buyOrders",
+      "sellOrders",
+      "ltcgUsed",
+      "annualTaxableIncome",
+      "purchaseDate",
+      "actualBuyCharges",
+      "deductibleBuyCharges",
+      "eligibleShortLoss",
+      "eligibleLongLoss",
+      "basicExemptionShort",
+      "basicExemptionLong",
+      "tickSize",
+    ]) {
+      result[key] = initial[key];
+    }
+  }
+  return result;
+}

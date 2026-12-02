@@ -137,6 +137,32 @@ export function reconcileRows(rows, entries) {
     expected: moneyText(expected),
     difference: moneyText(actual - expected),
     complete: rows.length > 0 && count === rows.length,
+    bySide: Object.fromEntries(
+      ["buy", "sell"].map((side) => {
+        const valid = details.filter(
+          (row) => row.side === side && row.difference !== null,
+        );
+        const expectedSide = valid.reduce(
+          (total, row) => total + toPaise(row.expected),
+          0n,
+        );
+        const actualSide =
+          expectedSide +
+          valid.reduce(
+            (total, row) => total + toPaise(row.difference, true),
+            0n,
+          );
+        return [
+          side,
+          {
+            count: valid.length,
+            expected: moneyText(expectedSide),
+            actual: moneyText(actualSide),
+            difference: moneyText(actualSide - expectedSide),
+          },
+        ];
+      }),
+    ),
   };
 }
 // Illustrative purchasing-power/benchmark math only, using a user-supplied duration

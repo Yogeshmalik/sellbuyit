@@ -220,3 +220,19 @@ npm run test:browser
 The browser runner uses only local servers and synthetic examples. It checks routes, a sale request, local-history lifecycle, mobile navigation/input sizing, installation instructions and the client-side 404 in Chromium, Firefox and WebKit. It does not establish native iOS Safari zoom, device installation, actual printing or a live Vercel rewrite. Verify these manually before release. WebKit automation is not physical Safari certification. Do not use production URLs for automated tests.
 
 GitHub Actions: `Project quality` runs smoke tests, installs dependencies, runs tests/lint/build and local browser checks; `Financial source review reminder` checks review dates weekly and offers an optional manual URL check. Workflows need GitHub Actions enabled and available account quota. No automatic deployments, financial changes or secrets are required. A failing job is a review signal, not a reason to disable tests. No CI success is claimed until jobs actually execute.
+
+### Stage 9 - financial verification and simple-mode consistency
+
+- Simple mode uses one buy and sell order, full unused annual qualifying LTCG allowance and no custom advanced tax inputs. Expand advanced inputs to apply your saved draft values; changing mode clears the previous result. Only the relevant share quantities are submitted.
+- Date classification and FIFO checks share the same calendar calculation. Manual statement review separates purchase and sale differences. See [the financial source register](docs/FINANCIAL_SOURCES.md) for the 2 December 2026 targeted source review and remaining exceptions.
+- Run from the project root with a Node version compatible with the locked dependencies (use a supported current Node 24 LTS release):
+
+```sh
+npm ci
+npm run test:smoke
+npm test
+npm run typecheck
+npm run check:rules
+```
+
+For the Stage 9 financial regression file only, run `npm exec -- vitest run tests/unit/stage9-financial.test.js`. All 49 dependency-free smoke checks passed in the review environment. Full Vitest execution and production build remain unverified; real broker contract-note fixtures are still required. No Stage 10–13 UI cleanup has been applied by this patch.

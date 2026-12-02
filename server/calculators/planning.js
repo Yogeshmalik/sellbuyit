@@ -7,7 +7,12 @@ import {
 import { calculatePurchaseCharges } from "./charges.js";
 import { ruleForDate, taxReference } from "../rules/marketRules.js";
 import { brokerById } from "../brokers/brokerRules.js";
-import { fifoOrder, firstLongTermDate, taxYear } from "./planningDates.js";
+import {
+  fifoOrder,
+  firstLongTermDate,
+  taxYear,
+  validDate,
+} from "./planningDates.js";
 
 const sum = (values) => values.reduce((s, v) => s.plus(v), zero());
 const money = (v) => rupee(v).toFixed(2);
@@ -19,6 +24,25 @@ const fifoSource = {
 // Each lot describes only the shares still held; historical expenses must be
 // entered for that remainder. Partial sale allocates costs proportionately.
 export function allocateLots(lots, quantity, date) {
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > lots.reduce((total, lot) => total + lot.quantity, 0)
+  )
+    throw new Error("Enter a sale quantity within remaining holdings.");
+  if (
+    !validDate(date) ||
+    lots.some(
+      (lot) =>
+        !validDate(lot.creditDate) ||
+        !validDate(lot.acquisitionDate) ||
+        lot.creditDate > date ||
+        lot.acquisitionDate > lot.creditDate,
+    )
+  )
+    throw new Error(
+      "Choose acquisition and credit dates no later than the sale date.",
+    );
   let left = quantity;
   return fifoOrder(lots).map((l) => {
     const sold = Math.min(l.quantity, left);
