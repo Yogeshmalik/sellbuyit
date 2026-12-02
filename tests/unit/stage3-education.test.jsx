@@ -41,6 +41,7 @@ describe("Stage 3 educational pages", () => {
       target: { value: "stamp duty" },
     });
     expect(within(table).getAllByRole("row")).toHaveLength(2);
+    fireEvent.click(screen.getByText("Try an example"));
     fireEvent.click(screen.getByRole("button", { name: "₹150" }));
     expect(screen.getByText("Correct.")).toBeInTheDocument();
     expect(screen.getByText(/₹1,160 − ₹1,010 = ₹150/)).toBeInTheDocument();

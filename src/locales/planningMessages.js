@@ -48,16 +48,6 @@ export const planningMessages = {
     "Pata nahi - ₹0.01 maan lein",
   ],
   "Remaining purchase lots": ["बची हुई खरीद लॉट", "Remaining purchase lots"],
-  "Use one security and one demat account. Enter remaining shares and total purchase amounts for those shares, not price per share. Enter actual expenses from your records, including zero only when correct.":
-    [
-      "एक शेयर और एक डीमैट खाता चुनें। बचे शेयरों की संख्या और उनकी कुल खरीद रकम दर्ज करें, प्रति शेयर कीमत नहीं। रिकॉर्ड से असली शुल्क भरें; शून्य तभी भरें जब कोई शुल्क नहीं लगा।",
-      "Ek security aur ek demat account use karein. Remaining shares aur unki total purchase amount daalein, per-share price nahi. Records se actual expenses daalein; zero tabhi jab charge nahi laga.",
-    ],
-  "Older demat credits are sold first. For credits on the same date, enter rows in the original credit order. Do not combine demat accounts.":
-    [
-      "डीमैट में पहले आए शेयर पहले बिके माने जाते हैं। एक तारीख की लॉट मूल क्रम में भरें। अलग खातों को न मिलाएं।",
-      "Demat mein pehle credit hue shares pehle sold maane jaate hain. Same date ki lots original order mein daalein. Alag accounts combine na karein.",
-    ],
   Lot: ["खरीद लॉट", "Purchase lot"],
   "Acquisition date": ["खरीद या प्राप्ति की तारीख", "Acquisition date"],
   "Demat credit date": ["डीमैट में आने की तारीख", "Demat credit date"],
@@ -87,11 +77,6 @@ export const planningMessages = {
     "समायोजित टैक्स लागत (वैकल्पिक)",
     "Adjusted tax cost (optional)",
   ],
-  "Leave blank for ordinary purchases. For corporate actions or grandfathering, enter only independently verified adjusted amounts and dates. Exclude expenses entered above.":
-    [
-      "सामान्य खरीद में खाली छोड़ें। कॉर्पोरेट एक्शन या पुराने शेयरों की विशेष लागत के लिए सत्यापित समायोजित रकम और तारीख ही भरें। ऊपर के शुल्क फिर न जोड़ें।",
-      "Normal purchase ke liye blank chhodein. Corporate actions ya grandfathering ke liye verified adjusted amounts aur dates hi daalein. Upar ke expenses dobara na jodein.",
-    ],
   "Remove lot": ["लॉट हटाएं", "Lot hataayein"],
   "Add purchase lot": ["खरीद लॉट जोड़ें", "Purchase lot add karein"],
   "Other annual taxable income": [
@@ -108,11 +93,6 @@ export const planningMessages = {
     "भविष्य की बिक्री का अनुमान",
     "Future sale scenario",
   ],
-  "Enter a hypothetical future selling price. No future price is predicted. Tax rules may change. Enter the applicable tax context for that future year separately.":
-    [
-      "भविष्य की एक अनुमानित कीमत भरें। ऐप कीमत की भविष्यवाणी नहीं करता। टैक्स नियम बदल सकते हैं। उस टैक्स वर्ष की जानकारी अलग भरें।",
-      "Future ki assumed selling price daalein. App price predict nahi karta. Tax rules badal sakte hain. Us tax year ki details alag daalein.",
-    ],
   "Future sale date": ["भविष्य की बिक्री तारीख", "Future sale date"],
   "Future selling price": ["भविष्य की बिक्री कीमत", "Future selling price"],
   "Scenario prices (comma separated, up to 15)": [
@@ -201,11 +181,6 @@ export const planningMessages = {
     "Verified candidate quantity",
   ],
   "Candidate breakdown": ["संभावित परिणाम का विवरण", "Candidate breakdown"],
-  "Candidate verified against the selected target, not a guaranteed global minimum. Confirm actual exchange tick size and order restrictions.":
-    [
-      "यह परिणाम चुने लक्ष्य पर जाँचा गया है, सबसे कम संभव होने की गारंटी नहीं। एक्सचेंज की सही टिक साइज़ और ऑर्डर नियम जाँचें।",
-      "Candidate target par verify hua hai, sabse kam possible hone ki guarantee nahi. Actual exchange tick size aur order rules check karein.",
-    ],
   "No qualifying candidate found in the bounded search. This does not prove the target is impossible.":
     [
       "सीमित खोज में लक्ष्य पूरा करने वाला परिणाम नहीं मिला। इसका मतलब यह नहीं कि लक्ष्य असंभव है।",

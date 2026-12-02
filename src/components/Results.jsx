@@ -25,7 +25,7 @@ function Results({ data, kind }) {
       {isSale ? (
         <>
           <div className="metric">
-            <span>{t("Final net profit / loss")}</span>
+            <span>{t("Estimated net profit / loss")}</span>
             <strong className={loss ? "negative" : "positive"}>
               {rupees(calculation.result.netProfit)}
             </strong>
@@ -89,43 +89,39 @@ function Results({ data, kind }) {
         </p>
       ))}
       <Suspense fallback={null}>
-        <TradeReview
-          calculation={calculation}
-          allowStatement={isSale}
-          kind={kind}
-        />
+        <TradeReview calculation={calculation} allowStatement={isSale} kind={kind} />
       </Suspense>
 
       <details className="audit result-breakdown">
         <summary>{t("Calculation breakdown")}</summary>
-        <div
-          className="result-table-scroll"
-          tabIndex={0}
-          role="region"
-          aria-label={t("Calculation breakdown")}
-        >
-          <table>
-            <caption>
-              {t("Calculation breakdown")}{" "}
-              <Tip>
-                {t(
-                  "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.",
-                )}
-              </Tip>
-            </caption>
-            <thead>
-              <tr>
-                <th>{t("Component")}</th>
-                <th>{t("Rate")}</th>
-                <th>{t("Base")}</th>
-                <th>{t("Amount")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <ResultRows calculation={calculation} />
-            </tbody>
-          </table>
-        </div>
+      <div
+        className="result-table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={t("Calculation breakdown")}
+      >
+        <table>
+          <caption>
+            {t("Calculation breakdown")}{" "}
+            <Tip>
+              {t(
+                "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.",
+              )}
+            </Tip>
+          </caption>
+          <thead>
+            <tr>
+              <th>{t("Component")}</th>
+              <th>{t("Rate")}</th>
+              <th>{t("Base")}</th>
+              <th>{t("Amount")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ResultRows calculation={calculation} />
+          </tbody>
+        </table>
+      </div>
       </details>
 
       <details className="audit">

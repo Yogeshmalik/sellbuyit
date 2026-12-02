@@ -1,11 +1,5 @@
 import { useLanguage } from "./locales/Language.jsx";
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
 import { Suspense, lazy, useRef, useState } from "react";
 import Brand from "./components/Brand.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -105,13 +99,9 @@ function SiteHeader() {
           {navigation.map(([path, label, aliases = []]) => {
             const current = pathname === path || aliases.includes(pathname);
             return (
-              <Link
-                key={path}
-                to={path}
-                onClick={closeMobileNav}
+              <Link key={path} to={path} onClick={closeMobileNav}
                 className={current ? "active" : undefined}
-                aria-current={current ? "page" : undefined}
-              >
+                aria-current={current ? "page" : undefined}>
                 {t(label)}
               </Link>
             );
@@ -213,9 +203,7 @@ function App() {
               )}
             </p>
             <p className="site-footer__copyright">
-              © {new Date().getFullYear()} SellBuyIt{" "}
-              <span aria-hidden="true">·</span>
-              {t("Trade smarter. Calculate clearer.")}
+              © {new Date().getFullYear()} SellBuyIt
             </p>
           </div>
         </div>

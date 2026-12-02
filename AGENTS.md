@@ -22,7 +22,7 @@ The established stack is JavaScript (ES modules), React, React Router, Vite, Exp
 | Area                        | Files / responsibility                                                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Application entry           | `index.html`, `src/main.jsx`, `src/App.jsx`, `src/components/PageLoader.jsx`, `src/styles/page-loader.css` - app shell, routing, navigation, loading and recovery |
-| Calculators                 | `src/pages/CalculatorPage.jsx`, `src/components/TradeInputs.jsx`, `FormField.jsx`, `PageGuide.jsx`, `Results.jsx`, `ResultRows.jsx`, `TradeReview.jsx`            |
+| Calculators                 | `src/pages/CalculatorPage.jsx`, `src/components/TradeInputs.jsx`, `FormField.jsx`, `PageGuide.jsx`, `Results.jsx`, `ResultRows.jsx`, `TradeReview.jsx`          |
 | Presentation utilities      | `src/utils/calculatorHelpers.js`, `formatters.js`, `initialValues.js`, `bseCategories.js`, `savedInputs.js`                                                       |
 | Branding and error pages    | `src/components/Brand.jsx`, `AppErrorBoundary.jsx`, `PageMetadata.jsx`, `src/pages/NotFoundPage.jsx`, `public/` assets                                            |
 | Financial engine            | `server/calculators/engine.js`, `charges.js`, `money.js`, `request.js`                                                                                            |
@@ -80,7 +80,7 @@ Keep `src/styles.css` as the CSS entry point and retain deliberate import order.
 | Stylesheet                         | Ownership                                                                         |
 | ---------------------------------- | --------------------------------------------------------------------------------- |
 | `src/styles/calculator-layout.css` | Global foundation, root/page layout, form controls, calculator panels and results |
-| `src/styles/trade-review.css`      | Consolidated result explanation                                                   |
+| `src/styles/trade-review.css`    | Consolidated result explanation                                                            |
 | `src/styles/branding.css`          | Shared brand styling                                                              |
 | `src/styles/responsive-layout.css` | Responsive calculator/layout adjustments                                          |
 | `src/styles/header-footer.css`     | Sticky header, mobile navigation, footer and their breakpoints                    |
@@ -256,3 +256,11 @@ Read `docs/FINANCIAL_SOURCES.md` before changing rates. The shared request handl
 - `TradeReview.jsx` is the single Explain my result panel. Keep main results and material financial warnings visible; details, sources and advanced review tools remain accessible through native disclosures. Do not remove financial information, FIFO, reconciliation, reminders or the original engine calculations just to shorten the screen.
 - Keep local print/Save as PDF, CSV and optional PNG. Commit the print portal before invoking native print; no direct PDF generation claim. No default financial figures in share images. Do not send statement or benchmark inputs to the API or reports.
 - Remove only obsolete modules, styles and translations and replace tests for retired behavior with absence/migration/privacy checks. Preserve financial tests and Stage 10 input sizing, alignment and hover/focus/tap help. Stage 12 language rewriting and Stage 13 production verification remain separate.
+
+## Stage 12 — language and readable content
+
+- Keep stable message keys used by the application, reports and known backend messages. Concise three-language display copy lives in `src/locales/plainLanguageMessages.js`; do not duplicate migrated entries in other dictionaries. `translate.js` leaves unknown text and numeric values unchanged. Never silently change an API enum, financial value, rate, source date or legal meaning to improve wording.
+- Prefer brief field labels and one or two sentences of help. Keep decision-critical assumptions and warnings visible, and put optional examples, explanations, full charges and sources behind accessible native disclosure controls. Use hover/focus/tap help as established in Stage 10.
+- Explain purchase cost, broker proceeds before income tax, tax to set aside and estimated profit/loss distinctly. Keep FIFO scope, annual tax limits, solver limitations and broker verification caveats. Avoid marketing claims and guarantees.
+- Educational pages retain the 15 FAQs, charge glossary, examples and source links. The guide links to the current Trade Planning and Sell Today or Wait tools. Preserve legal draft caveats and exact official-source references.
+- Run `npm run test:smoke` and the existing Vitest suite; Stage 12 adds coverage for translations, equivalent labels, education content and disclosures. Static translation coverage does not replace native-language or actual browser review. Stage 13 is a separate approval.

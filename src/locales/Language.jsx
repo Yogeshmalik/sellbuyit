@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { translate, readLanguage, saveLanguage } from "./translate.js";
 const LanguageContext = createContext({
   language: "en",
-  t: (text) => text,
+  t: (text) => translate("en", text),
   setLanguage: () => {},
 });
 export function LanguageProvider({ children }) {

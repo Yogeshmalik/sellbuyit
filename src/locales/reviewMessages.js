@@ -1,28 +1,14 @@
 // Stage 7: interface strings only. Actual financial amounts and dates are unchanged.
 export const reviewMessages = {
   "Advanced tools": ["अतिरिक्त टूल", "Advanced tools"],
-  "Follow the money from your original purchase to the amount left after selling. The tax reserve is an estimate, not a broker deduction or payment.":
-    [
-      "मूल खरीद से बिक्री के बाद बची रकम तक का हिसाब देखें। टैक्स के लिए अलग रखने की रकम अनुमान है, ब्रोकर की कटौती या भुगतान नहीं।",
-      "Original purchase se selling ke baad bachi amount tak ka hisaab dekhein. Tax reserve estimate hai, broker deduction ya payment nahi.",
-    ],
   "Gross profit / loss before all costs": [
     "सभी खर्चों से पहले मुनाफ़ा / नुकसान",
     "Sabhi kharchon se pehle profit / loss",
-  ],
-  "Estimated tax reserve": [
-    "टैक्स के लिए अनुमानित रकम",
-    "Tax ke liye estimated reserve",
   ],
   "How your gross sale value is divided": [
     "बिक्री की कुल रकम का बँटवारा",
     "Gross sale value ka breakdown",
   ],
-  "A proportional bar is unavailable because one or more amounts are negative or do not form a positive sale total.":
-    [
-      "अनुपात वाला चार्ट उपलब्ध नहीं है क्योंकि कुछ रकम ऋणात्मक है या बिक्री का धनात्मक कुल नहीं बनता।",
-      "Proportional chart available nahi hai kyunki kuch amounts negative hain ya positive sale total nahi banta.",
-    ],
   "The real cost of a trade": [
     "ट्रेड का वास्तविक अनुमानित खर्च",
     "Trade ka asli estimated kharch",
@@ -82,16 +68,6 @@ export const reviewMessages = {
     "ब्रोकर का मुनाफ़ा अलग क्यों दिखता है?",
     "Broker ka profit match kyun nahi karta?",
   ],
-  "Enter matching amounts from your contract note and funds statement. Compare the same trade, side, dates and orders. Include DP charges and GST from the ledger if billed separately; do not count them twice. Leave unavailable items blank, not zero.":
-    [
-      "कॉन्ट्रैक्ट नोट और फंड स्टेटमेंट से मिलती रकम भरें। वही ट्रेड, खरीद/बिक्री, तारीख और ऑर्डर मिलाएँ। अलग से लगे DP और GST को लेजर से लें; दो बार न जोड़ें। अनुपलब्ध रकम खाली रखें, शून्य नहीं।",
-      "Contract note aur funds statement se matching amounts bharein. Same trade, side, dates aur orders compare karein. Alag billed DP aur GST ledger se lein; double count na karein. Unavailable item blank rakhein, zero nahi.",
-    ],
-  "A difference may come from FIFO, purchase costs, order splitting, daily rounding, tariff plans or charges outside this estimate. Broker P&L may exclude income tax. A difference alone is not evidence of overcharging.":
-    [
-      "अंतर FIFO, खरीद लागत, अलग ऑर्डर, राउंडिंग, शुल्क प्लान या अनुमान से बाहर के खर्चों के कारण हो सकता है। ब्रोकर P&L में आयकर शामिल न हो। सिर्फ अंतर दिखना ज़्यादा शुल्क वसूलने का प्रमाण नहीं है।",
-      "Difference FIFO, purchase costs, order splitting, rounding, tariff plans ya excluded fees se aa sakta hai. Broker P&L income tax exclude kar sakta hai. Sirf difference overcharging ka proof nahi.",
-    ],
   "Manual statement comparison": [
     "स्टेटमेंट का मैनुअल मिलान",
     "Manual statement comparison",
@@ -171,11 +147,6 @@ export const reviewMessages = {
     "महँगाई और वैकल्पिक रिटर्न",
     "Inflation aur alternative return",
   ],
-  "Optional illustration: assume your full purchase cost was invested at once for the same duration. Enter your own annual inflation and alternative net return assumptions. No prediction or additional tax calculation is made.":
-    [
-      "वैकल्पिक उदाहरण: मान लें कि पूरी खरीद लागत इसी अवधि के लिए एक बार में निवेश हुई। अपना सालाना महँगाई दर और वैकल्पिक शुद्ध रिटर्न का अनुमान भरें। कोई भविष्यवाणी या अतिरिक्त टैक्स गणना नहीं होती।",
-      "Optional example: maan lein poori purchase cost same duration ke liye ek baar invest hui. Apni annual inflation aur alternative net return assumptions bharein. Prediction ya additional tax calculation nahi hoti.",
-    ],
   "Holding duration (months)": [
     "होल्डिंग अवधि (महीने)",
     "Holding duration (months)",

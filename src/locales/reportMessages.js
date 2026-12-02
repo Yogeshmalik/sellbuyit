@@ -2,11 +2,6 @@
 export const reportMessages = {
   "Reports and sharing": ["रिपोर्ट और शेयर करें", "Reports aur sharing"],
   "Close exports": ["रिपोर्ट विकल्प बंद करें", "Export options band karein"],
-  "Reports include your inputs and detailed results. Files are created on this device; anyone you send them to can read them.":
-    [
-      "रिपोर्ट में आपकी भरी जानकारी और विस्तृत नतीजे होते हैं। फ़ाइल इसी डिवाइस पर बनती है; जिसे भेजेंगे वह पढ़ सकेगा।",
-      "Reports mein inputs aur detailed results hain. File isi device par banti hai; jise bhejenge woh padh sakega.",
-    ],
   "Print / Save as PDF": ["प्रिंट / PDF सेव करें", "Print / PDF save karein"],
   "The browser controls the final filename and PDF saving options.": [
     "अंतिम फ़ाइल नाम और PDF सेव करने के विकल्प ब्राउज़र तय करता है।",
@@ -125,10 +120,6 @@ export const reportMessages = {
   "Separate service fee sources": [
     "अलग सेवा शुल्क के स्रोत",
     "Separate service fee sources",
-  ],
-  "Account and fund-transfer charges": [
-    "खाता और फंड ट्रांसफर शुल्क",
-    "Account aur fund-transfer charges",
   ],
   "Future net profit / loss": [
     "भविष्य का शुद्ध मुनाफ़ा / नुकसान",

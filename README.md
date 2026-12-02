@@ -248,3 +248,16 @@ For the Stage 9 financial regression file only, run `npm exec -- vitest run test
 - Results keep the main figures and warnings visible. Expand Explain my result for the money flow, and Advanced tools for statement matching, optional inflation comparison and calendar reminders. The full line-item table and sources remain available.
 - Reports and sharing offers one print action, CSV and optional image export. No PDF binary generator or server is introduced. Browser controls the PDF save operation. The report uses submitted inputs and engine results, not a second financial model.
 - Apply the Stage 11 patch and delete `src/components/ScenarioHistory.jsx`, `src/components/TradeInsights.jsx`, `src/reports/ScenarioRestore.jsx`, `src/reports/scenario.js`, `src/styles/trade-insights.css` and `src/utils/scenarioHistory.js` before testing. Run `npm run test:smoke`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test:browser` (with its local prerequisites). Scenario tests were replaced with removal/privacy regressions; financial and report-value assertions remain.
+
+### Readable interface (Stage 12)
+
+English, Hindi and Hinglish share consistent financial terms. Short help explains each input; longer examples and calculation details are expandable. The guide includes links to FIFO Trade Planning and Sell Today or Wait. Estimates, source dates and calculation limitations are still shown. Unknown API messages retain their original wording rather than risking an incorrect translation.
+
+Run the language/content regression checks from the repository root:
+
+```bash
+npm run test:smoke
+node --test tests/smoke/stage12.check.mjs
+```
+
+For interactive tests and a production build, install the locked dependencies and use the existing `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` commands. Review the three languages in a real browser before release.

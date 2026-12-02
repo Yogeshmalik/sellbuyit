@@ -212,14 +212,8 @@ test("mobile zoom safeguards preserve the user's ability to zoom", () => {
     viewport,
     /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(?:\.0)?[",]/i,
   );
-  assert.match(
-    read("src/styles/calculator-layout.css"),
-    /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\),\s*select,\s*textarea\s*\{[^}]*font-size:\s*18px/,
-  );
-  assert.match(
-    read("src/styles/responsive-layout.css"),
-    /-webkit-touch-callout/,
-  );
+  assert.match(read("src/styles/calculator-layout.css"), /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\),\s*select,\s*textarea\s*\{[^}]*font-size:\s*18px/);
+  assert.match(read("src/styles/responsive-layout.css"), /-webkit-touch-callout/);
 });
 
 test("all BSE dropdown categories and legacy groups resolve to the configured rates", () => {
@@ -301,8 +295,9 @@ test("Stage 2 local language choices preserve unknown authoritative text", async
   const { translate, readLanguage, saveLanguage } =
     await import("../../src/locales/translate.js");
   const { messages } = await import("../../src/locales/messages.js");
+  const { plainLanguageMessages } = await import("../../src/locales/plainLanguageMessages.js");
   for (const [english, pair] of Object.entries(messages)) {
-    assert.equal(translate("en", english), english);
+    assert.equal(translate("en", english), plainLanguageMessages[english]?.[0] ?? english);
     assert.ok(
       pair.every((value) => typeof value === "string" && value.length > 0),
     );
@@ -632,17 +627,11 @@ test("Stage 6 CSV neutralizes spreadsheet formulas and safely quotes Unicode and
 test("Stage 11 removes scenario file and link actions from every calculator", () => {
   for (const name of ["CalculatorPage", "ComparisonPage", "PlanningPage"]) {
     const page = read(`src/pages/${name}.jsx`);
-    assert.doesNotMatch(
-      page,
-      /ScenarioRestore|ScenarioHistory|restoreScenario|scenarioKind/,
-    );
+    assert.doesNotMatch(page, /ScenarioRestore|ScenarioHistory|restoreScenario|scenarioKind/);
     assert.match(page, /<ReportActions/);
   }
   const actions = read("src/reports/ReportActions.jsx");
-  assert.doesNotMatch(
-    actions,
-    /scenarioUrl|makeScenario|includeInputs|Create link|Save scenario file/,
-  );
+  assert.doesNotMatch(actions, /scenarioUrl|makeScenario|includeInputs|Create link|Save scenario file/);
 });
 test("Stage 6 FIFO report retains allocation detail after scenario removal", async () => {
   const { makeReport, reportCsv } =
@@ -686,7 +675,10 @@ test("Stage 6 export controls preserve privacy and are scoped to report printing
   assert.match(actions, /globalThis\.print\(\)/);
   assert.match(style, /body\.sbi-printing > #root/);
   assert.match(read("src/styles/calculator-layout.css"), /font-size:\s*18px/);
-  assert.doesNotMatch(actions, /fetch\(|localStorage|dangerouslySetInnerHTML/);
+  assert.doesNotMatch(
+    actions,
+    /fetch\(|localStorage|dangerouslySetInnerHTML/,
+  );
   for (const page of [
     "CalculatorPage",
     "PlanningPage",

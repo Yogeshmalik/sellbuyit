@@ -1,3 +1,4 @@
+import { plainLanguageMessages } from "./plainLanguageMessages.js";
 // Local translations. Financial values and API enums are never translated.
 import { reliabilityMessages } from "./reliabilityMessages.js";
 import { reviewMessages } from "./reviewMessages.js";
@@ -12,6 +13,11 @@ export const messages = {
   ...reportMessages,
   ...reviewMessages,
   ...reliabilityMessages,
+  ...Object.fromEntries(
+    Object.entries(plainLanguageMessages).map(([key, [, hi, hinglish]]) => [
+      key, [hi, hinglish],
+    ]),
+  ),
   "Stock Sale": ["शेयर बिक्री", "Stock Sale"],
   "Target Profit": ["लक्ष्य मुनाफ़ा", "Target Profit"],
   "Maximum Buy": ["अधिकतम खरीद भाव", "Maximum Buy"],
@@ -24,103 +30,32 @@ export const messages = {
     "निर्माता Yogesh SM का Instagram (नया टैब)",
     "Yogesh SM ka Instagram (new tab)",
   ],
-  "Estimates use configured broker charges and Indian market/tax rules. Verify final amounts against your contract note and applicable tax rules.":
-    [
-      "ये अनुमान ब्रोकर शुल्क और भारतीय बाज़ार व कर नियमों पर आधारित हैं। अंतिम राशि अपने कॉन्ट्रैक्ट नोट और लागू कर नियमों से जाँचें।",
-      "Ye estimates broker charges aur Indian tax rules par based hain. Final amount contract note aur tax rules se check karein.",
-    ],
-  "Trade smarter. Calculate clearer.": [
-    "समझकर हिसाब लगाएँ।",
-    "Samajhkar hisaab lagayein.",
-  ],
   "SellBuyIt home": ["SellBuyIt मुख्य पेज", "SellBuyIt home"],
   Broker: ["ब्रोकर", "Broker"],
-  "Choose the broker whose charges should be used. Brokerage and demat charges can differ between brokers.":
-    [
-      "जिस ब्रोकर से ट्रेड करेंगे उसे चुनें। ब्रोकरेज और डीमैट शुल्क अलग हो सकते हैं।",
-      "Apna broker chunien. Brokerage aur demat charges alag ho sakte hain.",
-    ],
   Exchange: ["एक्सचेंज", "Exchange"],
-  "Choose where the shares are traded. NSE and BSE have different exchange transaction charges.":
-    [
-      "NSE या BSE चुनें। दोनों के लेनदेन शुल्क अलग हैं।",
-      "NSE ya BSE chunien; dono ke transaction charges alag hain.",
-    ],
   "BSE fee category": ["BSE शुल्क श्रेणी", "BSE fee category"],
   "Check the stock's BSE group and whether it is exclusive/non-exclusive in your broker or BSE scrip master.":
     [
       "ब्रोकर या BSE सूची में शेयर की श्रेणी और exclusive/non-exclusive स्थिति देखें।",
       "Broker ya BSE list mein stock group aur exclusive/non-exclusive status dekhein.",
     ],
-  "BSE transaction charges depend on the stock's BSE group and, for E/F/FC/G/GC/I/W/T groups, whether the scrip is exclusive or non-exclusive. Choose the rate category that matches your stock. BSE's current master circular is the primary source for these categories and rates.":
-    [
-      "BSE शुल्क शेयर के समूह और कुछ समूहों में exclusive स्थिति पर निर्भर है। सही श्रेणी आधिकारिक BSE सर्कुलर से जाँचें।",
-      "BSE charges group aur kuch groups ke exclusive status par depend karte hain. Official BSE circular se category check karein.",
-    ],
   "Holding type": ["शेयर रखने की अवधि", "Holding period"],
-  "For qualifying listed equity, long-term means held for more than 12 months. The optional purchase date checks a single holding, not FIFO or all tax conditions. Mixed holdings use one average buy price.":
-    [
-      "योग्य सूचीबद्ध शेयर 12 महीने से अधिक रखने पर दीर्घकालिक होते हैं। खरीद तारीख केवल एक खरीद की जाँच करती है; FIFO नहीं। मिश्रित शेयरों में एक औसत खरीद भाव लगता है।",
-      "Eligible listed shares 12 months se zyada rakhe hon to long-term. Buy date sirf ek lot check karti hai, FIFO nahi. Mixed shares mein ek average buy price use hota hai.",
-    ],
   "Short Term": ["अल्पकालिक", "Short Term"],
   "Long Term": ["दीर्घकालिक", "Long Term"],
   "Short + Long Term": ["दोनों अवधियाँ", "Short + Long Term"],
   "Short-term shares": ["अल्पकालिक शेयर", "Short-term shares"],
-  "Enter how many shares in this sale are short-term. This matters because short-term and long-term gains use different tax rates.":
-    [
-      "बताएँ कितने शेयर अल्पकालिक हैं। दोनों अवधियों का कर अलग है।",
-      "Kitne shares short-term hain? Dono holding types ka tax alag hai.",
-    ],
   "Long-term shares": ["दीर्घकालिक शेयर", "Long-term shares"],
-  "Enter the number of long-term shares sold. The annual qualifying LTCG allowance may apply.":
-    [
-      "बताएँ कितने शेयर दीर्घकालिक हैं। योग्य लाभ पर वार्षिक LTCG छूट लागू हो सकती है।",
-      "Kitne shares long-term hain? Eligible gains par annual LTCG allowance lag sakta hai.",
-    ],
   "Number of shares": ["शेयरों की संख्या", "Kitne shares"],
-  "Enter the number of shares being sold. The quantity determines your total investment, sale value and the effect of fixed or minimum broker/demat charges. It is therefore required even when you are targeting a percentage profit.":
-    [
-      "कितने शेयर बेचेंगे? संख्या से कुल खर्च, बिक्री रकम और निश्चित शुल्क का असर पता चलता है। प्रतिशत लक्ष्य में भी यह ज़रूरी है।",
-      "Kitne shares bechne hain? Quantity se total cost, sale value aur fixed fees ka effect pata chalta hai. Percentage target mein bhi zaroori hai.",
-    ],
   "Average buy price": ["औसत खरीद भाव", "Average buy price"],
-  "Enter the average amount you paid for one share. The calculator uses it to work out your investment and, on the Target Profit page, the rupee value of a percentage target.":
-    [
-      "एक शेयर के लिए औसतन कितना दिया? इससे निवेश और प्रतिशत लक्ष्य की रकम निकलती है।",
-      "Ek share ke liye average kitna diya? Isse investment aur percentage target ki amount nikalti hai.",
-    ],
   "Expected selling price": ["अनुमानित बिक्री भाव", "Expected sell price"],
-  "Enter the price you expect to receive for one share. The Maximum Buy calculator works backwards from this value to find the highest buying price that can still meet your target net return.":
-    [
-      "एक शेयर का संभावित बिक्री भाव डालें। इससे लक्ष्य पूरा करने वाला अनुमानित अधिकतम खरीद भाव निकलेगा।",
-      "Ek share ka expected sell price daalein. Isse target ke liye estimated maximum buy price niklega.",
-    ],
   "Selling price": ["बिक्री भाव", "Sell price"],
-  "Enter the price at which you expect to sell one share. The calculator estimates the final amount left after configured charges and transaction-level tax.":
-    [
-      "एक शेयर किस भाव पर बेचेंगे? शुल्क और अनुमानित कर के बाद बची रकम देखें।",
-      "Ek share kis price par bechenge? Charges aur estimated tax ke baad bachi amount dekhein.",
-    ],
   "Sale / expected sale date": ["बिक्री / संभावित बिक्री तारीख", "Sale date"],
-  "Choose the sale date. Sale tariffs are configured from 1 March 2026. Earlier purchases can use actual purchase expenses in Advanced estimation inputs. Future rules may change.":
-    [
-      "बिक्री तारीख चुनें। बिक्री शुल्क 1 मार्च 2026 से उपलब्ध हैं। पुरानी खरीद के असली खर्च विस्तृत विकल्पों में भरें। आगे नियम बदल सकते हैं।",
-      "Sale date chunien. Tariffs 1 March 2026 se configured hain. Purani buy ke actual charges advanced options mein daalein. Rules badal sakte hain.",
-    ],
-  "DP tariff category": ["DP शुल्क श्रेणी", "DP fee category"],
   "This matters only for brokers whose DP tariff differs by category.": [
     "केवल उन ब्रोकरों के लिए जहाँ श्रेणी से DP शुल्क बदलता है।",
     "Sirf un brokers ke liye jahan category se DP fee badalti hai.",
   ],
-  "DP means the demat-account debit charge applied when shares are sold. Depending on the broker, it may be charged once per stock/day or once per sell transaction.":
-    [
-      "DP शुल्क डीमैट से शेयर निकलने पर लगता है। ब्रोकर के अनुसार प्रति शेयर प्रकार/दिन या प्रति बिक्री लग सकता है।",
-      "DP fee demat se shares nikalne par lagti hai. Broker ke hisaab se per stock/day ya per sale.",
-    ],
   Male: ["पुरुष", "Male"],
   Female: ["महिला", "Female"],
-  "Advanced estimation inputs": ["विस्तृत अनुमान विकल्प", "Advanced inputs"],
   "Purchase date (optional)": ["खरीद तारीख (वैकल्पिक)", "Buy date (optional)"],
   "For a hypothetical purchase, choose a supported date on or after 1 Mar 2026.":
     [
@@ -151,7 +86,6 @@ export const messages = {
       "असली खर्च का कर में मान्य हिस्सा, STT छोड़कर। नहीं है तो 0 भरें। स्टेटमेंट जाँचें।",
       "Actual expenses ka eligible part, STT chhodkar. Nahi hai to 0. Statement check karein.",
     ],
-  "Order price tick size": ["ऑर्डर भाव की न्यूनतम चाल", "Order tick size"],
   "Check the stock's tick size with your broker. Unknown uses a ₹0.01 mathematical grid only.":
     [
       "ब्रोकर से शेयर का टिक आकार जाँचें। अज्ञात होने पर केवल गणितीय ₹0.01 अंतर लगेगा।",
@@ -194,26 +128,7 @@ export const messages = {
       "Same unused amount dono mein na daalein. Doubt ho to tax adviser se poochhein.",
     ],
   "Separate buy orders": ["अलग खरीद ऑर्डर", "Separate buy orders"],
-  "Enter how many separate buy orders made up this purchase. Some broker fees are charged per executed order. Because the app does not have each order's individual value, it assumes the total buy value was split equally across these orders.":
-    [
-      "कितने अलग खरीद ऑर्डर थे? कुछ शुल्क प्रति ऑर्डर लगते हैं। अनुमान में सभी ऑर्डर बराबर रकम के माने जाते हैं।",
-      "Kitne buy orders the? Kuch fees per order lagti hain. App sab orders ki value equal maanta hai.",
-    ],
   "Separate sell orders": ["अलग बिक्री ऑर्डर", "Separate sell orders"],
-  "Enter how many separate sell orders made up this sale. Some brokerage and DP charges are charged per transaction/order. The calculator assumes the total sell value was split equally across these orders.":
-    [
-      "कितने अलग बिक्री ऑर्डर हैं? कुछ ब्रोकरेज और DP शुल्क प्रति ऑर्डर लगते हैं। सभी ऑर्डर बराबर रकम के माने जाते हैं।",
-      "Kitne sell orders hain? Kuch brokerage aur DP fees per order hoti hain. App equal order value maanta hai.",
-    ],
-  "LTCG exemption already used": [
-    "पहले इस्तेमाल की गई LTCG छूट",
-    "LTCG allowance already used",
-  ],
-  "Enter how much of the ₹1,25,000 annual qualifying LTCG threshold has already been used (Section 112A under the 1961 Act / Section 198 under the 2025 Act). Enter ₹0 when none has been used.":
-    [
-      "₹1,25,000 वार्षिक योग्य LTCG सीमा में से कितना इस्तेमाल हुआ? (1961 अधिनियम धारा 112A / 2025 अधिनियम धारा 198)। नहीं हुआ तो ₹0।",
-      "₹1,25,000 annual eligible LTCG limit mein se kitna use hua? (1961 Act 112A / 2025 Act 198). Nahi hua to ₹0.",
-    ],
   "Annual taxable income before this sale": [
     "इस बिक्री से पहले वार्षिक कर योग्य आय",
     "Annual taxable income before sale",
@@ -222,33 +137,16 @@ export const messages = {
     "वैकल्पिक: केवल अधिभार के अनुमान के लिए, पूरी वार्षिक कर गणना नहीं।",
     "Optional: sirf surcharge estimate ke liye, poora annual tax nahi.",
   ],
-  "Enter other taxable income for the same tax year, after other adjustments and excluding this sale and losses allocated here. Marginal relief and full annual liability are not calculated.":
-    [
-      "उसी कर वर्ष की अन्य कर योग्य आय, अन्य समायोजन के बाद और इस बिक्री व यहाँ दर्ज घाटे को छोड़कर। सीमांत राहत और पूरा वार्षिक कर नहीं निकाला जाता।",
-      "Same tax year ki other taxable income, adjustments ke baad; is sale aur yahan allocated losses ke bina. Marginal relief aur full annual tax calculate nahi hota.",
-    ],
   "Calculation output": ["गणना परिणाम", "Calculation result"],
   "Enter the required trade details to generate an estimate.": [
     "अनुमान के लिए ट्रेड की जानकारी भरें।",
     "Estimate ke liye trade details daalein.",
   ],
-  "Final net profit / loss": [
+  "Estimated net profit / loss": [
     "अंतिम अनुमानित मुनाफ़ा / घाटा",
     "Final estimated profit / loss",
   ],
   "effective net return": ["शुद्ध रिटर्न", "net return"],
-  "Estimated broker proceeds (before income tax)": [
-    "ब्रोकर से अनुमानित बिक्री रकम (आयकर से पहले)",
-    "Broker se estimated amount (income tax se pehle)",
-  ],
-  "Estimated income tax to reserve": [
-    "आयकर के लिए अलग रखें (अनुमान)",
-    "Estimated income tax alag rakhein",
-  ],
-  "Money left after tax reserve": [
-    "कर के लिए अलग रखने के बाद बची रकम",
-    "Tax reserve ke baad bachi amount",
-  ],
   "Profit before tax": ["कर से पहले मुनाफ़ा", "Tax se pehle profit"],
   "Break-even selling price": [
     "बिना मुनाफ़े या घाटे का बिक्री भाव",
@@ -282,21 +180,11 @@ export const messages = {
   "Total charges": ["कुल शुल्क", "Total charges"],
   "Estimated tax": ["अनुमानित कर", "Estimated tax"],
   "Calculation breakdown": ["पूरा हिसाब", "Poora hisaab"],
-  "Charges use the separately configured purchase and sale assumptions and tax rules. Rates are shown for audit purposes; the final contract note can differ by paise-level rounding, order splitting and account-specific charges.":
-    [
-      "खरीद और बिक्री के अलग शुल्क और कर नियम लगे हैं। असली कॉन्ट्रैक्ट नोट में राउंडिंग, ऑर्डर और खाते के शुल्क से अंतर हो सकता है।",
-      "Buy aur sell ke alag assumptions aur tax rules hain. Actual contract note rounding, orders aur account fees se alag ho sakta hai.",
-    ],
   Component: ["मद", "Item"],
   Rate: ["दर", "Rate"],
   Base: ["आधार रकम", "Base amount"],
   Amount: ["रकम", "Amount"],
   "How this was calculated": ["यह हिसाब कैसे निकला", "Hisaab kaise nikla"],
-  "Profit before tax equals gross profit less configured charges. The tax estimate then applies the selected short/long-term treatment, the available annual LTCG threshold, eligible user-entered adjustments and indicative surcharge. STT is not deducted from capital gains. Return uses total purchase cost including fees. Tax is not normally withheld from ordinary resident broker sale proceeds. This is not an annual income-tax return.":
-    [
-      "कच्चे मुनाफ़े से शुल्क घटाकर कर से पहले मुनाफ़ा निकलता है। कर अनुमान में चुनी अवधि, बची वार्षिक LTCG सीमा, योग्य समायोजन और अनुमानित अधिभार लगते हैं। STT पूँजी लाभ से नहीं घटता। रिटर्न में शुल्क सहित खरीद लागत लगती है। सामान्य निवासी बिक्री में ब्रोकर आयकर नहीं काटता। यह वार्षिक आयकर रिटर्न नहीं है।",
-      "Gross profit se charges ghata kar pre-tax profit milta hai. Tax estimate mein holding type, remaining annual LTCG limit, eligible adjustments aur estimated surcharge hain. STT capital gains se deduct nahi hota. Return total buy cost with fees par hai. Normal resident sale mein broker usually income tax nahi kaatta. Ye annual ITR nahi hai.",
-    ],
   "Sources, assumptions & verification dates": [
     "स्रोत, मान्यताएँ और जाँच तारीखें",
     "Sources, assumptions aur verification dates",
@@ -310,21 +198,12 @@ export const messages = {
     "असली टिक आकार की पुष्टि नहीं है।",
     "Actual tick size confirm nahi hai.",
   ],
-  "Independent estimates based on published rules; not government-certified, broker-certified or investment advice. Check your contract note and applicable tax law.":
-    [
-      "प्रकाशित नियमों पर स्वतंत्र अनुमान; सरकारी या ब्रोकर प्रमाणित नहीं और निवेश सलाह नहीं। कॉन्ट्रैक्ट नोट और कर कानून जाँचें।",
-      "Published rules par independent estimate; government/broker certified nahi, investment advice nahi. Contract note aur tax law check karein.",
-    ],
   TRANSACTION: ["लेनदेन", "TRANSACTION"],
   "Buy value": ["खरीद रकम", "Buy value"],
   "Sell value": ["बिक्री रकम", "Sell value"],
   "Gross profit / loss": [
     "शुल्क से पहले मुनाफ़ा / घाटा",
     "Gross profit / loss",
-  ],
-  "Total purchase cost (with fees)": [
-    "कुल खरीद लागत (शुल्क सहित)",
-    "Total buy cost (fees samet)",
   ],
   CHARGES: ["शुल्क", "CHARGES"],
   "Purchase charges": ["खरीद शुल्क", "Buy charges"],
@@ -370,10 +249,6 @@ export const messages = {
     "LTCG mein used basic exemption",
   ],
   "Total estimated tax": ["कुल अनुमानित कर", "Total estimated tax"],
-  "After estimated tax reserve": [
-    "अनुमानित कर अलग रखने के बाद",
-    "Tax reserve ke baad",
-  ],
   "Stock Sale Calculator": ["शेयर बिक्री कैलकुलेटर", "Stock Sale Calculator"],
   "See your estimated charges, tax and final net result before you sell.": [
     "बेचने से पहले अनुमानित शुल्क, कर और अंतिम नतीजा देखें।",
@@ -412,17 +287,7 @@ export const messages = {
   ],
   "Trade details": ["ट्रेड की जानकारी", "Trade details"],
   "Required inputs": ["ज़रूरी जानकारी", "Zaroori details"],
-  "Review prefilled values (examples or saved inputs) before calculating. For an older purchase, enter actual expenses in Advanced estimation inputs.":
-    [
-      "गणना से पहले उदाहरण या सहेजी जानकारी जाँचें। पुरानी खरीद के असली खर्च विस्तृत विकल्पों में भरें।",
-      "Calculate karne se pehle example/saved inputs check karein. Purani buy ke actual expenses advanced inputs mein daalein.",
-    ],
   "Target profit type": ["मुनाफ़े के लक्ष्य का प्रकार", "Target profit type"],
-  "Choose Percentage when you want a return relative to your investment. Choose Rupee amount when you have a specific net profit figure in mind. In both cases, the target is treated as profit after estimated charges and tax.":
-    [
-      "निवेश के अनुपात में रिटर्न के लिए प्रतिशत, निश्चित मुनाफ़े के लिए रुपये चुनें। दोनों में शुल्क और अनुमानित कर के बाद का लक्ष्य है।",
-      "Investment ke relative return ke liye percentage, fixed profit ke liye rupee amount. Dono targets charges aur estimated tax ke baad hain.",
-    ],
   Percentage: ["प्रतिशत", "Percentage"],
   "Rupee amount": ["रुपये की रकम", "Rupee amount"],
   "Target net profit %": ["शुद्ध मुनाफ़े का लक्ष्य %", "Target net profit %"],
@@ -430,31 +295,16 @@ export const messages = {
     "शुद्ध मुनाफ़े की लक्ष्य रकम",
     "Target net profit amount",
   ],
-  "Enter the net profit you want as a percentage of your total purchase cost including fees. The result accounts for estimated charges and tax, so it is not the same as a simple price change percentage.":
-    [
-      "शुल्क सहित कुल खरीद लागत के प्रतिशत में शुद्ध मुनाफ़ा भरें। यह सिर्फ भाव में प्रतिशत बदलाव नहीं है।",
-      "Total buy cost including fees ka net profit percentage daalein. Ye sirf price change nahi hai.",
-    ],
   "Enter the rupee amount of net profit you want to keep after estimated charges and tax.":
     [
       "शुल्क व अनुमानित कर के बाद कितना मुनाफ़ा चाहिए, रुपये में भरें।",
       "Charges aur estimated tax ke baad kitna profit chahiye, rupees mein daalein.",
     ],
   "Required net profit %": ["ज़रूरी शुद्ध मुनाफ़ा %", "Required net profit %"],
-  "Enter the minimum net return you require as a percentage of your total purchase cost including fees. The result includes estimated charges and tax, so it is not simply the difference between buy and sell prices.":
-    [
-      "शुल्क सहित खरीद लागत पर न्यूनतम शुद्ध रिटर्न प्रतिशत भरें। अनुमानित शुल्क और कर भी जुड़ते हैं।",
-      "Fees samet total buy cost par minimum net return percent daalein. Charges aur estimated tax bhi count honge.",
-    ],
   "Remember trade inputs on this device": [
     "इस डिवाइस पर ट्रेड जानकारी याद रखें",
     "Is device par trade inputs yaad rakhein",
   ],
-  "Saves broker, trade prices, quantities and order counts on this browser only. Use on a private device. Dates, tax details, targets and results are not saved. Review your entries before calculating. Uncheck to delete saved inputs.":
-    [
-      "केवल इस ब्राउज़र में ब्रोकर, भाव, संख्या और ऑर्डर सहेजता है। निजी डिवाइस पर उपयोग करें। तारीख, कर, लक्ष्य और नतीजे नहीं सहेजे जाते। हटाने के लिए विकल्प बंद करें।",
-      "Sirf is browser mein broker, prices, quantities aur orders save honge. Private device par use karein. Dates, tax details, targets aur results save nahi hote. Uncheck karke delete karein.",
-    ],
   "Calculating...": ["हिसाब लग रहा है…", "Calculate ho raha hai…"],
   Calculate: ["गणना करें", "Calculate karein"],
   "target price": ["लक्ष्य भाव", "target price"],
@@ -464,21 +314,6 @@ export const messages = {
     "यह कैलकुलेटर कैसे काम करता है",
     "Calculator kaise kaam karta hai",
   ],
-  "Enter the price you expect to sell at. The calculator shows what you keep after configured charges and an estimated transaction-level tax, plus the selling price where the trade reaches break-even.":
-    [
-      "बिक्री भाव भरें। शुल्क और अनुमानित कर के बाद बची रकम और बिना मुनाफ़े या घाटे वाला भाव देखें।",
-      "Expected sell price daalein. Charges aur estimated tax ke baad bachi amount aur break-even price dekhein.",
-    ],
-  "Enter the amount or percentage of net profit you want. The calculator works backwards from your buy price and trade details to find a checked estimated selling price that meets that target after configured charges and estimated tax.":
-    [
-      "चाहा हुआ शुद्ध मुनाफ़ा रुपये या प्रतिशत में भरें। खरीद भाव से शुल्क और अनुमानित कर के बाद लक्ष्य पूरा करने वाला बिक्री भाव निकलेगा।",
-      "Desired net profit amount ya percent daalein. Buy price se target meet karne wala estimated sell price niklega, charges aur tax ke baad.",
-    ],
-  "Enter the expected selling price and the net return you require. The calculator works backwards to find an estimated upper buying price that meets that target after configured charges and estimated tax.":
-    [
-      "अनुमानित बिक्री भाव और ज़रूरी शुद्ध रिटर्न भरें। शुल्क और अनुमानित कर के बाद लक्ष्य पूरा करने वाला अधिकतम खरीद भाव देखें।",
-      "Expected sell price aur required net return daalein. Charges aur estimated tax ke baad target meet karne wala estimated maximum buy price dekhein.",
-    ],
   "Find out what you keep after charges and tax.": [
     "शुल्क और कर के बाद बची रकम जानें।",
     "Charges aur tax ke baad bachi amount dekhein.",
@@ -487,17 +322,12 @@ export const messages = {
     "लक्ष्य के लिए बिक्री भाव जानें।",
     "Goal ke liye sell price jaanein.",
   ],
-  "Find the most you can pay for a share.": [
+  "Estimate a buying price for your return goal.": [
     "अनुमानित अधिकतम खरीद भाव जानें।",
     "Estimated maximum buy price jaanein.",
   ],
   "PAGE NOT FOUND": ["पेज नहीं मिला", "PAGE NOT FOUND"],
   "This page doesn’t add up.": ["यह पेज नहीं मिला।", "Ye page nahi mila."],
-  "The page you’re looking for may have moved or the address may be incorrect. Your next calculation is just a click away.":
-    [
-      "पता गलत हो सकता है या पेज हट गया है। नीचे से कैलकुलेटर चुनें।",
-      "Address galat ho sakta hai ya page move hua hai. Neeche calculator chunien.",
-    ],
   "Available calculators": ["उपलब्ध कैलकुलेटर", "Available calculators"],
   "Loading page": ["पेज लोड हो रहा है", "Page load ho raha hai"],
   "Loading page…": ["पेज लोड हो रहा है…", "Page load ho raha hai…"],
@@ -508,11 +338,6 @@ export const messages = {
     "पिछली जानकारी वापस लाएँ",
     "Pichhle inputs wapas laayein",
   ],
-  "Simple mode assumes one buy and one sell order, the full unused LTCG allowance and no extra tax adjustments. Open advanced inputs to use your own values.":
-    [
-      "सरल मोड में एक खरीद और एक बिक्री ऑर्डर, पूरी अप्रयुक्त LTCG छूट और कोई अतिरिक्त कर समायोजन नहीं माना जाता है। अपनी जानकारी के लिए विस्तृत विकल्प खोलें।",
-      "Simple mode mein ek buy aur ek sell order, poori bachi LTCG allowance aur koi extra tax adjustment nahi maana jata. Apni values ke liye advanced inputs kholein.",
-    ],
   "Open quick calculator": [
     "साधारण कैलकुलेटर खोलें",
     "Quick calculator kholein",
@@ -526,11 +351,6 @@ export const messages = {
   "Delete digit": ["अंक हटाएँ", "Digit delete karein"],
   "Copy result": ["नतीजा कॉपी करें", "Result copy karein"],
   "Explain my result": ["मेरा नतीजा समझाएँ", "Mera result samjhaayein"],
-  "This price was checked against your target after estimated fees and tax. It is not a market prediction or a guaranteed best price.":
-    [
-      "इस भाव को अनुमानित शुल्क और कर के बाद लक्ष्य के लिए जाँचा गया। यह बाज़ार का पूर्वानुमान या सर्वोत्तम भाव की गारंटी नहीं है।",
-      "Ye price estimated fees aur tax ke baad target ke liye check hua hai. Market prediction ya guaranteed best price nahi hai.",
-    ],
   "Resident individual, qualifying listed equity delivery only. One security; equal order values; one sell day; no corporate action or special account adjustments.":
     [
       "केवल निवासी व्यक्ति की योग्य सूचीबद्ध शेयर डिलीवरी। एक शेयर प्रकार, बराबर ऑर्डर रकम, एक बिक्री दिन; कॉर्पोरेट कार्रवाई या विशेष खाते का समायोजन नहीं।",
@@ -775,7 +595,7 @@ export const messages = {
       "अनुमानित भारतीय शेयर शुल्क और कर के बाद लक्ष्य मुनाफ़े का बिक्री भाव जानें।",
       "Estimated Indian equity charges aur tax ke baad desired profit ka sell price jaanein.",
     ],
-  "Find the highest price you can pay for a share while meeting your target net return after estimated charges and tax.":
+  "Estimate a maximum buying price for your target return after charges and tax.":
     [
       "अनुमानित शुल्क और कर के बाद लक्ष्य रिटर्न वाला खरीद भाव जानें।",
       "Estimated charges aur tax ke baad target return ka buy price jaanein.",
@@ -785,12 +605,6 @@ export const messages = {
     "दिखाई गई संख्या चुनकर कॉपी करें।",
     "Displayed number select karke manually copy karein.",
   ],
-  "Purchase charge difference": [
-    "खरीद शुल्क का अंतर",
-    "Buy charges ka difference",
-  ],
-  "Sale charge difference": [
-    "बिक्री शुल्क का अंतर",
-    "Sell charges ka difference",
-  ],
+  "Purchase charge difference": ["खरीद शुल्क का अंतर", "Buy charges ka difference"],
+  "Sale charge difference": ["बिक्री शुल्क का अंतर", "Sell charges ka difference"],
 };

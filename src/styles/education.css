@@ -145,13 +145,15 @@
   border-top: 1px solid #344250;
   padding: 10px 0;
 }
-.education-faq summary {
+.education-faq summary,
+.education-expand > summary {
   cursor: pointer;
   padding: 8px 2px;
   font-weight: 650;
   min-height: 44px;
 }
-.education-faq[open] summary {
+.education-faq[open] summary,
+.education-expand[open] > summary {
   color: #8ddcf7;
 }
 .education-faq p {

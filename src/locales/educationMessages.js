@@ -54,11 +54,6 @@ export const educationMessages = {
     "नतीजे पर भरोसा करने से पहले",
     "Result par rely karne se pehle",
   ],
-  "This tool estimates resident Indian listed-equity delivery trades under supported standard plans. It does not place orders, recommend securities, calculate a full annual tax return or automatically allocate FIFO lots. Verify the assumptions and your broker statements.":
-    [
-      "यह उपकरण समर्थित सामान्य प्लान में निवासी भारतीय सूचीबद्ध इक्विटी डिलीवरी ट्रेड का अनुमान देता है। यह ऑर्डर नहीं करता, शेयर की सलाह नहीं देता, पूरा सालाना टैक्स या स्वचालित FIFO नहीं गिनता। अनुमान और ब्रोकर स्टेटमेंट जाँचें।",
-      "Ye tool supported standard plans mein resident Indian listed-equity delivery trades estimate karta hai. Orders place, stock recommend, full annual tax return ya automatic FIFO calculate nahi karta. Assumptions aur broker statements verify karein.",
-    ],
   "Search charges": ["शुल्क खोजें", "Charges search karein"],
   "Search by charge, recipient or timing": [
     "शुल्क, प्राप्तकर्ता या समय से खोजें",
@@ -80,11 +75,6 @@ export const educationMessages = {
     "Matching question nahi mila. Doosra word try karein.",
   ],
   "Clear search": ["खोज साफ़ करें", "Search clear karein"],
-  "Configured rule review dates are inherited from the financial rules. They are not a new certification of every rate. Educational references have separate review dates. Official pages may change; verify before relying on an estimate.":
-    [
-      "नियम समीक्षा तारीखें वित्तीय नियमों से ली गई हैं। ये हर दर का नया प्रमाणन नहीं हैं। शैक्षिक स्रोतों की समीक्षा तारीखें अलग हैं। आधिकारिक पेज बदल सकते हैं; अनुमान पर भरोसा करने से पहले जाँचें।",
-      "Rule review dates financial rules se aati hain. Har rate ka naya certification nahi. Educational references ki review dates alag hain. Official pages change ho sakte hain; estimate par rely karne se pehle verify karein.",
-    ],
   "Statutory levies": ["कानूनी शुल्क", "Statutory levies"],
   "Exchange charges": ["एक्सचेंज शुल्क", "Exchange charges"],
   "Capital gains and holding periods": [

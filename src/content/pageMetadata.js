@@ -64,7 +64,7 @@ export const pages = {
   "/maximum-buy-price": {
     title: "Maximum Buy Price Calculator | SellBuyIt",
     description:
-      "Find the highest price you can pay for a share while meeting your target net return after estimated charges and tax.",
+      "Estimate a maximum buying price for your target return after charges and tax.",
     path: "/maximum-buy-price",
   },
 };

@@ -16,7 +16,7 @@ const calculators = [
   {
     to: "/maximum-buy-price",
     label: "Maximum Buy",
-    description: "Find the most you can pay for a share.",
+    description: "Estimate a buying price for your return goal.",
   },
 ];
 

@@ -64,8 +64,8 @@ function Guide() {
           ))}
         </div>
       </section>
-      <section className="education-section">
-        <h2>{t("From buying to paying tax")}</h2>
+      <details className="education-section education-expand">
+        <summary>{t("From buying to paying tax")}</summary>
         <ol className="education-journey">
           {journey
             .filter((_, i) => i % 2 === 0)
@@ -76,7 +76,8 @@ function Guide() {
               </li>
             ))}
         </ol>
-      </section>
+        <Link to="/trade-planning">{t("Trade Planning")}</Link>
+      </details>
       <section className="education-section">
         <h2 id="charges-heading">{t("Understand each charge")}</h2>
         <label className="education-search-label" htmlFor="charge-search">
@@ -195,8 +196,8 @@ function Guide() {
           />
         )}
       </section>
-      <section className="education-section">
-        <h2>{t("Try an example")}</h2>
+      <details className="education-section education-expand">
+        <summary>{t("Try an example")}</summary>
         <p>{l(example.question)}</p>
         <div className="education-options">
           {example.options.map((option, i) => (
@@ -232,7 +233,7 @@ function Guide() {
             </div>
           )}
         </div>
-      </section>
+      </details>
       <section className="education-section">
         <h2>{t("Compare brokers and exchanges")}</h2>
         <p>
@@ -292,6 +293,8 @@ function FAQ() {
           <details className="education-faq" key={item.id}>
             <summary>{l(item.q)}</summary>
             <p>{l(item.a)}</p>
+            {item.id === "wait" && <p><Link to="/sell-or-wait">{t("Sell Today or Wait")}</Link></p>}
+            {item.id === "fifo" && <p><Link to="/trade-planning">{t("Trade Planning")}</Link></p>}
             <SourceLink id={item.source} />
           </details>
         ))

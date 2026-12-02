@@ -42,11 +42,6 @@ export const reliabilityMessages = {
       "ऐप इंस्टॉल मोड में खुला है या ब्राउज़र ने इंस्टॉलेशन बताया है।",
       "App installed mode mein khula hai ya browser ne installation report kiya hai.",
     ],
-  "Some sources need a fresh review or have no valid recorded date. This is a maintenance reminder, not a finding that a rate is wrong.":
-    [
-      "कुछ स्रोतों की नई समीक्षा चाहिए या उनकी वैध समीक्षा तारीख दर्ज नहीं है। यह रखरखाव का संकेत है, गलत दर का प्रमाण नहीं।",
-      "Kuch sources ko fresh review chahiye ya valid date recorded nahi hai. Yeh maintenance reminder hai, galat rate ka proof nahi.",
-    ],
   "Review due or date unavailable": [
     "समीक्षा बाकी या तारीख उपलब्ध नहीं",
     "Review due ya date unavailable",

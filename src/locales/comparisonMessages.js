@@ -9,21 +9,6 @@ export const comparisonMessages = {
   "Compare pricing": ["शुल्क की तुलना", "Pricing compare karein"],
   "Comparison view": ["तुलना का तरीका", "Comparison view"],
   "Trade details": ["ट्रेड की जानकारी", "Trade details"],
-  "Enter one hypothetical trade and see how its costs differ. Or check published account tariffs without entering trade details.":
-    [
-      "एक काल्पनिक ट्रेड भरकर देखें कि लागत कहाँ बदलती है। या बिना ट्रेड भरे प्रकाशित खाता शुल्क देखें।",
-      "Ek hypothetical trade bharein aur costs ka difference dekhein. Ya bina trade details ke published account fees dekhein.",
-    ],
-  "These are independent alternatives for one security on one sell day. Estimated purchase fees use the selected sale-date tariff. No historical trade reconstruction or FIFO.":
-    [
-      "ये एक शेयर और एक बिक्री दिन के अलग-अलग विकल्प हैं। अनुमानित खरीद शुल्क बिक्री की तारीख की दर पर हैं। पुराने ट्रेड की गणना या FIFO नहीं है।",
-      "Ye ek stock aur ek sell day ke alag alternatives hain. Estimated buy fees sale date ki tariff par hain. Historical trade reconstruction ya FIFO nahi hai.",
-    ],
-  "Leave unselected for NSE only. Confirm that your security is eligible to trade on both exchanges at the assumed price.":
-    [
-      "केवल NSE के लिए खाली रखें। जाँचें कि शेयर दोनों एक्सचेंज पर अनुमानित भाव से ट्रेड हो सकता है।",
-      "NSE only ke liye blank rakhein. Confirm karein ki stock dono exchanges par assumed price mein trade ho sakta hai.",
-    ],
   "NSE only - no BSE category selected": [
     "केवल NSE - BSE श्रेणी नहीं चुनी",
     "Sirf NSE - BSE category nahi chuni",
@@ -32,16 +17,6 @@ export const comparisonMessages = {
     "साल में अलग-अलग खरीद-बिक्री ट्रेड",
     "Saal mein independent buy-sell trades",
   ],
-  "For trading-cost estimates only, up to 3650. Each trade is assumed to have the same costs and no shared demat fee across trades.":
-    [
-      "केवल ट्रेड लागत के लिए, अधिकतम 3650। हर ट्रेड की समान लागत मानते हैं और साझा डीमैट शुल्क नहीं मानते।",
-      "Sirf trading cost ke liye, maximum 3650. Har trade mein same cost assume hai aur shared demat fee nahi.",
-    ],
-  "Orders are assumed equal in value. Annual estimates exclude income tax, AMC, subscriptions, deposits and withdrawals. Do not multiply the single-trade tax estimate by trading frequency.":
-    [
-      "ऑर्डर की रकम समान मानी गई है। सालाना अनुमान में आयकर, AMC, सदस्यता, जमा और निकासी शामिल नहीं हैं। एक ट्रेड का टैक्स ट्रेडों की संख्या से गुणा न करें।",
-      "Orders equal value ke assume hain. Annual estimate mein income tax, AMC, subscriptions, deposit aur withdrawal nahi hain. Single-trade tax ko trade count se multiply na karein.",
-    ],
   "Comparing…": ["तुलना हो रही है…", "Compare ho raha hai…"],
   "Compare trade": ["ट्रेड की तुलना करें", "Trade compare karein"],
   Reset: ["रीसेट", "Reset"],
@@ -84,12 +59,7 @@ export const comparisonMessages = {
   "Purchase charges": ["खरीद शुल्क", "Buy charges"],
   "Selling charges": ["बिक्री शुल्क", "Sell charges"],
   "Total trading charges": ["कुल ट्रेड शुल्क", "Total trading charges"],
-  "Broker proceeds": [
-    "ब्रोकर से मिलने वाली रकम",
-    "Broker se milne wali amount",
-  ],
   "Estimated income tax": ["अनुमानित आयकर", "Estimated income tax"],
-  "After-tax proceeds": ["टैक्स रखने के बाद रकम", "Tax reserve ke baad amount"],
   "Net profit / loss": ["शुद्ध मुनाफ़ा / नुकसान", "Net profit / loss"],
   Return: ["रिटर्न", "Return"],
   "Single-order charges": [
@@ -150,7 +120,6 @@ export const comparisonMessages = {
     ],
   "Last reviewed": ["अंतिम समीक्षा", "Last reviewed"],
   "View full breakdown": ["पूरा हिसाब देखें", "Poora breakdown dekhein"],
-  "Total acquisition cost": ["कुल खरीद लागत", "Total acquisition cost"],
   "Gross sale value": ["कुल बिक्री रकम", "Gross sale value"],
   "Gross profit": ["सकल मुनाफ़ा", "Gross profit"],
   "STCG tax": ["STCG टैक्स", "STCG tax"],
@@ -172,10 +141,6 @@ export const comparisonMessages = {
   "isin-transaction": ["प्रति ISIN लेनदेन", "Per ISIN transaction"],
   "Buy orders": ["खरीद ऑर्डर", "Buy orders"],
   "Sell orders": ["बिक्री ऑर्डर", "Sell orders"],
-  "LTCG exemption already used": [
-    "पहले इस्तेमाल हुई LTCG छूट",
-    "LTCG exemption already used",
-  ],
   "Annual taxable income before this sale (optional)": [
     "इस बिक्री से पहले सालाना कर योग्य आय (वैकल्पिक)",
     "Sale se pehle annual taxable income (optional)",
