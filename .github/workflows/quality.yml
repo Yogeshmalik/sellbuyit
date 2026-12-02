@@ -7,13 +7,18 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04, not 26.04.
+    # Review this pin alongside any browser-tool upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
+          package-manager-cache: false
       - name: Dependency-free regression checks
         run: npm run test:smoke
       - name: Install locked application dependencies
@@ -28,9 +33,9 @@ jobs:
           .browser-tools/node_modules/.bin/playwright install --with-deps chromium firefox webkit
       - name: Browser integration checks
         run: |
-          npm start > /tmp/sellbuyit-api.log 2>&1 &
+          PORT=3001 node server/index.js > /tmp/sellbuyit-api.log 2>&1 &
           API_PID=$!
-          npm run preview -- --port 4173 --strictPort > /tmp/sellbuyit-preview.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/sellbuyit-preview.log 2>&1 &
           WEB_PID=$!
           trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
           npm run test:browser

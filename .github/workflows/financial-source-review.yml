@@ -1,24 +1,28 @@
 name: Financial source review reminder
 on:
   schedule:
-    - cron: "30 3 * * 1"
+    - cron: '30 3 * * 1'
   workflow_dispatch:
     inputs:
       check_links:
-        description: "Also check public source URL reachability (does not verify rates)"
+        description: 'Also check public source URL reachability (does not verify rates)'
         type: boolean
         default: false
 permissions:
   contents: read
 jobs:
   review:
-    runs-on: ubuntu-latest
+    # Keep the CI environment explicit rather than following OS migrations.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: "24"
+          package-manager-cache: false
       - name: Optional source link reachability check
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_links }}
         run: npm run check:rules -- --links
